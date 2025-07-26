@@ -1,8 +1,6 @@
 "use client";
-import Timeline from "./timeline";
 import useStore from "./store/use-store";
 import Navbar from "./navbar";
-import useTimelineEvents from "./hooks/use-timeline-events";
 import Scene from "./scene";
 import { SceneRef } from "./scene/scene.types";
 import StateManager, { DESIGN_LOAD } from "@designcombo/state";
@@ -40,9 +38,8 @@ const stateManager = new StateManager({
 const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 	const [projectName, setProjectName] = useState<string>("Untitled video");
 	const { scene } = useSceneStore();
-	const timelinePanelRef = useRef<ImperativePanelHandle>(null);
 	const sceneRef = useRef<SceneRef>(null);
-	const { timeline, playerRef } = useStore();
+	const { playerRef } = useStore();
 	const { activeIds, trackItemsMap, transitionsMap } = useStore();
 	const [loaded, setLoaded] = useState(false);
 	const [trackItem, setTrackItem] = useState<ITrackItem | null>(null);
@@ -53,8 +50,6 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 		setTypeControlItem,
 	} = useLayoutStore();
 	const isLargeScreen = useIsLargeScreen();
-
-	useTimelineEvents();
 
 	const { setCompactFonts, setFonts } = useDataState();
 
@@ -114,12 +109,12 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 
 	useEffect(() => {
 		console.log("scene", scene);
-		console.log("timeline", timeline);
-		if (scene && timeline) {
+		console.log("timeline", playerRef);
+		if (scene && playerRef) {
 			console.log("scene", scene);
 			dispatch(DESIGN_LOAD, { payload: scene });
 		}
-	}, [scene, timeline]);
+	}, [scene, playerRef]);
 
 	useEffect(() => {
 		setCompactFonts(getCompactFontData(FONTS));
@@ -134,39 +129,6 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 			},
 		]);
 	}, []);
-
-	useEffect(() => {
-		const screenHeight = window.innerHeight;
-		const desiredHeight = 300;
-		const percentage = (desiredHeight / screenHeight) * 100;
-		timelinePanelRef.current?.resize(percentage);
-	}, []);
-
-	const handleTimelineResize = () => {
-		const timelineContainer = document.getElementById("timeline-container");
-		if (!timelineContainer) return;
-
-		timeline?.resize(
-			{
-				height: timelineContainer.clientHeight - 90,
-				width: timelineContainer.clientWidth - 40,
-			},
-			{
-				force: true,
-			},
-		);
-
-		// Trigger zoom recalculation when timeline is resized
-		setTimeout(() => {
-			sceneRef.current?.recalculateZoom();
-		}, 100);
-	};
-
-	useEffect(() => {
-		const onResize = () => handleTimelineResize();
-		window.addEventListener("resize", onResize);
-		return () => window.removeEventListener("resize", onResize);
-	}, [timeline]);
 
 	useEffect(() => {
 		if (activeIds.length === 1) {
@@ -207,12 +169,11 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 						<MenuItem />
 					</div>
 				)}
-				<ResizablePanelGroup style={{ flex: 1 }} direction="vertical">
-					<ResizablePanel className="relative" defaultSize={70}>
+				{/* Thay ResizablePanelGroup bằng layout đơn giản */}
+				<div className="flex flex-1">
+					<div className="flex-1 relative">
 						<FloatingControl />
 						<div className="flex h-full flex-1">
-							{/* Sidebar only on large screens - conditionally mounted */}
-
 							<div
 								style={{
 									width: "100%",
@@ -226,19 +187,34 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 								<Scene ref={sceneRef} stateManager={stateManager} />
 							</div>
 						</div>
-					</ResizablePanel>
-					<ResizableHandle />
-					<ResizablePanel
-						className="min-h-[50px]"
-						ref={timelinePanelRef}
-						defaultSize={30}
-						onResize={handleTimelineResize}
-					>
-						{playerRef && <Timeline stateManager={stateManager} />}
-					</ResizablePanel>
-					{!isLargeScreen && !trackItem && loaded && <MenuListHorizontal />}
-					{!isLargeScreen && trackItem && <ControlItemHorizontal />}
-				</ResizablePanelGroup>
+					</div>
+					{/* Thêm slide navigation panel */}
+					{isLargeScreen && (
+						<div className="w-80 bg-muted border-l border-border/80">
+							<div className="p-4">
+								<h3 className="text-sm font-medium mb-4">Slide Navigation</h3>
+								<div className="space-y-2">
+									<button type="button" className="w-full px-3 py-2 text-sm bg-secondary hover:bg-secondary/80 rounded">
+										← Previous Slide
+									</button>
+									<button type="button" className="w-full px-3 py-2 text-sm bg-secondary hover:bg-secondary/80 rounded">
+										Next Slide →
+									</button>
+								</div>
+								<div className="mt-4 space-y-2">
+									<button type="button" className="w-full px-3 py-2 text-sm bg-primary hover:bg-primary/80 rounded">
+										Export Images
+									</button>
+									<button type="button" className="w-full px-3 py-2 text-sm bg-primary hover:bg-primary/80 rounded">
+										Export Video
+									</button>
+								</div>
+							</div>
+						</div>
+					)}
+				</div>
+				{!isLargeScreen && !trackItem && loaded && <MenuListHorizontal />}
+				{!isLargeScreen && trackItem && <ControlItemHorizontal />}
 				<ControlItem />
 			</div>
 		</div>

@@ -1,17 +1,13 @@
 import React from "react";
 import {
-	IAudio,
 	IImage,
 	IText,
 	ITrackItem,
 	ITrackItemAndDetails,
-	IVideo,
 } from "@designcombo/types";
 import { useEffect, useState } from "react";
 import BasicText from "./basic-text";
 import BasicImage from "./basic-image";
-import BasicVideo from "./basic-video";
-import BasicAudio from "./basic-audio";
 import useStore from "../store/use-store";
 import useLayoutStore from "../store/use-layout-store";
 import { LassoSelect } from "lucide-react";
@@ -63,8 +59,6 @@ const ActiveControlItem = ({
 				{
 					text: <BasicText trackItem={trackItem as ITrackItem & IText} />,
 					image: <BasicImage trackItem={trackItem as ITrackItem & IImage} />,
-					video: <BasicVideo trackItem={trackItem as ITrackItem & IVideo} />,
-					audio: <BasicAudio trackItem={trackItem as ITrackItem & IAudio} />,
 				}[trackItem.type as "text"]
 			}
 		</>

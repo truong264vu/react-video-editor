@@ -4,7 +4,7 @@ import { generateId } from "@designcombo/timeline";
 import Draggable from "@/components/shared/draggable";
 import { IImage } from "@designcombo/types";
 import React, { useState, useEffect } from "react";
-import { useIsDraggingOverTimeline } from "../hooks/is-dragging-over-timeline";
+// import { useIsDraggingOverTimeline } from "../hooks/is-dragging-over-timeline"; // XÓA
 import { ADD_ITEMS } from "@designcombo/state";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,8 @@ import { usePexelsImages } from "@/hooks/use-pexels-images";
 import { ImageLoading } from "@/components/ui/image-loading";
 
 export const Images = () => {
-	const isDraggingOverTimeline = useIsDraggingOverTimeline();
+	// const isDraggingOverTimeline = useIsDraggingOverTimeline(); // XÓA
+	const isDraggingOverTimeline = false; // Đơn giản hóa
 	const [searchQuery, setSearchQuery] = useState("");
 
 	const {

@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import useStore from "./store/use-store";
 import {
-	IAudio,
+	// IAudio, // XÓA
 	IImage,
+	IText,
 	ITrackItem,
 	ITrackItemAndDetails,
-	IVideo,
+	// IVideo, // XÓA
 } from "@designcombo/types";
 import useLayoutStore from "./store/use-layout-store";
 import { Button } from "@/components/ui/button";
@@ -14,8 +15,6 @@ import { useIsLargeScreen } from "@/hooks/use-media-query";
 import { Icons } from "@/components/shared/icons";
 import BasicText from "./control-item/basic-text";
 import BasicImage from "./control-item/basic-image";
-import BasicVideo from "./control-item/basic-video";
-import BasicAudio from "./control-item/basic-audio";
 import { motion, PanInfo, useAnimation } from "framer-motion";
 import ColorPicker from "@/components/color-picker";
 import { dispatch } from "@designcombo/events";
@@ -35,8 +34,8 @@ const ActiveControlItem = ({
 				{
 					text: <ItemText handleMenuItemClick={handleMenuItemClick} />,
 					image: <ItemImage handleMenuItemClick={handleMenuItemClick} />,
-					video: <ItemVideo handleMenuItemClick={handleMenuItemClick} />,
-					audio: <ItemAudio handleMenuItemClick={handleMenuItemClick} />,
+					// video: <ItemVideo handleMenuItemClick={handleMenuItemClick} />, // XÓA
+					// audio: <ItemAudio handleMenuItemClick={handleMenuItemClick} />, // XÓA
 				}[trackItem?.type as "text"]
 			}
 		</>
@@ -295,25 +294,13 @@ const ControlItem = ({
 				{
 					text: (
 						<BasicText
-							trackItem={trackItem as ITrackItem & any}
+							trackItem={trackItem as ITrackItem & IText}
 							type={feature}
 						/>
 					),
 					image: (
 						<BasicImage
 							trackItem={trackItem as ITrackItem & IImage}
-							type={feature}
-						/>
-					),
-					video: (
-						<BasicVideo
-							trackItem={trackItem as ITrackItem & IVideo}
-							type={feature}
-						/>
-					),
-					audio: (
-						<BasicAudio
-							trackItem={trackItem as ITrackItem & IAudio}
 							type={feature}
 						/>
 					),
@@ -535,38 +522,6 @@ const ItemImage = ({
 			{ icon: Icons.animation, label: "Animations", id: "animations" },
 			{ icon: Icons.outline, label: "Outline", id: "outline" },
 			{ icon: Icons.shadow, label: "Shadow", id: "shadow" },
-		]}
-		handleMenuItemClick={handleMenuItemClick}
-	/>
-);
-
-const ItemVideo = ({
-	handleMenuItemClick,
-}: {
-	handleMenuItemClick: (menuItem: string, label: string) => void;
-}) => (
-	<ItemGroup
-		items={[
-			{ icon: Icons.crop, label: "Crop", id: "crop" },
-			{ icon: Icons.basic, label: "Basic", id: "basic" },
-			{ icon: Icons.animation, label: "Animations", id: "animations" },
-			{ icon: Icons.outline, label: "Outline", id: "outline" },
-			{ icon: Icons.shadow, label: "Shadow", id: "shadow" },
-		]}
-		handleMenuItemClick={handleMenuItemClick}
-	/>
-);
-
-const ItemAudio = ({
-	handleMenuItemClick,
-}: {
-	handleMenuItemClick: (menuItem: string, label: string) => void;
-}) => (
-	<ItemGroup
-		items={[
-			{ icon: Icons.audio, label: "Replace", id: "replace" },
-			{ icon: Icons.speed, label: "Speed", id: "speed" },
-			{ icon: Icons.volume, label: "Volume", id: "volume" },
 		]}
 		handleMenuItemClick={handleMenuItemClick}
 	/>
