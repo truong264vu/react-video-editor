@@ -6,7 +6,7 @@ import {
 	EDIT_TEMPLATE_ITEM,
 	ENTER_EDIT_MODE,
 } from "@designcombo/state";
-import { groupTrackItems } from "../utils/track-items";
+// import { groupTrackItems } from "../utils/track-items"; // XÓA
 import { calculateTextHeight } from "../utils/text";
 import { useCurrentFrame } from "remotion";
 import useStore from "../store/use-store";
@@ -25,13 +25,15 @@ const Composition = () => {
 	} = useStore();
 	const frame = useCurrentFrame();
 
-	const groupedItems = groupTrackItems({
-		trackItemIds,
-		transitionsMap,
-		trackItemsMap: trackItemsMap,
-	});
+	// const groupedItems = groupTrackItems({ // XÓA
+	// 	trackItemIds,
+	// 	transitionsMap,
+	// 	trackItemsMap: trackItemsMap,
+	// });
+	const groupedItems = trackItemIds.map(id => trackItemsMap[id]).filter(Boolean); // Đơn giản hóa
+	
 	const mediaItems = Object.values(trackItemsMap).filter((item) => {
-		return item.type === "video" || item.type === "audio";
+		return item.type === "image" || item.type === "text"; // Chỉ giữ image và text
 	});
 
 	const handleTextChange = (id: string, _: string) => {
@@ -152,9 +154,8 @@ const Composition = () => {
 
 	return (
 		<>
-			{groupedItems.map((group, index) => {
-				if (group.length === 1) {
-					const item = trackItemsMap[group[0].id];
+			{groupedItems.map((item, index) => {
+				if (item) {
 					return SequenceItem[item.type](item, {
 						fps,
 						handleTextChange,

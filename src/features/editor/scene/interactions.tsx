@@ -11,7 +11,7 @@ import {
 } from "../utils/target";
 import useStore from "../store/use-store";
 import StateManager from "@designcombo/state";
-import { getCurrentTime } from "../utils/time";
+// import { getCurrentTime } from "../utils/time"; // XÓA
 
 let holdGroupPosition: Record<string, any> | null = null;
 let dragStartEnd = false;
@@ -37,7 +37,8 @@ export function SceneInteractions({
 
 	useEffect(() => {
 		const updateTargets = (time?: number) => {
-			const currentTime = time || getCurrentTime();
+			// const currentTime = time || getCurrentTime(); // XÓA
+			const currentTime = time || 0; // Đơn giản hóa
 			const { trackItemsMap } = useStore.getState();
 			const targetIds = activeIds.filter((id) => {
 				return (

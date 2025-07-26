@@ -1,6 +1,5 @@
 import { ISize, ITrackItem } from "@designcombo/types";
 import { AbsoluteFill, Sequence } from "remotion";
-import { calculateFrames } from "../utils/frames";
 import { calculateContainerStyles } from "./styles";
 
 export interface SequenceItemOptions {
@@ -26,13 +25,9 @@ export const BaseSequence = ({
 }) => {
 	const { details } = item as ITrackItem;
 	const { fps, isTransition } = options;
-	const { from, durationInFrames } = calculateFrames(
-		{
-			from: item.display.from,
-			to: item.display.to,
-		},
-		fps,
-	);
+	const from = 0;
+	const durationInFrames = 30;
+	
 	const crop = details.crop || {
 		x: 0,
 		y: 0,
@@ -54,7 +49,7 @@ export const BaseSequence = ({
 				data-track-item="transition-element"
 				className={`designcombo-scene-item id-${item.id} designcombo-scene-item-type-${item.type}`}
 				style={calculateContainerStyles(details, crop, {
-					pointerEvents: item.type === "audio" ? "none" : "auto",
+					pointerEvents: item.type === "text" ? "auto" : "none",
 				})}
 			>
 				{children}

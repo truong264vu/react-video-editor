@@ -7,6 +7,7 @@ import Board from "./board";
 import useZoom from "../hooks/use-zoom";
 import { SceneInteractions } from "./interactions";
 import { SceneRef } from "./scene.types";
+import { useStateManagerEvents } from "../hooks/use-state-manager-events";
 
 const Scene = forwardRef<
 	SceneRef,
@@ -20,6 +21,9 @@ const Scene = forwardRef<
 		containerRef as React.RefObject<HTMLDivElement>,
 		size,
 	);
+
+	// Lắng nghe state changes từ StateManager
+	useStateManagerEvents(stateManager);
 
 	// Expose the recalculateZoom function to parent
 	useImperativeHandle(ref, () => ({

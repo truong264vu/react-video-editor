@@ -27,22 +27,10 @@ const MENU_ITEMS = [
 		ariaLabel: "Add and edit text elements",
 	},
 	{
-		id: "videos",
-		icon: Icons.video,
-		label: "Videos",
-		ariaLabel: "Add and manage video content",
-	},
-	{
 		id: "images",
 		icon: Icons.image,
 		label: "Images",
 		ariaLabel: "Add and manage images",
-	},
-	{
-		id: "audios",
-		icon: Icons.audio,
-		label: "Audio",
-		ariaLabel: "Add and manage audio content",
 	},
 ] as const;
 

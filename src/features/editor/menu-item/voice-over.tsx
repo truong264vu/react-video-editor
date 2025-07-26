@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ADD_TEXT } from "@designcombo/state";
 import { dispatch } from "@designcombo/events";
-import { useIsDraggingOverTimeline } from "../hooks/is-dragging-over-timeline";
 import Draggable from "@/components/shared/draggable";
 import { TEXT_ADD_PAYLOAD } from "../constants/payload";
 import { cn } from "@/lib/utils";
@@ -13,7 +12,7 @@ export const VoiceOver = () => {
 	const [voiceId, setVoiceId] = useState<string>("");
 	const [textValue, setTextValue] = useState<string>("");
 
-	const isDraggingOverTimeline = useIsDraggingOverTimeline();
+	const isDraggingOverTimeline = false;
 
 	const handleAddText = () => {
 		dispatch(ADD_TEXT, {

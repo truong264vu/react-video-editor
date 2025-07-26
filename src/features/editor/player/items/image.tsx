@@ -1,7 +1,7 @@
 import { IImage } from "@designcombo/types";
 import { BaseSequence, SequenceItemOptions } from "../base-sequence";
 import { calculateMediaStyles } from "../styles";
-import { calculateFrames } from "../../utils/frames";
+// import { calculateFrames } from "../../utils/frames"; // XÓA
 import { Img } from "remotion";
 
 export default function Image({
@@ -19,7 +19,8 @@ export default function Image({
 		width: details.width,
 		height: details.height,
 	};
-	const { durationInFrames } = calculateFrames(item.display, fps);
+	// const { durationInFrames } = calculateFrames(item.display, fps); // XÓA
+	const durationInFrames = 30; // Đơn giản hóa
 
 	const children = (
 		<div style={calculateMediaStyles(details, crop)}>
