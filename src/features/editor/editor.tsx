@@ -27,6 +27,8 @@ import { useIsLargeScreen } from "@/hooks/use-media-query";
 import { ITrackItem } from "@designcombo/types";
 import useLayoutStore from "./store/use-layout-store";
 import ControlItemHorizontal from "./control-item-horizontal";
+import { ChevronLeft, ChevronRight, Download, Video } from "lucide-react"; // Thêm icons
+import { Button } from "@/components/ui/button";
 
 const stateManager = new StateManager({
 	size: {
@@ -173,7 +175,7 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 				<div className="flex flex-1">
 					<div className="flex-1 relative">
 						<FloatingControl />
-						<div className="flex h-full flex-1">
+						<div className="flex h-full flex-1 flex-col">
 							<div
 								style={{
 									width: "100%",
@@ -186,32 +188,86 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 								<CropModal />
 								<Scene ref={sceneRef} stateManager={stateManager} />
 							</div>
-						</div>
-					</div>
-					{/* Thêm slide navigation panel */}
-					{isLargeScreen && (
-						<div className="w-80 bg-muted border-l border-border/80">
-							<div className="p-4">
-								<h3 className="text-sm font-medium mb-4">Slide Navigation</h3>
-								<div className="space-y-2">
-									<button type="button" className="w-full px-3 py-2 text-sm bg-secondary hover:bg-secondary/80 rounded">
-										← Previous Slide
-									</button>
-									<button type="button" className="w-full px-3 py-2 text-sm bg-secondary hover:bg-secondary/80 rounded">
-										Next Slide →
-									</button>
+							
+							{/* Slide Navigation - Phía dưới ảnh slide */}
+							<div className="hidden sm:flex items-center justify-center gap-2 p-3 bg-background/50 backdrop-blur-sm border-t border-border/80">
+								<Button
+									size="sm"
+									variant="ghost"
+									className="h-8 w-8 p-0"
+									onClick={() => console.log("Previous Slide")}
+									type="button"
+									title="Previous Slide"
+								>
+									<ChevronLeft className="h-4 w-4" />
+								</Button>
+								
+								<div className="text-xs text-muted-foreground px-2 min-w-[60px] text-center">
+									Slide 1
 								</div>
-								<div className="mt-4 space-y-2">
-									<button type="button" className="w-full px-3 py-2 text-sm bg-primary hover:bg-primary/80 rounded">
-										Export Images
-									</button>
-									<button type="button" className="w-full px-3 py-2 text-sm bg-primary hover:bg-primary/80 rounded">
-										Export Video
-									</button>
-								</div>
+								
+								<Button
+									size="sm"
+									variant="ghost"
+									className="h-8 w-8 p-0"
+									onClick={() => console.log("Next Slide")}
+									type="button"
+									title="Next Slide"
+								>
+									<ChevronRight className="h-4 w-4" />
+								</Button>
+								
+								<div className="w-px h-4 bg-border mx-2" />
+								
+								<Button
+									size="sm"
+									variant="ghost"
+									className="h-8 w-8 p-0"
+									onClick={() => console.log("Export Images")}
+									type="button"
+									title="Export Images"
+								>
+									<Download className="h-4 w-4" />
+								</Button>
+								
+								<Button
+									size="sm"
+									variant="ghost"
+									className="h-8 w-8 p-0"
+									onClick={() => console.log("Export Video")}
+									type="button"
+									title="Export Video"
+								>
+									<Video className="h-4 w-4" />
+								</Button>
+							</div>
+							
+							{/* Mobile Slide Navigation - Floating buttons */}
+							<div className="sm:hidden fixed bottom-4 right-4 flex flex-col gap-2">
+								<Button
+									size="sm"
+									variant="secondary"
+									className="h-10 w-10 p-0 rounded-full shadow-lg"
+									onClick={() => console.log("Export Images")}
+									type="button"
+									title="Export Images"
+								>
+									<Download className="h-5 w-5" />
+								</Button>
+								<Button
+									size="sm"
+									variant="secondary"
+									className="h-10 w-10 p-0 rounded-full shadow-lg"
+									onClick={() => console.log("Export Video")}
+									type="button"
+									title="Export Video"
+								>
+									<Video className="h-5 w-5" />
+								</Button>
 							</div>
 						</div>
-					)}
+					</div>
+					{/* Xóa slide navigation panel cũ */}
 				</div>
 				{!isLargeScreen && !trackItem && loaded && <MenuListHorizontal />}
 				{!isLargeScreen && trackItem && <ControlItemHorizontal />}
