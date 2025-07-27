@@ -46,8 +46,8 @@ export const calculateTextStyles = (
 	lineHeight: details.lineHeight || "normal",
 	letterSpacing: details.letterSpacing || "normal",
 	wordSpacing: details.wordSpacing || "normal",
-	wordWrap: details.wordWrap || "",
-	wordBreak: details.wordBreak || "normal",
+	wordWrap: details.wordWrap || "break-word",
+	wordBreak: details.wordBreak || "break-word",
 	textTransform: details.textTransform || "none",
 	fontSize: details.fontSize || "16px",
 	textAlign: details.textAlign || "left",
@@ -55,6 +55,8 @@ export const calculateTextStyles = (
 	backgroundColor: details.backgroundColor || "transparent",
 	borderRadius: `${Math.min(details.width, details.height) * ((details.borderRadius || 0) / 100)}px`,
 	zIndex: 100, // Ensure text always has high z-index
+	overflow: "hidden", // Prevent text overflow
+	whiteSpace: "normal", // Allow text wrapping
 });
 
 export const calculateContainerStyles = (

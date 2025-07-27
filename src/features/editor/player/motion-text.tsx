@@ -74,6 +74,9 @@ const TextLayer: React.FC<{
 				pointerEvents: editable ? "auto" : "none",
 				whiteSpace: "normal",
 				width: "100%",
+				overflow: "hidden",
+				wordWrap: "break-word",
+				wordBreak: "break-word",
 			}}
 			suppressContentEditableWarning
 			// dangerouslySetInnerHTML={{ __html: content }}

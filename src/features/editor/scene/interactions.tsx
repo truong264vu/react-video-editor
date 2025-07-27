@@ -16,6 +16,27 @@ import StateManager from "@designcombo/state";
 let holdGroupPosition: Record<string, any> | null = null;
 let dragStartEnd = false;
 
+// Helper function để update tất cả elements recursively
+const updateAllElements = (element: HTMLElement, newWidth: number, newHeight: number, scale?: number) => {
+    // Update current element dimensions
+    element.style.width = `${newWidth}px`;
+    element.style.height = `${newHeight}px`;
+    
+    // Scale font-size for text elements
+    if (scale && element.hasAttribute('data-text-id')) {
+        const fontSize = Number.parseFloat(getComputedStyle(element).fontSize);
+        const newFontSize = fontSize * scale;
+        element.style.fontSize = `${newFontSize}px`;
+    }
+    
+    // Recursively update all children
+    for (const child of element.children) {
+        if (child instanceof HTMLElement) {
+            updateAllElements(child, newWidth, newHeight, scale);
+        }
+    }
+};
+
 interface SceneInteractionsProps {
 	stateManager: StateManager;
 	containerRef: React.RefObject<HTMLDivElement>;
@@ -361,77 +382,27 @@ export function SceneInteractions({
 				height: nextHeight,
 				direction,
 			}) => {
+				const targetId = getIdFromClassName(target.className) as string;
+				const isTextElement = target.className.includes('designcombo-scene-item-type-text');
+				
 				if (direction[1] === 1) {
 					const currentWidth = target.clientWidth;
 					const currentHeight = target.clientHeight;
-
-					// Get new width and height
 					const scaleY = nextHeight / currentHeight;
 					const scale = scaleY;
-
-					// Update target dimensions
-					target.style.width = `${currentWidth * scale}px`;
-					target.style.height = `${currentHeight * scale}px`;
-
-					// Safely access nested elements
-					const animationDiv = target.firstElementChild
-						?.firstElementChild as HTMLDivElement | null;
-					if (animationDiv) {
-						animationDiv.style.width = `${currentWidth * scale}px`;
-						animationDiv.style.height = `${currentHeight * scale}px`;
-
-						const textDiv =
-							animationDiv.firstElementChild as HTMLDivElement | null;
-						if (textDiv) {
-							const fontSize = Number.parseFloat(
-								getComputedStyle(textDiv).fontSize,
-							);
-							textDiv.style.fontSize = `${fontSize * scale}px`;
-							textDiv.style.width = `${currentWidth * scale}px`;
-							textDiv.style.height = `${currentHeight * scale}px`;
-						}
-					}
+					
+					// Update ALL elements recursively
+					updateAllElements(target as HTMLElement, currentWidth * scale, currentHeight * scale, scale);
+					
 				} else {
-					target.style.width = `${nextWidth}px`;
-					target.style.height = `${nextHeight}px`;
-
-					// Safely access nested elements
-					const animationDiv = target.firstElementChild
-						?.firstElementChild as HTMLDivElement | null;
-					if (animationDiv) {
-						animationDiv.style.width = `${nextWidth}px`;
-						animationDiv.style.height = `${nextHeight}px`;
-
-						const textDiv =
-							animationDiv.firstElementChild as HTMLDivElement | null;
-						if (textDiv) {
-							textDiv.style.width = `${nextWidth}px`;
-							textDiv.style.height = `${nextHeight}px`;
-						}
-					}
+					// Update ALL elements recursively (no font scaling)
+					updateAllElements(target as HTMLElement, nextWidth, nextHeight);
 				}
 			}}
 			onResizeEnd={({ target }) => {
 				const targetId = getIdFromClassName(target.className) as string;
-				
-				// Validate targetId exists in current scene
-				if (!targetId) {
-					console.warn('Target ID not found in resize end');
-					return;
-				}
-
-				// Check if targetId exists in current scene's trackItemsMap
-				const { trackItemsMap, getCurrentSceneState } = useStore.getState();
-				const currentSceneState = getCurrentSceneState();
-				const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
-				
-				if (!sceneTrackItemsMap[targetId]) {
-					console.warn(`Target ID ${targetId} not found in current scene`);
-					return;
-				}
-				
-				const textDiv = target.firstElementChild?.firstElementChild
-					?.firstElementChild as HTMLDivElement | null;
+				// Find text div by data-text-id attribute
+				const textDiv = target.querySelector('[data-text-id]') as HTMLDivElement | null;
 				
 				// Kiểm tra textDiv có tồn tại không trước khi truy cập style
 				if (textDiv) {
