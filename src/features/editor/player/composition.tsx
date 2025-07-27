@@ -52,6 +52,12 @@ const Composition = () => {
 		const textDiv = elRef.firstElementChild?.firstElementChild
 			?.firstElementChild as HTMLDivElement;
 
+		// Check if textDiv exists and has style
+		if (!textDiv || !textDiv.style) {
+			console.warn('TextDiv not found or has no style for ID:', id);
+			return;
+		}
+
 		const {
 			fontFamily,
 			fontSize,
@@ -86,6 +92,13 @@ const Composition = () => {
 		const elRef = document.querySelector(`.id-${id}`) as HTMLDivElement;
 		const textDiv = elRef.firstElementChild?.firstElementChild
 			?.firstElementChild as HTMLDivElement;
+		
+		// Check if textDiv exists and has style
+		if (!textDiv || !textDiv.style) {
+			console.warn('TextDiv not found or has no style for ID:', id);
+			return;
+		}
+		
 		const {
 			fontFamily,
 			fontSize,
@@ -130,12 +143,13 @@ const Composition = () => {
 
 		const subscription = stateEvents.subscribe((obj) => {
 			if (obj.key === ENTER_EDIT_MODE) {
+				console.log('ENTER_EDIT_MODE received:', obj.value?.payload);
 				if (editableTextId) {
 					// get element by  data-text-id={id}
 					const element = document.querySelector(
 						`[data-text-id="${editableTextId}"]`,
 					);
-					if (trackItemIds.includes(editableTextId)) {
+					if (sceneTrackItemIds.includes(editableTextId)) {
 						dispatch(EDIT_OBJECT, {
 							payload: {
 								[editableTextId]: {
