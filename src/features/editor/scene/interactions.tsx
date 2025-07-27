@@ -29,8 +29,13 @@ export function SceneInteractions({
 }: SceneInteractionsProps) {
 	const [targets, setTargets] = useState<HTMLDivElement[]>([]);
 	const [selection, setSelection] = useState<Selection>();
-	const { activeIds, setState, trackItemsMap, playerRef, setSceneMoveableRef } =
+	const { activeIds, setState, trackItemsMap, playerRef, setSceneMoveableRef, currentSceneId, getCurrentSceneState } =
 		useStore();
+	
+	// Get scene-specific state
+	const currentSceneState = getCurrentSceneState();
+	const sceneActiveIds = currentSceneState?.activeIds || activeIds;
+	const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
 	const moveableRef = useRef<Moveable>(null);
 	const [selectionInfo, setSelectionInfo] =
 		useState<SelectionInfo>(emptySelection);
@@ -39,11 +44,10 @@ export function SceneInteractions({
 		const updateTargets = (time?: number) => {
 			// const currentTime = time || getCurrentTime(); // XÓA
 			const currentTime = time || 0; // Đơn giản hóa
-			const { trackItemsMap } = useStore.getState();
-			const targetIds = activeIds.filter((id) => {
+			const targetIds = sceneActiveIds.filter((id) => {
 				return (
-					trackItemsMap[id]?.display.from <= currentTime &&
-					trackItemsMap[id]?.display.to >= currentTime
+					sceneTrackItemsMap[id]?.display.from <= currentTime &&
+					sceneTrackItemsMap[id]?.display.to >= currentTime
 				);
 			});
 			const targets = targetIds.map(
@@ -71,7 +75,7 @@ export function SceneInteractions({
 			playerRef?.current?.removeEventListener("seeked", onSeeked);
 			clearTimeout(timer);
 		};
-	}, [activeIds, playerRef, trackItemsMap]);
+	}, [sceneActiveIds, playerRef, sceneTrackItemsMap]);
 
 	useEffect(() => {
 		const selection = new Selection({
@@ -95,15 +99,11 @@ export function SceneInteractions({
 
 				setTargets(filteredSelected as HTMLDivElement[]);
 
-				stateManager.updateState(
-					{
-						activeIds: ids,
-					},
-					{
-						updateHistory: false,
-						kind: "layer:selection",
-					},
-				);
+				// Update scene-specific activeIds
+				const { setState } = useStore.getState();
+				setState({
+					activeIds: ids,
+				});
 			})
 			.on("dragStart", (e) => {
 				const target = e.inputEvent.target as HTMLDivElement;
@@ -141,15 +141,11 @@ export function SceneInteractions({
 						getIdFromClassName(el.className),
 					);
 
-					stateManager.updateState(
-						{
-							activeIds: ids,
-						},
-						{
-							updateHistory: false,
-							kind: "layer:selection",
-						},
-					);
+					// Update scene-specific activeIds
+					const { setState } = useStore.getState();
+					setState({
+						activeIds: ids,
+					});
 
 					setTargets(filteredSelected);
 				}
@@ -204,8 +200,11 @@ export function SceneInteractions({
 				}
 
 				// Check if targetId exists in current scene's trackItemsMap
-				const { trackItemsMap } = useStore.getState();
-				if (!trackItemsMap[targetId]) {
+				const { trackItemsMap, getCurrentSceneState } = useStore.getState();
+				const currentSceneState = getCurrentSceneState();
+				const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
+				
+				if (!sceneTrackItemsMap[targetId]) {
 					console.warn(`Target ID ${targetId} not found in current scene`);
 					return;
 				}
@@ -278,8 +277,11 @@ export function SceneInteractions({
 				}
 
 				// Check if targetId exists in current scene's trackItemsMap
-				const { trackItemsMap } = useStore.getState();
-				if (!trackItemsMap[targetId]) {
+				const { trackItemsMap, getCurrentSceneState } = useStore.getState();
+				const currentSceneState = getCurrentSceneState();
+				const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
+				
+				if (!sceneTrackItemsMap[targetId]) {
 					console.warn(`Target ID ${targetId} not found in current scene`);
 					return;
 				}
@@ -310,8 +312,11 @@ export function SceneInteractions({
 				}
 
 				// Check if targetId exists in current scene's trackItemsMap
-				const { trackItemsMap } = useStore.getState();
-				if (!trackItemsMap[targetId]) {
+				const { trackItemsMap, getCurrentSceneState } = useStore.getState();
+				const currentSceneState = getCurrentSceneState();
+				const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
+				
+				if (!sceneTrackItemsMap[targetId]) {
 					console.warn(`Target ID ${targetId} not found in current scene`);
 					return;
 				}
@@ -328,10 +333,14 @@ export function SceneInteractions({
 			}}
 			onDragGroup={({ events }) => {
 				holdGroupPosition = {};
+				const { getCurrentSceneState } = useStore.getState();
+				const currentSceneState = getCurrentSceneState();
+				const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
+				
 				for (let i = 0; i < events.length; i++) {
 					const event = events[i];
 					const id = getIdFromClassName(event.target.className);
-					const trackItem = trackItemsMap[id];
+					const trackItem = sceneTrackItemsMap[id];
 					const left =
 						Number.parseFloat(trackItem?.details.left as string) +
 						event.beforeTranslate[0];
@@ -412,8 +421,11 @@ export function SceneInteractions({
 				}
 
 				// Check if targetId exists in current scene's trackItemsMap
-				const { trackItemsMap } = useStore.getState();
-				if (!trackItemsMap[targetId]) {
+				const { trackItemsMap, getCurrentSceneState } = useStore.getState();
+				const currentSceneState = getCurrentSceneState();
+				const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
+				
+				if (!sceneTrackItemsMap[targetId]) {
 					console.warn(`Target ID ${targetId} not found in current scene`);
 					return;
 				}
@@ -450,7 +462,9 @@ export function SceneInteractions({
 			}}
 			onDragGroupEnd={() => {
 				if (holdGroupPosition) {
-					const { trackItemsMap } = useStore.getState();
+					const { trackItemsMap, getCurrentSceneState } = useStore.getState();
+					const currentSceneState = getCurrentSceneState();
+					const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
 					const payload: Record<string, Partial<any>> = {};
 					
 					for (const id of Object.keys(holdGroupPosition)) {
@@ -461,7 +475,7 @@ export function SceneInteractions({
 						}
 						
 						// Check if ID exists in current scene's trackItemsMap
-						if (!trackItemsMap[id]) {
+						if (!sceneTrackItemsMap[id]) {
 							console.warn(`Group drag ID ${id} not found in current scene`);
 							continue;
 						}

@@ -29,6 +29,7 @@ import useLayoutStore from "./store/use-layout-store";
 import ControlItemHorizontal from "./control-item-horizontal";
 import { ChevronLeft, ChevronRight, Download, Video, Plus, Trash2 } from "lucide-react"; // Thêm icons
 import { Button } from "@/components/ui/button";
+import useUpdateAnsestors from "./hooks/use-update-ansestors";
 
 const stateManager = new StateManager({
 	size: {
@@ -226,6 +227,12 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 	useEffect(() => {
 		setLoaded(true);
 	}, []);
+
+	// Add text editing hook
+	useUpdateAnsestors({
+		playing: false, // We're not playing in edit mode
+		playerRef: playerRef,
+	});
 
 	return (
 		<div className="flex h-screen w-screen flex-col">

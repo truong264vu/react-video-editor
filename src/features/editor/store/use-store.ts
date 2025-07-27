@@ -122,13 +122,6 @@ const useStore = create<ITimelineStore>((set, get) => ({
 		})),
 	setState: async (state) => {
 		return set((currentState) => {
-			console.log('setState called with:', state);
-			console.log('currentState before:', { 
-				trackItemsMap: currentState.trackItemsMap, 
-				activeIds: currentState.activeIds,
-				currentSceneId: currentState.currentSceneId 
-			});
-			
 			const updatedState = { ...currentState, ...state };
 			
 			// Auto-sync to current scene state when trackItemsMap or activeIds change
@@ -140,10 +133,11 @@ const useStore = create<ITimelineStore>((set, get) => ({
 					const newTrackItemsMap = state.trackItemsMap || currentSceneState.trackItemsMap;
 					const newActiveIds = state.activeIds || currentSceneState.activeIds;
 					
-					// Only update if values are different
-					if (JSON.stringify(newTrackItemsMap) !== JSON.stringify(currentSceneState.trackItemsMap) ||
-						JSON.stringify(newActiveIds) !== JSON.stringify(currentSceneState.activeIds)) {
-						
+					// Only update if values are different (optimized comparison)
+					const trackItemsChanged = newTrackItemsMap !== currentSceneState.trackItemsMap;
+					const activeIdsChanged = newActiveIds !== currentSceneState.activeIds;
+					
+					if (trackItemsChanged || activeIdsChanged) {
 						updatedState.sceneStates = {
 							...sceneStates,
 							[currentSceneId]: {
@@ -152,15 +146,9 @@ const useStore = create<ITimelineStore>((set, get) => ({
 								activeIds: newActiveIds,
 							}
 						};
-						console.log('Updated scene state for', currentSceneId, ':', updatedState.sceneStates[currentSceneId]);
 					}
 				}
 			}
-			
-			console.log('updatedState after:', { 
-				trackItemsMap: updatedState.trackItemsMap, 
-				activeIds: updatedState.activeIds 
-			});
 			
 			return updatedState;
 		});

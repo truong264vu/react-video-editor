@@ -12,23 +12,27 @@ export default function useUpdateAnsestors({
 	playing: boolean;
 	playerRef: RefObject<PlayerRef> | null;
 }) {
-	const { trackItemIds, activeIds } = useStore();
+	const { trackItemIds, activeIds, currentSceneId, getCurrentSceneState } = useStore();
+	
+	// Get scene-specific state
+	const currentSceneState = getCurrentSceneState();
+	const sceneActiveIds = currentSceneState?.activeIds || activeIds;
 
 	useEffect(() => {
 		if (!playing) {
 			updateAnsestorsPointerEvents();
 		}
-	}, [playing, trackItemIds, activeIds]);
+	}, [playing, trackItemIds, sceneActiveIds]);
 
 	useEffect(() => {
-		if (playerRef && playerRef.current) {
+		if (playerRef?.current) {
 			playerRef.current.addEventListener(
 				"seeked",
 				updateAnsestorsPointerEvents,
 			);
 		}
 		return () => {
-			if (playerRef && playerRef.current) {
+			if (playerRef?.current) {
 				playerRef.current.removeEventListener(
 					"seeked",
 					updateAnsestorsPointerEvents,
@@ -38,7 +42,9 @@ export default function useUpdateAnsestors({
 	}, [playerRef]);
 
 	useEffect(() => {
-		if (activeIds.length !== 1) {
+		console.log('useUpdateAnsestors - sceneActiveIds:', sceneActiveIds);
+		if (sceneActiveIds.length !== 1) {
+			console.log('Clearing edit mode - multiple or no selections');
 			dispatch(ENTER_EDIT_MODE, {
 				payload: {
 					id: null,
@@ -46,14 +52,24 @@ export default function useUpdateAnsestors({
 			});
 			return;
 		}
-		const element = getTargetById(activeIds[0]);
-		if (!element) return;
+		const element = getTargetById(sceneActiveIds[0]);
+		console.log('Found element for editing:', element);
+		console.log('Element className:', element?.className);
+		console.log('Element tagName:', element?.tagName);
+		console.log('Looking for element with ID:', sceneActiveIds[0]);
+		console.log('All elements with designcombo-scene-item class:', document.querySelectorAll('.designcombo-scene-item'));
+		if (!element) {
+			console.log('No element found for ID:', sceneActiveIds[0]);
+			return;
+		}
 		const handleDoubleClick = (e: MouseEvent) => {
 			const type = getTypeFromClassName(element.className);
+			console.log('Double-click detected:', { type, elementId: sceneActiveIds[0] });
 			if (type === "text") {
+				console.log('Dispatching ENTER_EDIT_MODE for text element');
 				dispatch(ENTER_EDIT_MODE, {
 					payload: {
-						id: activeIds[0],
+						id: sceneActiveIds[0],
 					},
 				});
 				e.stopPropagation();
@@ -63,14 +79,14 @@ export default function useUpdateAnsestors({
 		return () => {
 			element.removeEventListener("dblclick", handleDoubleClick);
 		};
-	}, [activeIds]);
+	}, [sceneActiveIds]);
 
 	const updateAnsestorsPointerEvents = () => {
 		const elements = document.querySelectorAll(
 			'[data-track-item="transition-element"]',
 		);
 
-		elements.forEach((element) => {
+		for (const element of elements) {
 			let currentElement = element;
 			// Traverse up the DOM tree and collect the ancestors
 			while (currentElement.parentElement?.className !== "__remotion-player") {
@@ -83,6 +99,6 @@ export default function useUpdateAnsestors({
 					// }
 				}
 			}
-		});
+		}
 	};
 }
