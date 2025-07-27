@@ -35,6 +35,9 @@ export const BaseSequence = ({
 		height: item.details.height,
 	};
 
+	// Set z-index based on type: text > image
+	const zIndex = item.type === "text" ? 100 : 1;
+
 	return (
 		<Sequence
 			key={item.id}
@@ -50,6 +53,7 @@ export const BaseSequence = ({
 				className={`designcombo-scene-item id-${item.id} designcombo-scene-item-type-${item.type}`}
 				style={calculateContainerStyles(details, crop, {
 					pointerEvents: item.type === "text" ? "auto" : "none",
+					zIndex: zIndex, // Override z-index
 				})}
 			>
 				{children}
