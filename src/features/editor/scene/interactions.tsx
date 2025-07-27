@@ -365,18 +365,34 @@ export function SceneInteractions({
 			onResizeEnd={({ target }) => {
 				const targetId = getIdFromClassName(target.className) as string;
 				const textDiv = target.firstElementChild?.firstElementChild
-					?.firstElementChild as HTMLDivElement;
-				dispatch(EDIT_OBJECT, {
-					payload: {
-						[targetId]: {
-							details: {
-								width: Number.parseFloat(target.style.width),
-								height: Number.parseFloat(target.style.height),
-								fontSize: Number.parseFloat(textDiv.style.fontSize),
+					?.firstElementChild as HTMLDivElement | null;
+				
+				// Kiểm tra textDiv có tồn tại không trước khi truy cập style
+				if (textDiv) {
+					dispatch(EDIT_OBJECT, {
+						payload: {
+							[targetId]: {
+								details: {
+									width: Number.parseFloat(target.style.width),
+									height: Number.parseFloat(target.style.height),
+									fontSize: Number.parseFloat(textDiv.style.fontSize),
+								},
 							},
 						},
-					},
-				});
+					});
+				} else {
+					// Fallback khi không có textDiv (có thể là image element)
+					dispatch(EDIT_OBJECT, {
+						payload: {
+							[targetId]: {
+								details: {
+									width: Number.parseFloat(target.style.width),
+									height: Number.parseFloat(target.style.height),
+								},
+							},
+						},
+					});
+				}
 			}}
 			onDragGroupEnd={() => {
 				if (holdGroupPosition) {
