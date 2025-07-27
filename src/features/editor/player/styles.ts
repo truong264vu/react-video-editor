@@ -54,6 +54,7 @@ export const calculateTextStyles = (
 	color: details.color || "#000000",
 	backgroundColor: details.backgroundColor || "transparent",
 	borderRadius: `${Math.min(details.width, details.height) * ((details.borderRadius || 0) / 100)}px`,
+	zIndex: 100, // Ensure text always has high z-index
 });
 
 export const calculateContainerStyles = (
@@ -72,6 +73,7 @@ export const calculateContainerStyles = (
 		transformOrigin: details.transformOrigin || "center center",
 		filter: `brightness(${details.brightness}%) blur(${details.blur}px)`,
 		rotate: details.rotate || "0deg",
-		...overrides, // Merge overrides into the calculated styles
+		zIndex: details.zIndex || 1, // Default z-index
+		...overrides, // Merge overrides into the calculated styles (z-index from BaseSequence will override)
 	};
 };
