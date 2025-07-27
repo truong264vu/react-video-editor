@@ -20,14 +20,14 @@ import CropModal from "./crop-modal/crop-modal";
 import useDataState from "./store/use-data-state";
 import { FONTS } from "./data/fonts";
 import FloatingControl from "./control-item/floating-controls/floating-control";
-import { useSceneStore } from "@/store/use-scene-store";
+
 import { dispatch } from "@designcombo/events";
 import MenuListHorizontal from "./menu-list-horizontal";
 import { useIsLargeScreen } from "@/hooks/use-media-query";
 import { ITrackItem } from "@designcombo/types";
 import useLayoutStore from "./store/use-layout-store";
 import ControlItemHorizontal from "./control-item-horizontal";
-import { ChevronLeft, ChevronRight, Download, Video } from "lucide-react"; // Thêm icons
+import { ChevronLeft, ChevronRight, Download, Video, Plus, Trash2 } from "lucide-react"; // Thêm icons
 import { Button } from "@/components/ui/button";
 
 const stateManager = new StateManager({
@@ -39,10 +39,23 @@ const stateManager = new StateManager({
 
 const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 	const [projectName, setProjectName] = useState<string>("Untitled video");
-	const { scene } = useSceneStore();
+	
+	// Multi-scene state from timeline store
+	const { 
+		playerRef,
+		activeIds, 
+		trackItemsMap, 
+		transitionsMap,
+		currentSceneId,
+		sceneStates,
+		switchScene,
+		saveCurrentSceneState,
+		addScene: addSceneToStore,
+		removeScene: removeSceneFromStore,
+		getCurrentSceneState
+	} = useStore();
+	
 	const sceneRef = useRef<SceneRef>(null);
-	const { playerRef } = useStore();
-	const { activeIds, trackItemsMap, transitionsMap } = useStore();
 	const [loaded, setLoaded] = useState(false);
 	const [trackItem, setTrackItem] = useState<ITrackItem | null>(null);
 	const {
@@ -54,6 +67,41 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 	const isLargeScreen = useIsLargeScreen();
 
 	const { setCompactFonts, setFonts } = useDataState();
+	
+	// Get current scene data from timeline store
+	const currentSceneState = getCurrentSceneState();
+	const currentStateManager = currentSceneState?.stateManager || stateManager;
+	
+	// Get scene IDs for navigation
+	const sceneIds = Object.keys(sceneStates);
+	const timelineSceneIndex = sceneIds.indexOf(currentSceneId);
+	
+	// Slide navigation handlers
+	const handleNextScene = () => {
+		const nextIndex = Math.min(timelineSceneIndex + 1, sceneIds.length - 1);
+		const nextSceneId = sceneIds[nextIndex];
+		if (nextSceneId) {
+			switchScene(nextSceneId);
+		}
+	};
+	
+	const handlePrevScene = () => {
+		const prevIndex = Math.max(timelineSceneIndex - 1, 0);
+		const prevSceneId = sceneIds[prevIndex];
+		if (prevSceneId) {
+			switchScene(prevSceneId);
+		}
+	};
+	
+	const handleAddScene = () => {
+		addSceneToStore();
+	};
+	
+	const handleRemoveScene = () => {
+		if (sceneIds.length > 1) {
+			removeSceneFromStore(currentSceneId);
+		}
+	};
 
 	useEffect(() => {
 		if (tempId) {
@@ -110,13 +158,36 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 	}, [id, tempId]);
 
 	useEffect(() => {
-		console.log("scene", scene);
+		console.log("currentSceneId", currentSceneId);
 		console.log("timeline", playerRef);
-		if (scene && playerRef) {
-			console.log("scene", scene);
-			dispatch(DESIGN_LOAD, { payload: scene });
+		if (currentSceneState && playerRef) {
+			console.log("currentSceneState", currentSceneState);
+			// Load scene state from timeline store
+			const sceneData = {
+				trackItemsMap: currentSceneState.trackItemsMap,
+				activeIds: currentSceneState.activeIds,
+			};
+			dispatch(DESIGN_LOAD, { payload: sceneData });
 		}
-	}, [scene, playerRef]);
+	}, [currentSceneId, playerRef]);
+
+	// Load current scene state when switching scenes
+	const prevSceneIdRef = useRef(currentSceneId);
+	useEffect(() => {
+		if (currentSceneId !== prevSceneIdRef.current && currentSceneState && currentStateManager) {
+			console.log("Loading scene state:", currentSceneId);
+			const { setState } = useStore.getState();
+			setState({
+				trackItemsMap: currentSceneState.trackItemsMap,
+				activeIds: currentSceneState.activeIds,
+			});
+			prevSceneIdRef.current = currentSceneId;
+		}
+	}, [currentSceneId, currentSceneState]);
+	
+	// Auto-save is now handled in store's setState method
+	
+	// Clear activeIds is now handled in scene switching logic
 
 	useEffect(() => {
 		setCompactFonts(getCompactFontData(FONTS));
@@ -161,8 +232,10 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 			<Navbar
 				projectName={projectName}
 				user={null}
-				stateManager={stateManager}
+				stateManager={currentStateManager || stateManager}
 				setProjectName={setProjectName}
+				currentSceneIndex={timelineSceneIndex}
+				totalScenes={sceneIds.length}
 			/>
 			<div className="flex flex-1">
 				{isLargeScreen && (
@@ -186,7 +259,13 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 								}}
 							>
 								<CropModal />
-								<Scene ref={sceneRef} stateManager={stateManager} />
+											{currentSceneState && (
+				<Scene
+					key={currentSceneId} // Force re-render when scene changes
+					ref={sceneRef}
+					stateManager={currentStateManager || stateManager}
+				/>
+			)}
 							</div>
 							
 							{/* Slide Navigation - Phía dưới ảnh slide */}
@@ -195,26 +274,53 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 									size="sm"
 									variant="ghost"
 									className="h-8 w-8 p-0"
-									onClick={() => console.log("Previous Slide")}
+									onClick={handlePrevScene}
 									type="button"
 									title="Previous Slide"
+									disabled={timelineSceneIndex === 0}
 								>
 									<ChevronLeft className="h-4 w-4" />
 								</Button>
 								
 								<div className="text-xs text-muted-foreground px-2 min-w-[60px] text-center">
-									Slide 1
+									Slide {timelineSceneIndex + 1} / {sceneIds.length}
 								</div>
 								
 								<Button
 									size="sm"
 									variant="ghost"
 									className="h-8 w-8 p-0"
-									onClick={() => console.log("Next Slide")}
+									onClick={handleNextScene}
 									type="button"
 									title="Next Slide"
+									disabled={timelineSceneIndex === sceneIds.length - 1}
 								>
 									<ChevronRight className="h-4 w-4" />
+								</Button>
+								
+								<div className="w-px h-4 bg-border mx-2" />
+								
+								<Button
+									size="sm"
+									variant="ghost"
+									className="h-8 w-8 p-0"
+									onClick={handleAddScene}
+									type="button"
+									title="Add Slide"
+								>
+									<Plus className="h-4 w-4" />
+								</Button>
+								
+								<Button
+									size="sm"
+									variant="ghost"
+									className="h-8 w-8 p-0"
+									onClick={handleRemoveScene}
+									type="button"
+									title="Remove Slide"
+									disabled={sceneIds.length <= 1}
+								>
+									<Trash2 className="h-4 w-4" />
 								</Button>
 								
 								<div className="w-px h-4 bg-border mx-2" />

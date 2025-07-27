@@ -22,7 +22,18 @@ const Composition = () => {
 		transitionsMap,
 		structure,
 		activeIds,
+		currentSceneId,
+		getCurrentSceneState,
 	} = useStore();
+	
+	// Get scene-specific state
+	const currentSceneState = getCurrentSceneState();
+	const sceneTrackItemIds = currentSceneState 
+		? Object.keys(currentSceneState.trackItemsMap)
+		: trackItemIds;
+	const sceneTrackItemsMap = currentSceneState 
+		? currentSceneState.trackItemsMap
+		: trackItemsMap;
 	const frame = useCurrentFrame();
 
 	// const groupedItems = groupTrackItems({ // XÓA
@@ -30,9 +41,9 @@ const Composition = () => {
 	// 	transitionsMap,
 	// 	trackItemsMap: trackItemsMap,
 	// });
-	const groupedItems = trackItemIds.map(id => trackItemsMap[id]).filter(Boolean); // Đơn giản hóa
+	const groupedItems = sceneTrackItemIds.map(id => sceneTrackItemsMap[id]).filter(Boolean); // Đơn giản hóa
 	
-	const mediaItems = Object.values(trackItemsMap).filter((item) => {
+	const mediaItems = Object.values(sceneTrackItemsMap).filter((item) => {
 		return item.type === "image" || item.type === "text"; // Chỉ giữ image và text
 	});
 
