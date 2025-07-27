@@ -37,11 +37,15 @@ export default function Navbar({
 	stateManager,
 	setProjectName,
 	projectName,
+	currentSceneIndex = 0,
+	totalScenes = 1,
 }: {
 	user: any | null;
 	stateManager: StateManager;
 	setProjectName: (name: string) => void;
 	projectName: string;
+	currentSceneIndex?: number;
+	totalScenes?: number;
 }) {
 	const [title, setTitle] = useState(projectName);
 	const isLargeScreen = useIsLargeScreen();
@@ -123,6 +127,12 @@ export default function Navbar({
 						/>
 					</div>
 				)}
+				{/* Slide Counter - chỉ hiển thị khi có nhiều hơn 1 slide */}
+				<div className="pointer-events-auto flex h-10 items-center gap-2 rounded-md px-2.5 text-muted-foreground">
+					<span className="text-xs text-muted-foreground">
+						Slide {currentSceneIndex + 1} / {totalScenes}
+					</span>
+				</div>
 			</div>
 
 			<div className="flex h-11 items-center justify-end gap-2">

@@ -196,6 +196,19 @@ export function SceneInteractions({
 			onDragEnd={({ target, isDrag }) => {
 				if (!isDrag) return;
 				const targetId = getIdFromClassName(target.className) as string;
+				
+				// Validate targetId exists in current scene
+				if (!targetId) {
+					console.warn('Target ID not found in drag end');
+					return;
+				}
+
+				// Check if targetId exists in current scene's trackItemsMap
+				const { trackItemsMap } = useStore.getState();
+				if (!trackItemsMap[targetId]) {
+					console.warn(`Target ID ${targetId} not found in current scene`);
+					return;
+				}
 
 				dispatch(EDIT_OBJECT, {
 					payload: {
@@ -257,6 +270,19 @@ export function SceneInteractions({
 			onScaleEnd={({ target }) => {
 				if (!target.style.transform) return;
 				const targetId = getIdFromClassName(target.className) as string;
+				
+				// Validate targetId exists in current scene
+				if (!targetId) {
+					console.warn('Target ID not found in scale end');
+					return;
+				}
+
+				// Check if targetId exists in current scene's trackItemsMap
+				const { trackItemsMap } = useStore.getState();
+				if (!trackItemsMap[targetId]) {
+					console.warn(`Target ID ${targetId} not found in current scene`);
+					return;
+				}
 
 				dispatch(EDIT_OBJECT, {
 					payload: {
@@ -276,6 +302,20 @@ export function SceneInteractions({
 			onRotateEnd={({ target }) => {
 				if (!target.style.transform) return;
 				const targetId = getIdFromClassName(target.className) as string;
+				
+				// Validate targetId exists in current scene
+				if (!targetId) {
+					console.warn('Target ID not found in rotate end');
+					return;
+				}
+
+				// Check if targetId exists in current scene's trackItemsMap
+				const { trackItemsMap } = useStore.getState();
+				if (!trackItemsMap[targetId]) {
+					console.warn(`Target ID ${targetId} not found in current scene`);
+					return;
+				}
+				
 				dispatch(EDIT_OBJECT, {
 					payload: {
 						[targetId]: {
@@ -364,6 +404,20 @@ export function SceneInteractions({
 			}}
 			onResizeEnd={({ target }) => {
 				const targetId = getIdFromClassName(target.className) as string;
+				
+				// Validate targetId exists in current scene
+				if (!targetId) {
+					console.warn('Target ID not found in resize end');
+					return;
+				}
+
+				// Check if targetId exists in current scene's trackItemsMap
+				const { trackItemsMap } = useStore.getState();
+				if (!trackItemsMap[targetId]) {
+					console.warn(`Target ID ${targetId} not found in current scene`);
+					return;
+				}
+				
 				const textDiv = target.firstElementChild?.firstElementChild
 					?.firstElementChild as HTMLDivElement | null;
 				
@@ -396,8 +450,22 @@ export function SceneInteractions({
 			}}
 			onDragGroupEnd={() => {
 				if (holdGroupPosition) {
+					const { trackItemsMap } = useStore.getState();
 					const payload: Record<string, Partial<any>> = {};
+					
 					for (const id of Object.keys(holdGroupPosition)) {
+						// Validate each ID exists in current scene
+						if (!id) {
+							console.warn('Group drag ID not found');
+							continue;
+						}
+						
+						// Check if ID exists in current scene's trackItemsMap
+						if (!trackItemsMap[id]) {
+							console.warn(`Group drag ID ${id} not found in current scene`);
+							continue;
+						}
+						
 						const left = holdGroupPosition[id].left;
 						const top = holdGroupPosition[id].top;
 						payload[id] = {
@@ -407,9 +475,13 @@ export function SceneInteractions({
 							},
 						};
 					}
-					dispatch(EDIT_OBJECT, {
-						payload: payload,
-					});
+					
+					// Only dispatch if payload is not empty
+					if (Object.keys(payload).length > 0) {
+						dispatch(EDIT_OBJECT, {
+							payload: payload,
+						});
+					}
 					holdGroupPosition = null;
 				}
 			}}

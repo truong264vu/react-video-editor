@@ -1,5 +1,5 @@
 import { Player } from "../player";
-import { useRef, useImperativeHandle, forwardRef } from "react";
+import { useRef, useImperativeHandle, forwardRef, useEffect } from "react";
 import useStore from "../store/use-store";
 import StateManager from "@designcombo/state";
 import SceneEmpty from "./empty";
@@ -16,7 +16,13 @@ const Scene = forwardRef<
 	}
 >(({ stateManager }, ref) => {
 	const containerRef = useRef<HTMLDivElement>(null);
-	const { size, trackItemIds } = useStore();
+	const { size, trackItemIds, currentSceneId, getCurrentSceneState } = useStore();
+	
+	// Get scene-specific trackItemIds
+	const currentSceneState = getCurrentSceneState();
+	const sceneTrackItemIds = currentSceneState 
+		? Object.keys(currentSceneState.trackItemsMap)
+		: trackItemIds;
 	const { zoom, handlePinch, recalculateZoom } = useZoom(
 		containerRef as React.RefObject<HTMLDivElement>,
 		size,
@@ -24,6 +30,21 @@ const Scene = forwardRef<
 
 	// Lắng nghe state changes từ StateManager
 	useStateManagerEvents(stateManager);
+
+	// Clear DOM elements when scene changes
+	useEffect(() => {
+		// Clear any existing moveable elements
+		const moveableElements = document.querySelectorAll('[data-moveable]');
+		for (const el of moveableElements) {
+			el.remove();
+		}
+		
+		// Clear any existing selectable elements
+		const selectableElements = document.querySelectorAll('[data-selectable]');
+		for (const el of selectableElements) {
+			el.remove();
+		}
+	}, [currentSceneId]);
 
 	// Expose the recalculateZoom function to parent
 	useImperativeHandle(ref, () => ({
@@ -45,7 +66,7 @@ const Scene = forwardRef<
 			}}
 			ref={containerRef}
 		>
-			{trackItemIds.length === 0 && <SceneEmpty />}
+			{sceneTrackItemIds.length === 0 && <SceneEmpty />}
 			<div
 				style={{
 					width: size.width,
@@ -70,6 +91,7 @@ const Scene = forwardRef<
 				<Board size={size}>
 					<Player />
 					<SceneInteractions
+						key={currentSceneId} // Force re-render when scene changes
 						stateManager={stateManager}
 						containerRef={containerRef as React.RefObject<HTMLDivElement>}
 						zoom={zoom}

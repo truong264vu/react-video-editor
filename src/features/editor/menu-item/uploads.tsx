@@ -27,7 +27,11 @@ export const Uploads = () => {
 
 		console.log("Adding image:", srcImage);
 
-		// Thay ADD_IMAGE bằng ADD_ITEMS để thống nhất
+		// Get current scene state
+		const { currentSceneId, getCurrentSceneState, saveCurrentSceneState } = useStore.getState();
+		const currentSceneState = getCurrentSceneState();
+		
+		// Dispatch to global store (scene-specific logic is handled in store)
 		dispatch(ADD_ITEMS, {
 			payload: {
 				trackItems: [
