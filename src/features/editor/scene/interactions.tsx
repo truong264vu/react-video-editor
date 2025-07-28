@@ -11,7 +11,6 @@ import {
 } from "../utils/target";
 import useStore from "../store/use-store";
 import StateManager from "@designcombo/state";
-// import { getCurrentTime } from "../utils/time"; // XÓA
 
 let holdGroupPosition: Record<string, any> | null = null;
 let dragStartEnd = false;
@@ -196,280 +195,283 @@ export function SceneInteractions({
 	useEffect(() => {
 		setSceneMoveableRef(moveableRef as React.RefObject<Moveable>);
 	}, [moveableRef]);
+
 	return (
-		<Moveable
-			ref={moveableRef}
-			rotationPosition={"bottom"}
-			renderDirections={selectionInfo.controls}
-			{...selectionInfo.ables}
-			origin={false}
-			target={targets}
-			zoom={1 / zoom}
-			className="designcombo-scene-moveable"
-			onDrag={({ target, top, left }) => {
-				target.style.top = `${top}px`;
-				target.style.left = `${left}px`;
-			}}
-			onDragEnd={({ target, isDrag }) => {
-				if (!isDrag) return;
-				const targetId = getIdFromClassName(target.className) as string;
-				
-				// Validate targetId exists in current scene
-				if (!targetId) {
-					console.warn('Target ID not found in drag end');
-					return;
-				}
-
-				// Check if targetId exists in current scene's trackItemsMap
-				const { trackItemsMap, getCurrentSceneState } = useStore.getState();
-				const currentSceneState = getCurrentSceneState();
-				const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
-				
-				if (!sceneTrackItemsMap[targetId]) {
-					console.warn(`Target ID ${targetId} not found in current scene`);
-					return;
-				}
-
-				dispatch(EDIT_OBJECT, {
-					payload: {
-						[targetId]: {
-							details: {
-								left: target.style.left,
-								top: target.style.top,
-							},
-						},
-					},
-				});
-			}}
-			onScale={({ target, transform, direction }) => {
-				const [xControl, yControl] = direction;
-
-				const moveX = xControl === -1;
-				const moveY = yControl === -1;
-
-				const scaleRegex = /scale\(([^)]+)\)/;
-				const match = target.style.transform.match(scaleRegex);
-				if (!match) return;
-
-				//get current scale
-				const [scaleX, scaleY] = match[1]
-					.split(",")
-					.map((value) => Number.parseFloat(value.trim()));
-
-				//get new Scale
-				const match2 = transform.match(scaleRegex);
-				if (!match2) return;
-				const [newScaleX, newScaleY] = match2[1]
-					.split(",")
-					.map((value) => Number.parseFloat(value.trim()));
-
-				const currentWidth = target.clientWidth * scaleX;
-				const currentHeight = target.clientHeight * scaleY;
-
-				const newWidth = target.clientWidth * newScaleX;
-				const newHeight = target.clientHeight * newScaleY;
-
-				target.style.transform = transform;
-
-				//Move element to initial Left position
-				const diffX = currentWidth - newWidth;
-				let newLeft = Number.parseFloat(target.style.left) - diffX / 2;
-
-				const diffY = currentHeight - newHeight;
-				let newTop = Number.parseFloat(target.style.top) - diffY / 2;
-
-				if (moveX) {
-					newLeft += diffX;
-				}
-				if (moveY) {
-					newTop += diffY;
-				}
-				target.style.left = `${newLeft}px`;
-				target.style.top = `${newTop}px`;
-			}}
-			onScaleEnd={({ target }) => {
-				if (!target.style.transform) return;
-				const targetId = getIdFromClassName(target.className) as string;
-				
-				// Validate targetId exists in current scene
-				if (!targetId) {
-					console.warn('Target ID not found in scale end');
-					return;
-				}
-
-				// Check if targetId exists in current scene's trackItemsMap
-				const { trackItemsMap, getCurrentSceneState } = useStore.getState();
-				const currentSceneState = getCurrentSceneState();
-				const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
-				
-				if (!sceneTrackItemsMap[targetId]) {
-					console.warn(`Target ID ${targetId} not found in current scene`);
-					return;
-				}
-
-				dispatch(EDIT_OBJECT, {
-					payload: {
-						[targetId]: {
-							details: {
-								transform: target.style.transform,
-								left: Number.parseFloat(target.style.left),
-								top: Number.parseFloat(target.style.top),
-							},
-						},
-					},
-				});
-			}}
-			onRotate={({ target, transform }) => {
-				target.style.transform = transform;
-			}}
-			onRotateEnd={({ target }) => {
-				if (!target.style.transform) return;
-				const targetId = getIdFromClassName(target.className) as string;
-				
-				// Validate targetId exists in current scene
-				if (!targetId) {
-					console.warn('Target ID not found in rotate end');
-					return;
-				}
-
-				// Check if targetId exists in current scene's trackItemsMap
-				const { trackItemsMap, getCurrentSceneState } = useStore.getState();
-				const currentSceneState = getCurrentSceneState();
-				const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
-				
-				if (!sceneTrackItemsMap[targetId]) {
-					console.warn(`Target ID ${targetId} not found in current scene`);
-					return;
-				}
-				
-				dispatch(EDIT_OBJECT, {
-					payload: {
-						[targetId]: {
-							details: {
-								transform: target.style.transform,
-							},
-						},
-					},
-				});
-			}}
-			onDragGroup={({ events }) => {
-				holdGroupPosition = {};
-				const { getCurrentSceneState } = useStore.getState();
-				const currentSceneState = getCurrentSceneState();
-				const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
-				
-				for (let i = 0; i < events.length; i++) {
-					const event = events[i];
-					const id = getIdFromClassName(event.target.className);
-					const trackItem = sceneTrackItemsMap[id];
-					const left =
-						Number.parseFloat(trackItem?.details.left as string) +
-						event.beforeTranslate[0];
-					const top =
-						Number.parseFloat(trackItem?.details.top as string) +
-						event.beforeTranslate[1];
-					event.target.style.left = `${left}px`;
-					event.target.style.top = `${top}px`;
-					holdGroupPosition[id] = {
-						left: left,
-						top: top,
-					};
-				}
-			}}
-			onResize={({
-				target,
-				width: nextWidth,
-				height: nextHeight,
-				direction,
-			}) => {
-				const targetId = getIdFromClassName(target.className) as string;
-				const isTextElement = target.className.includes('designcombo-scene-item-type-text');
-				
-				if (direction[1] === 1) {
-					const currentWidth = target.clientWidth;
-					const currentHeight = target.clientHeight;
-					const scaleY = nextHeight / currentHeight;
-					const scale = scaleY;
+		<>
+			<Moveable
+				ref={moveableRef}
+				rotationPosition={"bottom"}
+				renderDirections={selectionInfo.controls}
+				{...selectionInfo.ables}
+				origin={false}
+				target={targets}
+				zoom={1 / zoom}
+				className="designcombo-scene-moveable"
+				onDrag={({ target, top, left }) => {
+					target.style.top = `${top}px`;
+					target.style.left = `${left}px`;
+				}}
+				onDragEnd={({ target, isDrag }) => {
+					if (!isDrag) return;
+					const targetId = getIdFromClassName(target.className) as string;
 					
-					// Update ALL elements recursively
-					updateAllElements(target as HTMLElement, currentWidth * scale, currentHeight * scale, scale);
-					
-				} else {
-					// Update ALL elements recursively (no font scaling)
-					updateAllElements(target as HTMLElement, nextWidth, nextHeight);
-				}
-			}}
-			onResizeEnd={({ target }) => {
-				const targetId = getIdFromClassName(target.className) as string;
-				// Find text div by data-text-id attribute
-				const textDiv = target.querySelector('[data-text-id]') as HTMLDivElement | null;
-				
-				// Kiểm tra textDiv có tồn tại không trước khi truy cập style
-				if (textDiv) {
-					dispatch(EDIT_OBJECT, {
-						payload: {
-							[targetId]: {
-								details: {
-									width: Number.parseFloat(target.style.width),
-									height: Number.parseFloat(target.style.height),
-									fontSize: Number.parseFloat(textDiv.style.fontSize),
-								},
-							},
-						},
-					});
-				} else {
-					// Fallback khi không có textDiv (có thể là image element)
-					dispatch(EDIT_OBJECT, {
-						payload: {
-							[targetId]: {
-								details: {
-									width: Number.parseFloat(target.style.width),
-									height: Number.parseFloat(target.style.height),
-								},
-							},
-						},
-					});
-				}
-			}}
-			onDragGroupEnd={() => {
-				if (holdGroupPosition) {
+					// Validate targetId exists in current scene
+					if (!targetId) {
+						console.warn('Target ID not found in drag end');
+						return;
+					}
+
+					// Check if targetId exists in current scene's trackItemsMap
 					const { trackItemsMap, getCurrentSceneState } = useStore.getState();
 					const currentSceneState = getCurrentSceneState();
 					const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
-					const payload: Record<string, Partial<any>> = {};
 					
-					for (const id of Object.keys(holdGroupPosition)) {
-						// Validate each ID exists in current scene
-						if (!id) {
-							console.warn('Group drag ID not found');
-							continue;
-						}
-						
-						// Check if ID exists in current scene's trackItemsMap
-						if (!sceneTrackItemsMap[id]) {
-							console.warn(`Group drag ID ${id} not found in current scene`);
-							continue;
-						}
-						
-						const left = holdGroupPosition[id].left;
-						const top = holdGroupPosition[id].top;
-						payload[id] = {
-							details: {
-								top: `${top}px`,
-								left: `${left}px`,
+					if (!sceneTrackItemsMap[targetId]) {
+						console.warn(`Target ID ${targetId} not found in current scene`);
+						return;
+					}
+
+					dispatch(EDIT_OBJECT, {
+						payload: {
+							[targetId]: {
+								details: {
+									left: target.style.left,
+									top: target.style.top,
+								},
 							},
+						},
+					});
+				}}
+				onScale={({ target, transform, direction }) => {
+					const [xControl, yControl] = direction;
+
+					const moveX = xControl === -1;
+					const moveY = yControl === -1;
+
+					const scaleRegex = /scale\(([^)]+)\)/;
+					const match = target.style.transform.match(scaleRegex);
+					if (!match) return;
+
+					//get current scale
+					const [scaleX, scaleY] = match[1]
+						.split(",")
+						.map((value) => Number.parseFloat(value.trim()));
+
+					//get new Scale
+					const match2 = transform.match(scaleRegex);
+					if (!match2) return;
+					const [newScaleX, newScaleY] = match2[1]
+						.split(",")
+						.map((value) => Number.parseFloat(value.trim()));
+
+					const currentWidth = target.clientWidth * scaleX;
+					const currentHeight = target.clientHeight * scaleY;
+
+					const newWidth = target.clientWidth * newScaleX;
+					const newHeight = target.clientHeight * newScaleY;
+
+					target.style.transform = transform;
+
+					//Move element to initial Left position
+					const diffX = currentWidth - newWidth;
+					let newLeft = Number.parseFloat(target.style.left) - diffX / 2;
+
+					const diffY = currentHeight - newHeight;
+					let newTop = Number.parseFloat(target.style.top) - diffY / 2;
+
+					if (moveX) {
+						newLeft += diffX;
+					}
+					if (moveY) {
+						newTop += diffY;
+					}
+					target.style.left = `${newLeft}px`;
+					target.style.top = `${newTop}px`;
+				}}
+				onScaleEnd={({ target }) => {
+					if (!target.style.transform) return;
+					const targetId = getIdFromClassName(target.className) as string;
+					
+					// Validate targetId exists in current scene
+					if (!targetId) {
+						console.warn('Target ID not found in scale end');
+						return;
+					}
+
+					// Check if targetId exists in current scene's trackItemsMap
+					const { trackItemsMap, getCurrentSceneState } = useStore.getState();
+					const currentSceneState = getCurrentSceneState();
+					const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
+					
+					if (!sceneTrackItemsMap[targetId]) {
+						console.warn(`Target ID ${targetId} not found in current scene`);
+						return;
+					}
+
+					dispatch(EDIT_OBJECT, {
+						payload: {
+							[targetId]: {
+								details: {
+									transform: target.style.transform,
+									left: Number.parseFloat(target.style.left),
+									top: Number.parseFloat(target.style.top),
+								},
+							},
+						},
+					});
+				}}
+				onRotate={({ target, transform }) => {
+					target.style.transform = transform;
+				}}
+				onRotateEnd={({ target }) => {
+					if (!target.style.transform) return;
+					const targetId = getIdFromClassName(target.className) as string;
+					
+					// Validate targetId exists in current scene
+					if (!targetId) {
+						console.warn('Target ID not found in rotate end');
+						return;
+					}
+
+					// Check if targetId exists in current scene's trackItemsMap
+					const { trackItemsMap, getCurrentSceneState } = useStore.getState();
+					const currentSceneState = getCurrentSceneState();
+					const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
+					
+					if (!sceneTrackItemsMap[targetId]) {
+						console.warn(`Target ID ${targetId} not found in current scene`);
+						return;
+					}
+					
+					dispatch(EDIT_OBJECT, {
+						payload: {
+							[targetId]: {
+								details: {
+									transform: target.style.transform,
+								},
+							},
+						},
+					});
+				}}
+				onDragGroup={({ events }) => {
+					holdGroupPosition = {};
+					const { getCurrentSceneState } = useStore.getState();
+					const currentSceneState = getCurrentSceneState();
+					const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
+					
+					for (let i = 0; i < events.length; i++) {
+						const event = events[i];
+						const id = getIdFromClassName(event.target.className);
+						const trackItem = sceneTrackItemsMap[id];
+						const left =
+							Number.parseFloat(trackItem?.details.left as string) +
+							event.beforeTranslate[0];
+						const top =
+							Number.parseFloat(trackItem?.details.top as string) +
+							event.beforeTranslate[1];
+						event.target.style.left = `${left}px`;
+						event.target.style.top = `${top}px`;
+						holdGroupPosition[id] = {
+							left: left,
+							top: top,
 						};
 					}
+				}}
+				onResize={({
+					target,
+					width: nextWidth,
+					height: nextHeight,
+					direction,
+				}) => {
+					const targetId = getIdFromClassName(target.className) as string;
+					const isTextElement = target.className.includes('designcombo-scene-item-type-text');
 					
-					// Only dispatch if payload is not empty
-					if (Object.keys(payload).length > 0) {
+					if (direction[1] === 1) {
+						const currentWidth = target.clientWidth;
+						const currentHeight = target.clientHeight;
+						const scaleY = nextHeight / currentHeight;
+						const scale = scaleY;
+						
+						// Update ALL elements recursively
+						updateAllElements(target as HTMLElement, currentWidth * scale, currentHeight * scale, scale);
+						
+					} else {
+						// Update ALL elements recursively (no font scaling)
+						updateAllElements(target as HTMLElement, nextWidth, nextHeight);
+					}
+				}}
+				onResizeEnd={({ target }) => {
+					const targetId = getIdFromClassName(target.className) as string;
+					// Find text div by data-text-id attribute
+					const textDiv = target.querySelector('[data-text-id]') as HTMLDivElement | null;
+					
+					// Kiểm tra textDiv có tồn tại không trước khi truy cập style
+					if (textDiv) {
 						dispatch(EDIT_OBJECT, {
-							payload: payload,
+							payload: {
+								[targetId]: {
+									details: {
+										width: Number.parseFloat(target.style.width),
+										height: Number.parseFloat(target.style.height),
+										fontSize: Number.parseFloat(textDiv.style.fontSize),
+									},
+								},
+							},
+						});
+					} else {
+						// Fallback khi không có textDiv (có thể là image element)
+						dispatch(EDIT_OBJECT, {
+							payload: {
+								[targetId]: {
+									details: {
+										width: Number.parseFloat(target.style.width),
+										height: Number.parseFloat(target.style.height),
+									},
+								},
+							},
 						});
 					}
-					holdGroupPosition = null;
-				}
-			}}
-		/>
+				}}
+				onDragGroupEnd={() => {
+					if (holdGroupPosition) {
+						const { trackItemsMap, getCurrentSceneState } = useStore.getState();
+						const currentSceneState = getCurrentSceneState();
+						const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
+						const payload: Record<string, Partial<any>> = {};
+						
+						for (const id of Object.keys(holdGroupPosition)) {
+							// Validate each ID exists in current scene
+							if (!id) {
+								console.warn('Group drag ID not found');
+								continue;
+							}
+							
+							// Check if ID exists in current scene's trackItemsMap
+							if (!sceneTrackItemsMap[id]) {
+								console.warn(`Group drag ID ${id} not found in current scene`);
+								continue;
+							}
+							
+							const left = holdGroupPosition[id].left;
+							const top = holdGroupPosition[id].top;
+							payload[id] = {
+								details: {
+									top: `${top}px`,
+									left: `${left}px`,
+								},
+							};
+						}
+						
+						// Only dispatch if payload is not empty
+						if (Object.keys(payload).length > 0) {
+							dispatch(EDIT_OBJECT, {
+								payload: payload,
+							});
+						}
+						holdGroupPosition = null;
+					}
+				}}
+			/>
+		</>
 	);
 }

@@ -6,7 +6,7 @@ import Opacity from "./common/opacity";
 import Rounded from "./common/radius";
 import AspectRatio from "./common/aspect-ratio";
 import { Button } from "@/components/ui/button";
-import { Crop } from "lucide-react";
+import { Crop, Trash2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { dispatch } from "@designcombo/events";
 import { EDIT_OBJECT } from "@designcombo/state";
@@ -14,6 +14,7 @@ import Blur from "./common/blur";
 import Brightness from "./common/brightness";
 import useLayoutStore from "../store/use-layout-store";
 import { Label } from "@/components/ui/label";
+import useStore from "../store/use-store";
 
 const BasicImage = ({
 	trackItem,
@@ -25,9 +26,52 @@ const BasicImage = ({
 	const showAll = !type;
 	const [properties, setProperties] = useState(trackItem);
 	const { setCropTarget } = useLayoutStore();
+	const { activeIds, setState } = useStore();
+	
 	useEffect(() => {
 		setProperties(trackItem);
 	}, [trackItem]);
+
+	const handleDeleteImage = () => {
+		if (activeIds.length > 0) {
+			const { trackItemsMap, currentSceneId, sceneStates } = useStore.getState();
+			const newTrackItemsMap = { ...trackItemsMap };
+			
+			// Remove each active item from global state
+			for (const id of activeIds) {
+				delete newTrackItemsMap[id];
+			}
+			
+			// Update StateManager state to prevent conflicts
+			const currentSceneState = sceneStates[currentSceneId];
+			if (currentSceneState?.stateManager) {
+				try {
+					// Update StateManager with new state (without deleted items)
+					const stateManager = currentSceneState.stateManager;
+					const currentState = stateManager.getState();
+					
+					// Create new state without deleted items
+					const newState = {
+						...currentState,
+						trackItemsMap: newTrackItemsMap,
+						activeIds: []
+					};
+					
+					// Update StateManager state
+					stateManager.updateState(newState);
+					console.log('Updated StateManager state for deleted items');
+				} catch (error) {
+					console.log('Error updating StateManager state:', error);
+				}
+			}
+			
+			// Use updateSceneState to avoid conflicts with auto-sync
+			useStore.getState().updateSceneState({
+				trackItemsMap: newTrackItemsMap,
+				activeIds: []
+			});
+		}
+	};
 
 	const onChangeBorderWidth = (v: number) => {
 		dispatch(EDIT_OBJECT, {
@@ -253,8 +297,18 @@ const BasicImage = ({
 	];
 	return (
 		<div className="flex flex-1 flex-col">
-			<div className="text-text-primary flex h-12 flex-none items-center px-4 text-sm font-medium">
-				Image
+			<div className="text-text-primary flex h-12 flex-none items-center justify-between px-4 text-sm font-medium">
+				<span>Image</span>
+				<Button
+					variant="destructive"
+					size="sm"
+					onClick={handleDeleteImage}
+					className="h-6 px-2 text-xs"
+					title="Delete image"
+				>
+					<Trash2 className="h-3 w-3 mr-1" />
+					Delete
+				</Button>
 			</div>
 			<ScrollArea className="h-full">
 				<div className="flex flex-col gap-2 px-4 py-4">
