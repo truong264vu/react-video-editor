@@ -1,12 +1,12 @@
-import { Player } from "../player";
-import { useRef, useImperativeHandle, forwardRef, useEffect } from "react";
-import useStore from "../store/use-store";
-import StateManager from "@designcombo/state";
-import SceneEmpty from "./empty";
-import Board from "./board";
-import useZoom from "../hooks/use-zoom";
-import { SceneInteractions } from "./interactions";
+import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { SceneRef } from "./scene.types";
+import StateManager from "@designcombo/state";
+import Board from "./board";
+import { Player } from "../player";
+import { SceneInteractions } from "./interactions";
+import SceneEmpty from "./empty";
+import useZoom from "../hooks/use-zoom";
+import useStore from "../store/use-store";
 import { useStateManagerEvents } from "../hooks/use-state-manager-events";
 
 const Scene = forwardRef<
@@ -33,6 +33,8 @@ const Scene = forwardRef<
 
 	// Clear DOM elements when scene changes
 	useEffect(() => {
+		console.log('Clearing DOM elements for scene change:', currentSceneId);
+		
 		// Clear any existing moveable elements
 		const moveableElements = document.querySelectorAll('[data-moveable]');
 		for (const el of moveableElements) {
@@ -44,6 +46,8 @@ const Scene = forwardRef<
 		for (const el of selectableElements) {
 			el.remove();
 		}
+		
+		console.log('DOM cleared, remaining elements:', document.querySelectorAll('.designcombo-scene-item').length);
 	}, [currentSceneId]);
 
 	// Expose the recalculateZoom function to parent

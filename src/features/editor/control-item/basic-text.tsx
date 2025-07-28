@@ -11,6 +11,11 @@ import { TextControls } from "./common/text";
 import { ICompactFont, IFont } from "../interfaces/editor";
 import { DEFAULT_FONT } from "../constants/font";
 import { PresetText } from "./common/preset-text";
+import { Button } from "@/components/ui/button";
+import { Trash2 } from "lucide-react";
+import useLayoutStore from "../store/use-layout-store";
+import { Label } from "@/components/ui/label";
+import useStore from "../store/use-store";
 
 interface ITextControlProps {
 	color: string;
@@ -74,6 +79,48 @@ const BasicText = ({
 		name: "Regular",
 	});
 	const { compactFonts, fonts } = useDataState();
+	const { activeIds, setState } = useStore();
+
+	const handleDeleteText = () => {
+		if (activeIds.length > 0) {
+			const { trackItemsMap, currentSceneId, sceneStates } = useStore.getState();
+			const newTrackItemsMap = { ...trackItemsMap };
+			
+			// Remove each active item from global state
+			for (const id of activeIds) {
+				delete newTrackItemsMap[id];
+			}
+			
+			// Update StateManager state to prevent conflicts
+			const currentSceneState = sceneStates[currentSceneId];
+			if (currentSceneState?.stateManager) {
+				try {
+					// Update StateManager with new state (without deleted items)
+					const stateManager = currentSceneState.stateManager;
+					const currentState = stateManager.getState();
+					
+					// Create new state without deleted items
+					const newState = {
+						...currentState,
+						trackItemsMap: newTrackItemsMap,
+						activeIds: []
+					};
+					
+					// Update StateManager state
+					stateManager.updateState(newState);
+					console.log('Updated StateManager state for deleted items');
+				} catch (error) {
+					console.log('Error updating StateManager state:', error);
+				}
+			}
+			
+			// Use updateSceneState to avoid conflicts with auto-sync
+			useStore.getState().updateSceneState({
+				trackItemsMap: newTrackItemsMap,
+				activeIds: []
+			});
+		}
+	};
 
 	useEffect(() => {
 		const fontFamily =
@@ -391,6 +438,19 @@ const BasicText = ({
 
 	return (
 		<div className="flex lg:h-[calc(100vh-58px)] flex-1 flex-col overflow-hidden min-h-[340px]">
+			<div className="text-text-primary flex h-12 flex-none items-center justify-between px-4 text-sm font-medium">
+				<span>Text</span>
+				<Button
+					variant="destructive"
+					size="sm"
+					onClick={handleDeleteText}
+					className="h-6 px-2 text-xs"
+					title="Delete text"
+				>
+					<Trash2 className="h-3 w-3 mr-1" />
+					Delete
+				</Button>
+			</div>
 			<ScrollArea className="h-full">
 				<div className="flex flex-col gap-2 px-4 py-4">
 					{components
