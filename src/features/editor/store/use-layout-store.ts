@@ -1,32 +1,37 @@
-import { ILayoutState } from "../interfaces/layout";
 import { create } from "zustand";
 
-const useLayoutStore = create<ILayoutState>((set) => ({
-	activeMenuItem: "texts",
+interface LayoutState {
+	activeMenuItem: "uploads" | "texts" | "images" | "voiceOver" | "elements" | "ai-content";
+	showMenuItem: boolean;
+	drawerOpen: boolean;
+	trackItem: any;
+	floatingControl: string;
+	labelControlItem: string;
+	typeControlItem: string;
+	setActiveMenuItem: (menuItem: "uploads" | "texts" | "images" | "voiceOver" | "elements" | "ai-content") => void;
+	setShowMenuItem: (show: boolean) => void;
+	setDrawerOpen: (open: boolean) => void;
+	setTrackItem: (trackItem: any) => void;
+	setFloatingControl: (control: string) => void;
+	setLabelControlItem: (label: string) => void;
+	setTypeControlItem: (type: string) => void;
+}
+
+const useLayoutStore = create<LayoutState>((set) => ({
+	activeMenuItem: "uploads",
 	showMenuItem: false,
-	cropTarget: null,
-	showControlItem: false,
-	showToolboxItem: false,
-	activeToolboxItem: null,
-	floatingControl: null,
 	drawerOpen: false,
-	controItemDrawerOpen: false,
-	typeControlItem: "",
-	labelControlItem: "",
-	setCropTarget: (cropTarget) => set({ cropTarget }),
-	setActiveMenuItem: (showMenu) => set({ activeMenuItem: showMenu }),
-	setShowMenuItem: (showMenuItem) => set({ showMenuItem }),
-	setShowControlItem: (showControlItem) => set({ showControlItem }),
-	setShowToolboxItem: (showToolboxItem) => set({ showToolboxItem }),
-	setActiveToolboxItem: (activeToolboxItem) => set({ activeToolboxItem }),
-	setFloatingControl: (floatingControl) => set({ floatingControl }),
-	setDrawerOpen: (drawerOpen) => set({ drawerOpen }),
 	trackItem: null,
+	floatingControl: "",
+	labelControlItem: "",
+	typeControlItem: "",
+	setActiveMenuItem: (menuItem) => set({ activeMenuItem: menuItem }),
+	setShowMenuItem: (show) => set({ showMenuItem: show }),
+	setDrawerOpen: (open) => set({ drawerOpen: open }),
 	setTrackItem: (trackItem) => set({ trackItem }),
-	setControItemDrawerOpen: (controItemDrawerOpen) =>
-		set({ controItemDrawerOpen }),
-	setTypeControlItem: (typeControlItem) => set({ typeControlItem }),
-	setLabelControlItem: (labelControlItem) => set({ labelControlItem }),
+	setFloatingControl: (control) => set({ floatingControl: control }),
+	setLabelControlItem: (label) => set({ labelControlItem: label }),
+	setTypeControlItem: (type) => set({ typeControlItem: type }),
 }));
 
 export default useLayoutStore;

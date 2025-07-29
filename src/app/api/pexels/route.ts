@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cacheManager, cacheHelpers } from "@/lib/cache-manager";
 
 const PEXELS_API_BASE_URL = "https://api.pexels.com/v1";
 
@@ -58,6 +59,22 @@ export async function GET(request: NextRequest) {
 	}
 
 	try {
+		// Check cache first
+		const cacheParams = {
+			query: query || 'curated',
+			page: Number.parseInt(page, 10),
+			perPage: Number.parseInt(perPage, 10)
+		};
+		
+		const cachedData = cacheHelpers.getCachedPexelsData(
+			query ? 'search' : 'curated',
+			cacheParams
+		);
+		
+		if (cachedData) {
+			return NextResponse.json(cachedData);
+		}
+
 		let url: string;
 
 		if (query) {
@@ -101,14 +118,23 @@ export async function GET(request: NextRequest) {
 			},
 		}));
 
-		return NextResponse.json({
+		const result = {
 			photos: transformedPhotos,
 			total_results: "total_results" in data ? data.total_results : 0,
 			page: data.page,
 			per_page: data.per_page,
 			next_page: data.next_page,
 			prev_page: data.prev_page,
-		});
+		};
+
+		// Cache the result
+		cacheHelpers.cachePexelsData(
+			query ? 'search' : 'curated',
+			cacheParams,
+			result
+		);
+
+		return NextResponse.json(result);
 	} catch (error) {
 		console.error("Pexels API error:", error);
 		return NextResponse.json(

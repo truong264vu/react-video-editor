@@ -3,33 +3,29 @@ import { Texts } from "./texts";
 import { Elements } from "./elements";
 import { Images } from "./images";
 import { VoiceOver } from "./voice-over";
+import { AIContent } from "./ai-content";
 import { useIsLargeScreen } from "@/hooks/use-media-query";
 import { Uploads } from "./uploads";
 
 const ActiveMenuItem = () => {
 	const { activeMenuItem } = useLayoutStore();
 
-	if (activeMenuItem === "texts") {
-		return <Texts />;
+	switch (activeMenuItem) {
+		case "texts":
+			return <Texts />;
+		case "images":
+			return <Images />;
+		case "voiceOver":
+			return <VoiceOver />;
+		case "elements":
+			return <Elements />;
+		case "uploads":
+			return <Uploads />;
+		case "ai-content":
+			return <AIContent />;
+		default:
+			return <Uploads />;
 	}
-	if (activeMenuItem === "shapes") {
-		return <Elements />;
-	}
-	if (activeMenuItem === "images") {
-		return <Images />;
-	}
-
-	if (activeMenuItem === "voiceOver") {
-		return <VoiceOver />;
-	}
-	if (activeMenuItem === "elements") {
-		return <Elements />;
-	}
-	if (activeMenuItem === "uploads") {
-		return <Uploads />;
-	}
-
-	return null;
 };
 
 export const MenuItem = () => {
