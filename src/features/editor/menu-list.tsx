@@ -32,6 +32,12 @@ const MENU_ITEMS = [
 		label: "Images",
 		ariaLabel: "Add and manage images",
 	},
+	{
+		id: "ai-content",
+		icon: Icons.sparkles,
+		label: "AI Content",
+		ariaLabel: "Generate AI-powered content",
+	},
 ] as const;
 
 // Memoized menu button component for better performance
