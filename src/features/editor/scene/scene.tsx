@@ -75,7 +75,7 @@ const Scene = forwardRef<
 				style={{
 					width: size.width,
 					height: size.height,
-					background: "#000000",
+					background: "transparent", // Transparent background so images show through
 					transform: `scale(${zoom})`,
 					position: "absolute",
 				}}
@@ -84,12 +84,12 @@ const Scene = forwardRef<
 				<div
 					style={{
 						position: "absolute",
-						zIndex: 100,
+						zIndex: -1, // Lower z-index so images can be visible
 						pointerEvents: "none",
 						width: size.width,
 						height: size.height,
 						background: "transparent",
-						boxShadow: "0 0 0 5000px #111",
+						// boxShadow: "0 0 0 5000px #111", // Temporarily removed to test
 					}}
 				/>
 				<Board size={size}>

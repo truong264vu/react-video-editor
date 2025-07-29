@@ -64,18 +64,33 @@ export const calculateContainerStyles = (
 	crop: ITrackItem["details"]["crop"] = {},
 	overrides: React.CSSProperties = {},
 ): React.CSSProperties => {
+	// Special handling for background images (zIndex 0)
+	const isBackgroundImage = details.zIndex === 0;
+	
 	return {
 		pointerEvents: "auto",
-		top: details.top || 0,
-		left: details.left || 0,
-		width: crop.width || details.width || "100%",
-		height: crop.height || details.height || "auto",
+		top: isBackgroundImage ? 0 : (details.top || 0),
+		left: isBackgroundImage ? 0 : (details.left || 0),
+		width: isBackgroundImage ? "100%" : (crop.width || details.width || "100%"),
+		height: isBackgroundImage ? "100%" : (crop.height || details.height || "auto"),
 		transform: details.transform || "none",
 		opacity: details.opacity !== undefined ? details.opacity / 100 : 1,
 		transformOrigin: details.transformOrigin || "center center",
 		filter: `brightness(${details.brightness}%) blur(${details.blur}px)`,
 		rotate: details.rotate || "0deg",
 		zIndex: details.zIndex || 1, // Default z-index
+		// Ensure background images cover entire container with correct positioning
+		...(isBackgroundImage && {
+			position: "absolute",
+			top: 0,
+			left: 0,
+			right: 0,
+			bottom: 0,
+			margin: 0,
+			padding: 0,
+			// Override any inset values
+			inset: "0px",
+		}),
 		...overrides, // Merge overrides into the calculated styles (z-index from BaseSequence will override)
 	};
 };
