@@ -36,7 +36,7 @@ export const BaseSequence = ({
 	};
 
 	// Set z-index based on type: text > image
-	const zIndex = item.type === "text" ? 100 : 1;
+	const zIndex = item.type === "text" ? 100 : (details.zIndex || 1);
 
 	return (
 		<Sequence

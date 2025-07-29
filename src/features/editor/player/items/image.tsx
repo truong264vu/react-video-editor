@@ -25,7 +25,20 @@ export default function Image({
 	const children = (
 		<div style={calculateMediaStyles(details, crop)}>
 			{/* image layer */}
-			<Img data-id={item.id} src={details.src} />
+			<Img 
+				data-id={item.id} 
+				src={details.src} 
+				style={{
+					width: "100% !important",
+					height: "100% !important",
+					objectFit: (details as any).objectFit || "cover",
+					objectPosition: (details as any).objectPosition || "center",
+					minWidth: "100%",
+					minHeight: "100%",
+					maxWidth: "100%",
+					maxHeight: "100%",
+				}}
+			/>
 		</div>
 	);
 
