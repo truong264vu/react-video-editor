@@ -1,5 +1,5 @@
 import { PlayerRef } from "@remotion/player";
-import { RefObject, useEffect } from "react";
+import { RefObject, useEffect, useState } from "react";
 import useStore from "../store/use-store";
 import { dispatch } from "@designcombo/events";
 import { ENTER_EDIT_MODE } from "@designcombo/state";
@@ -13,6 +13,7 @@ export default function useUpdateAnsestors({
 	playerRef: RefObject<PlayerRef> | null;
 }) {
 	const { trackItemIds, activeIds, currentSceneId, getCurrentSceneState } = useStore();
+	const [isInEditMode, setIsInEditMode] = useState(false);
 	
 	// Get scene-specific state
 	const currentSceneState = getCurrentSceneState();
@@ -43,7 +44,9 @@ export default function useUpdateAnsestors({
 
 	useEffect(() => {
 		console.log('useUpdateAnsestors - sceneActiveIds:', sceneActiveIds);
-		if (sceneActiveIds.length !== 1) {
+		
+		// Only clear edit mode if we're not currently editing and selection changes
+		if (sceneActiveIds.length !== 1 && !isInEditMode) {
 			console.log('Clearing edit mode - multiple or no selections');
 			dispatch(ENTER_EDIT_MODE, {
 				payload: {
@@ -52,34 +55,46 @@ export default function useUpdateAnsestors({
 			});
 			return;
 		}
-		const element = getTargetById(sceneActiveIds[0]);
-		console.log('Found element for editing:', element);
-		console.log('Element className:', element?.className);
-		console.log('Element tagName:', element?.tagName);
-		console.log('Looking for element with ID:', sceneActiveIds[0]);
-		console.log('All elements with designcombo-scene-item class:', document.querySelectorAll('.designcombo-scene-item'));
-		if (!element) {
-			console.log('No element found for ID:', sceneActiveIds[0]);
-			return;
-		}
+		
+		// Use event delegation instead of direct element binding
 		const handleDoubleClick = (e: MouseEvent) => {
-			const type = getTypeFromClassName(element.className);
-			console.log('Double-click detected:', { type, elementId: sceneActiveIds[0] });
-			if (type === "text") {
-				console.log('Dispatching ENTER_EDIT_MODE for text element');
-				dispatch(ENTER_EDIT_MODE, {
-					payload: {
-						id: sceneActiveIds[0],
-					},
-				});
-				e.stopPropagation();
+			const target = e.target as HTMLElement;
+			const sceneItem = target.closest('.designcombo-scene-item');
+			
+			if (sceneItem && sceneItem.id === sceneActiveIds[0]) {
+				const type = getTypeFromClassName(sceneItem.className);
+				console.log('Double-click detected:', { type, elementId: sceneActiveIds[0] });
+				if (type === "text") {
+					console.log('Dispatching ENTER_EDIT_MODE for text element');
+					setIsInEditMode(true);
+					dispatch(ENTER_EDIT_MODE, {
+						payload: {
+							id: sceneActiveIds[0],
+						},
+					});
+					e.stopPropagation();
+				}
 			}
 		};
-		element.addEventListener("dblclick", handleDoubleClick);
-		return () => {
-			element.removeEventListener("dblclick", handleDoubleClick);
+		
+		// Add event listener to document for event delegation
+		document.addEventListener("dblclick", handleDoubleClick);
+		
+		// Listen for blur events to exit edit mode
+		const handleBlur = (e: FocusEvent) => {
+			const target = e.target as HTMLElement;
+			if (target.classList.contains('designcombo_textLayer') && isInEditMode) {
+				setIsInEditMode(false);
+			}
 		};
-	}, [sceneActiveIds]);
+		
+		document.addEventListener("blur", handleBlur, true);
+		
+		return () => {
+			document.removeEventListener("dblclick", handleDoubleClick);
+			document.removeEventListener("blur", handleBlur, true);
+		};
+	}, [sceneActiveIds, isInEditMode]);
 
 	const updateAnsestorsPointerEvents = () => {
 		const elements = document.querySelectorAll(

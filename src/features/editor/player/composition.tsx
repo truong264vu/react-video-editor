@@ -49,8 +49,8 @@ const Composition = () => {
 
 	const handleTextChange = (id: string, _: string) => {
 		const elRef = document.querySelector(`.id-${id}`) as HTMLDivElement;
-		const textDiv = elRef.firstElementChild?.firstElementChild
-			?.firstElementChild as HTMLDivElement;
+		// Tìm text div bằng data-text-id attribute
+		const textDiv = elRef.querySelector(`[data-text-id="${id}"]`) as HTMLDivElement;
 
 		// Check if textDiv exists and has style
 		if (!textDiv || !textDiv.style) {
@@ -69,29 +69,48 @@ const Composition = () => {
 			textTransform,
 		} = textDiv.style;
 		const { width } = elRef.style;
-		if (!elRef.innerText) return;
+		
+		// Get text content from the text div, not the container
+		const textContent = textDiv.innerText || textDiv.textContent || "";
+		if (!textContent) return;
+		
 		const newHeight = calculateTextHeight({
 			family: fontFamily,
 			fontSize,
 			fontWeight,
 			letterSpacing,
 			lineHeight,
-			text: elRef.innerText || "",
+			text: textContent,
 			textShadow: textShadow,
 			webkitTextStroke,
 			width,
 			id: id,
 			textTransform,
 		});
+		
+		// Update container height
 		elRef.style.height = `${newHeight}px`;
+		
+		// Update text content in store
+		dispatch(EDIT_OBJECT, {
+			payload: {
+				[id]: {
+					details: {
+						text: textContent,
+					},
+				},
+			},
+		});
+		
+		// Update moveable controls
 		sceneMoveableRef?.current?.moveable.updateRect();
 		sceneMoveableRef?.current?.moveable.forceUpdate();
 	};
 
 	const onTextBlur = (id: string, _: string) => {
 		const elRef = document.querySelector(`.id-${id}`) as HTMLDivElement;
-		const textDiv = elRef.firstElementChild?.firstElementChild
-			?.firstElementChild as HTMLDivElement;
+		// Tìm text div bằng data-text-id attribute
+		const textDiv = elRef.querySelector(`[data-text-id="${id}"]`) as HTMLDivElement;
 		
 		// Check if textDiv exists and has style
 		if (!textDiv || !textDiv.style) {
@@ -110,25 +129,32 @@ const Composition = () => {
 			textTransform,
 		} = textDiv.style;
 		const { width } = elRef.style;
-		if (!elRef.innerText) return;
+		
+		// Get text content from the text div, not the container
+		const textContent = textDiv.innerText || textDiv.textContent || "";
+		if (!textContent) return;
+		
 		const newHeight = calculateTextHeight({
 			family: fontFamily,
 			fontSize,
 			fontWeight,
 			letterSpacing,
 			lineHeight,
-			text: elRef.innerText || "",
+			text: textContent,
 			textShadow: textShadow,
 			webkitTextStroke,
 			width,
 			id: id,
 			textTransform,
 		});
+		
+		// Update store with final height and text content
 		dispatch(EDIT_OBJECT, {
 			payload: {
 				[id]: {
 					details: {
 						height: newHeight,
+						text: textContent,
 					},
 				},
 			},
@@ -144,37 +170,44 @@ const Composition = () => {
 		const subscription = stateEvents.subscribe((obj) => {
 			if (obj.key === ENTER_EDIT_MODE) {
 				console.log('ENTER_EDIT_MODE received:', obj.value?.payload);
+				
+				// Clear previous edit mode
 				if (editableTextId) {
 					// get element by  data-text-id={id}
 					const element = document.querySelector(
 						`[data-text-id="${editableTextId}"]`,
 					);
-					if (sceneTrackItemIds.includes(editableTextId)) {
+					if (element && sceneTrackItemIds.includes(editableTextId)) {
 						dispatch(EDIT_OBJECT, {
 							payload: {
 								[editableTextId]: {
 									details: {
-										text: element?.innerHTML || "",
+										text: (element as HTMLElement)?.innerText || element?.textContent || "",
 									},
 								},
 							},
 						});
-					} else {
+					} else if (element) {
 						dispatch(EDIT_TEMPLATE_ITEM, {
 							payload: {
 								[editableTextId]: {
 									details: {
-										text: element?.textContent || "",
+										text: (element as HTMLElement)?.innerText || element?.textContent || "",
 									},
 								},
 							},
 						});
 					}
 				}
+				
+				// Set new edit mode
 				setEditableTextId(obj.value?.payload.id);
 			}
 		});
-		return () => subscription.unsubscribe();
+
+		return () => {
+			subscription.unsubscribe();
+		};
 	}, [editableTextId]);
 
 	return (
