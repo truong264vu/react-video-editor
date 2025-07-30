@@ -157,37 +157,42 @@ export const useAIContentGeneration = () => {
     }
   }, []);
 
-  // Generate story arc with automatic scene count determination
+  // Generate story arc with intelligent content generation
   const generateStoryArc = useCallback(async (topic: string): Promise<StoryArc> => {
     setLoading(true);
     try {
-      // Determine number of scenes based on topic context
-      const sceneCount = determineSceneCount(topic);
-      console.log(`🎬 AI decided to create ${sceneCount} scenes for: "${topic}"`);
+      console.log("🎬 Generating intelligent content for:", topic);
       
-      // Generate captions based on scene count
-      const captions = await generateCaptionsForScenes(topic, sceneCount);
+      // Use the new smart content generation API
+      const response = await fetch("/api/ai/generate-content", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          prompt: topic
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to generate content");
+      }
+
+      const data = await response.json();
+      console.log("✅ Generated", data.totalScenes, "scenes for", data.industry, "industry");
       
-      // Search for images
-      const imageResponse = await fetch(`/api/pexels?query=${encodeURIComponent(topic)}&per_page=10`);
-      const imageData = await imageResponse.json();
-      const images = imageData.photos || [];
-      
-      // Generate hashtags
-      const hashtags = await generateHashtags(topic, "tiktok");
-      
-      // Create scenes
-      const scenes: Scene[] = captions.map((caption, index) => ({
-        id: nanoid(),
-        caption,
-        image: images[index] || null,
+      // Transform the response to match our StoryArc interface
+      const scenes: Scene[] = data.scenes.map((scene: any, index: number) => ({
+        id: scene.id,
+        caption: scene.text,
+        image: scene.image,
         startTime: index * 3000,
         duration: 3000
       }));
       
       return {
         scenes,
-        hashtags: hashtags.hashtags
+        hashtags: data.hashtags || ["#viral", "#trending", "#fyp", "#foryou", "#tiktok"]
       };
     } catch (error) {
       console.error("Story arc generation error:", error);
@@ -207,7 +212,7 @@ export const useAIContentGeneration = () => {
     } finally {
       setLoading(false);
     }
-  }, [generateHashtags]);
+  }, []);
 
   // Generate complete content (text + hashtags + images)
   const generateContent = useCallback(async (topic: string, style: string): Promise<GeneratedContent> => {
