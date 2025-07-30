@@ -28,7 +28,13 @@ export const BaseSequence = ({
 	const from = 0;
 	const durationInFrames = 30;
 	
-	const crop = details.crop || {
+	// For container, we want the actual display dimensions, not crop dimensions
+	const containerCrop = details.crop ? {
+		x: 0,
+		y: 0,
+		width: details.width, // Use the actual width after crop
+		height: details.height, // Use the actual height after crop
+	} : {
 		x: 0,
 		y: 0,
 		width: item.details.width,
@@ -51,7 +57,7 @@ export const BaseSequence = ({
 				id={item.id}
 				data-track-item="transition-element"
 				className={`designcombo-scene-item id-${item.id} designcombo-scene-item-type-${item.type}`}
-				style={calculateContainerStyles(details, crop, {
+				style={calculateContainerStyles(details, containerCrop, {
 					pointerEvents: "auto", // Allow clicks on all elements
 					zIndex: zIndex, // Override z-index
 				})}
