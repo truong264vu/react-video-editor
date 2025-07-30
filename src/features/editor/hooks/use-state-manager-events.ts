@@ -44,6 +44,7 @@ export const useStateManagerEvents = (stateManager: StateManager) => {
 		audioDataManager.validateUpdateItems(
 			filterTrakcItems as (ITrackItem & (IVideo | IAudio))[],
 		);
+		
 		setState({
 			trackItemsMap: currentState.trackItemsMap,
 			trackItemIds: currentState.trackItemIds,
@@ -59,7 +60,6 @@ export const useStateManagerEvents = (stateManager: StateManager) => {
 	}, [stateManager, setState]);
 
 	useEffect(() => {
-		console.log("useStateManagerEvents", stateManager);
 		// Check if we already have subscriptions for this stateManager
 		if (!subscriptionRegistry.has(stateManager)) {
 			subscriptionRegistry.set(stateManager, new Set());

@@ -52,7 +52,7 @@ export const BaseSequence = ({
 				data-track-item="transition-element"
 				className={`designcombo-scene-item id-${item.id} designcombo-scene-item-type-${item.type}`}
 				style={calculateContainerStyles(details, crop, {
-					pointerEvents: item.type === "text" ? "auto" : "none",
+					pointerEvents: "auto", // Allow clicks on all elements
 					zIndex: zIndex, // Override z-index
 				})}
 			>

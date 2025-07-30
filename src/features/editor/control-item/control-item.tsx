@@ -13,23 +13,30 @@ import useLayoutStore from "../store/use-layout-store";
 import { LassoSelect } from "lucide-react";
 
 const Container = ({ children }: { children: React.ReactNode }) => {
-	const { activeIds, trackItemsMap, transitionsMap } = useStore();
+	const { activeIds, trackItemsMap, transitionsMap, getCurrentSceneState } = useStore();
 	const [trackItem, setTrackItem] = useState<ITrackItem | null>(null);
 	const { setTrackItem: setLayoutTrackItem } = useLayoutStore();
 
 	useEffect(() => {
 		if (activeIds.length === 1) {
 			const [id] = activeIds;
-			const trackItem = trackItemsMap[id];
+			
+			// Get scene-specific trackItemsMap
+			const currentSceneState = getCurrentSceneState();
+			const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
+			
+			const trackItem = sceneTrackItemsMap[id];
 			if (trackItem) {
 				setTrackItem(trackItem);
 				setLayoutTrackItem(trackItem);
-			} else console.log(transitionsMap[id]);
+			} else {
+				console.log(transitionsMap[id]);
+			}
 		} else {
 			setTrackItem(null);
 			setLayoutTrackItem(null);
 		}
-	}, [activeIds, trackItemsMap]);
+	}, [activeIds, trackItemsMap, getCurrentSceneState]);
 
 	return (
 		<div className="flex w-[272px] flex-none border-l border-border/80 bg-muted hidden lg:block">
