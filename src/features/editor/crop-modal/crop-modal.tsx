@@ -12,6 +12,7 @@ import useLayoutStore from "../store/use-layout-store";
 import { dispatch } from "@designcombo/events";
 import { EDIT_OBJECT } from "@designcombo/state";
 import useCropStore from "../store/use-crop-store";
+import useStore from "../store/use-store";
 
 const CropModal = () => {
 	const { cropTarget, setCropTarget } = useLayoutStore();
@@ -66,25 +67,47 @@ const CropModal = () => {
 		const adjustedLeft = newCenterX - newWidth / 2;
 		const adjustedTop = newCenterY - newHeight / 2;
 
+		const updatedDetails = {
+			top: adjustedTop,
+			left: adjustedLeft,
+			width: newWidth,
+			height: newHeight,
+			transform: "scale(1)", // Reset transform scale after crop
+			crop: {
+				x: 0, // Reset crop coordinates since we're using new dimensions
+				y: 0,
+				width: newWidth,
+				height: newHeight,
+			},
+		};
+
 		dispatch(EDIT_OBJECT, {
 			payload: {
 				[cropTarget.id]: {
-					details: {
-						top: adjustedTop,
-						left: adjustedLeft,
-						crop: {
-							x: cropX,
-							y: cropY,
-							width: newWidth,
-							height: newHeight,
-						},
-					},
+					details: updatedDetails,
 				},
 			},
 		});
 
 		clear();
 		setCropTarget(null);
+		
+		// Force update selection to match new crop dimensions
+		setTimeout(() => {
+			const { setState } = useStore.getState();
+			
+			// Clear selection first
+			setState({
+				activeIds: [],
+			});
+			
+			// Then re-select the same item to trigger selection update
+			setTimeout(() => {
+				setState({
+					activeIds: [cropTarget.id],
+				});
+			}, 50);
+		}, 100);
 	};
 
 	useEffect(() => {

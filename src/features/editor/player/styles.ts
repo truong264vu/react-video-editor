@@ -3,14 +3,20 @@ import { IImage, IText, ITrackItem } from "@designcombo/types";
 export const calculateCropStyles = (
 	details: IImage["details"],
 	crop: IImage["details"]["crop"],
-) => ({
-	width: details.width || "100%",
-	height: details.height || "auto",
-	top: -crop.y || 0,
-	left: -crop.x || 0,
-	position: "absolute",
-	borderRadius: `${Math.min(crop.width, crop.height) * ((details.borderRadius || 0) / 100)}px`,
-});
+) => {
+	// If crop is applied, use crop dimensions, otherwise use original dimensions
+	const displayWidth = crop?.width || details.width || "100%";
+	const displayHeight = crop?.height || details.height || "auto";
+	
+	return {
+		width: displayWidth,
+		height: displayHeight,
+		top: -(crop?.y || 0),
+		left: -(crop?.x || 0),
+		position: "absolute",
+		borderRadius: crop ? `${Math.min(crop.width, crop.height) * ((details.borderRadius || 0) / 100)}px` : `${Math.min(details.width, details.height) * ((details.borderRadius || 0) / 100)}px`,
+	};
+};
 
 export const calculateMediaStyles = (
 	details: ITrackItem["details"],

@@ -5,6 +5,7 @@ interface LayoutState {
 	showMenuItem: boolean;
 	drawerOpen: boolean;
 	trackItem: any;
+	cropTarget: any;
 	floatingControl: string;
 	labelControlItem: string;
 	typeControlItem: string;
@@ -12,6 +13,7 @@ interface LayoutState {
 	setShowMenuItem: (show: boolean) => void;
 	setDrawerOpen: (open: boolean) => void;
 	setTrackItem: (trackItem: any) => void;
+	setCropTarget: (cropTarget: any) => void;
 	setFloatingControl: (control: string) => void;
 	setLabelControlItem: (label: string) => void;
 	setTypeControlItem: (type: string) => void;
@@ -22,6 +24,7 @@ const useLayoutStore = create<LayoutState>((set) => ({
 	showMenuItem: false,
 	drawerOpen: false,
 	trackItem: null,
+	cropTarget: null,
 	floatingControl: "",
 	labelControlItem: "",
 	typeControlItem: "",
@@ -29,6 +32,7 @@ const useLayoutStore = create<LayoutState>((set) => ({
 	setShowMenuItem: (show) => set({ showMenuItem: show }),
 	setDrawerOpen: (open) => set({ drawerOpen: open }),
 	setTrackItem: (trackItem) => set({ trackItem }),
+	setCropTarget: (cropTarget) => set({ cropTarget }),
 	setFloatingControl: (control) => set({ floatingControl: control }),
 	setLabelControlItem: (label) => set({ labelControlItem: label }),
 	setTypeControlItem: (type) => set({ typeControlItem: type }),

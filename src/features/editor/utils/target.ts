@@ -113,25 +113,26 @@ export const getSelectionByIds = (ids: string[]): SelectionInfo => {
 		})
 		.filter((target): target is HTMLElement => target !== null)
 		.filter((target) => {
-			const targetType = getTypeFromClassName(target.className)!;
+			const targetType = getTypeFromClassName(target.className);
 			return targetType !== "audio";
 		});
 
 	if (targets.length === 0) return emptySelection;
 	if (targets.length === 1) {
 		const target = targets[0];
-		const targetType = getTypeFromClassName(target.className)!;
+		const targetType = getTypeFromClassName(target.className);
+		if (!targetType) return emptySelection;
 		const ables = getTargetAbles(targetType);
 		const controls = getTargetControls(targetType);
 		return { targets: [target], layerType: targetType, ables, controls };
-	} else {
-		return {
-			targets,
-			layerType: "group",
-			ables: getTargetAbles("group"),
-			controls: [],
-		};
 	}
+	
+	return {
+		targets,
+		layerType: "group",
+		ables: getTargetAbles("group"),
+		controls: [],
+	};
 };
 
 export const getTargetById = (id: string): HTMLElement | null => {
