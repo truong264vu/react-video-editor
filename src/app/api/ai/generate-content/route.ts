@@ -12,7 +12,7 @@ const analyzeIndustry = (prompt: string) => {
       hashtags: ['#fashion', '#style', '#ootd', '#fashionista', '#trending'],
       emojis: ['👗', '💃', '✨', '🔥', '💅'],
       style: 'trendy and aspirational',
-      imageKeywords: ['fashion', 'style', 'outfit', 'aesthetic', 'trendy', 'modern']
+      backgroundKeywords: ['fashion', 'style', 'aesthetic', 'trendy', 'modern', 'lifestyle']
     };
   }
   
@@ -23,7 +23,7 @@ const analyzeIndustry = (prompt: string) => {
       hashtags: ['#tech', '#innovation', '#ai', '#future', '#technology'],
       emojis: ['🤖', '💻', '🚀', '⚡', '🔮'],
       style: 'professional yet engaging',
-      imageKeywords: ['technology', 'digital', 'innovation', 'modern', 'futuristic']
+      backgroundKeywords: ['technology', 'digital', 'innovation', 'modern', 'futuristic', 'workspace']
     };
   }
   
@@ -34,7 +34,7 @@ const analyzeIndustry = (prompt: string) => {
       hashtags: ['#foodie', '#recipe', '#delicious', '#cooking', '#food'],
       emojis: ['🍕', '👨‍🍳', '😋', '🔥', '💯'],
       style: 'mouth-watering and inviting',
-      imageKeywords: ['food', 'delicious', 'cooking', 'recipe', 'culinary', 'appetizing']
+      backgroundKeywords: ['food', 'delicious', 'cooking', 'recipe', 'culinary', 'kitchen']
     };
   }
   
@@ -45,7 +45,7 @@ const analyzeIndustry = (prompt: string) => {
       hashtags: ['#fitness', '#workout', '#gym', '#motivation', '#health'],
       emojis: ['💪', '🔥', '🏋️', '💯', '🎯'],
       style: 'energetic and motivating',
-      imageKeywords: ['fitness', 'workout', 'gym', 'motivation', 'healthy', 'lifestyle']
+      backgroundKeywords: ['fitness', 'workout', 'gym', 'motivation', 'healthy', 'lifestyle']
     };
   }
   
@@ -56,7 +56,7 @@ const analyzeIndustry = (prompt: string) => {
       hashtags: ['#business', '#entrepreneur', '#success', '#money', '#startup'],
       emojis: ['💰', '📈', '💼', '🚀', '🎯'],
       style: 'professional and authoritative',
-      imageKeywords: ['business', 'professional', 'success', 'entrepreneur', 'modern']
+      backgroundKeywords: ['business', 'professional', 'success', 'entrepreneur', 'modern', 'office']
     };
   }
   
@@ -67,8 +67,33 @@ const analyzeIndustry = (prompt: string) => {
     hashtags: ['#viral', '#trending', '#fyp', '#foryou', '#tiktok'],
     emojis: ['🔥', '💯', '👀', '✨', '🎯'],
     style: 'viral and engaging',
-    imageKeywords: ['trending', 'viral', 'modern', 'lifestyle']
+    backgroundKeywords: ['trending', 'viral', 'modern', 'lifestyle']
   };
+};
+
+// Advanced prompt engineering for text generation
+const createAdvancedPrompt = (userPrompt: string, industry: any) => {
+  return `You are a TikTok content creator expert specializing in ${industry.industry} content.
+
+Context:
+- Industry: ${industry.industry}
+- Tone: ${industry.tone}
+- Style: ${industry.style}
+- Target audience: Gen Z and Millennials
+- Platform: TikTok (short-form, vertical video)
+
+User request: "${userPrompt}"
+
+Create a compelling TikTok caption that:
+1. Hooks the viewer in the first 3 seconds
+2. Uses ${industry.tone} tone
+3. Incorporates relevant emojis naturally
+4. Includes 2-3 industry-specific hashtags
+5. Encourages engagement (like, comment, share)
+6. Stays under 150 characters
+7. Feels authentic and not overly promotional
+
+Format: [Caption with emojis] [2-3 hashtags]`;
 };
 
 // Generate story structure based on industry and content type
@@ -172,74 +197,223 @@ const generateScenePrompts = (prompt: string, industry: any, structure: any[]) =
   });
 };
 
-// Generate image search queries for each scene
-const generateImageQueries = (prompt: string, industry: any, structure: any[]) => {
-  return structure.map((scene, index) => {
-    const sceneType = scene.type;
-    let imageQuery = '';
-    
-    switch (sceneType) {
-      case 'hook':
-        imageQuery = `${industry.imageKeywords.join(' ')} ${prompt} attention grabbing`;
-        break;
-      case 'problem':
-        imageQuery = `${industry.imageKeywords.join(' ')} ${prompt} challenge problem`;
-        break;
-      case 'solution':
-        imageQuery = `${industry.imageKeywords.join(' ')} ${prompt} solution answer`;
-        break;
-      case 'result':
-        imageQuery = `${industry.imageKeywords.join(' ')} ${prompt} success result`;
-        break;
-      case 'cta':
-        imageQuery = `${industry.imageKeywords.join(' ')} ${prompt} call to action`;
-        break;
-      case 'content':
-        imageQuery = `${industry.imageKeywords.join(' ')} ${prompt} main content`;
-        break;
-      case 'proof':
-        imageQuery = `${industry.imageKeywords.join(' ')} ${prompt} proof evidence`;
-        break;
-      case 'benefit':
-        imageQuery = `${industry.imageKeywords.join(' ')} ${prompt} benefit advantage`;
-        break;
-      default:
-        imageQuery = `${industry.imageKeywords.join(' ')} ${prompt}`;
+// Select best background image query
+const selectBestBackgroundQuery = (prompt: string, industry: any) => {
+  const baseKeywords = industry.backgroundKeywords.join(' ');
+  return `${baseKeywords} ${prompt} background aesthetic`;
+};
+
+// Search for background image and related images
+const searchBackgroundImages = async (query: string) => {
+  try {
+    const pexelsApiKey = process.env.PEXELS_API_KEY;
+    if (!pexelsApiKey) {
+      throw new Error('Pexels API key not configured');
     }
+
+    // Search for background images
+    const pexelsUrl = `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=15&orientation=portrait`;
+    const pexelsResponse = await fetch(pexelsUrl, {
+      headers: {
+        Authorization: pexelsApiKey,
+      },
+    });
     
+    if (!pexelsResponse.ok) {
+      throw new Error('Failed to fetch from Pexels API');
+    }
+
+    const pexelsData = await pexelsResponse.json();
+    
+    if (!pexelsData.photos || pexelsData.photos.length === 0) {
+      throw new Error('No images found');
+    }
+
+    // Transform photos to our format
+    const transformedPhotos = pexelsData.photos.map((photo: any) => ({
+      id: `pexels_${photo.id}`,
+      details: {
+        src: photo.src.large2x,
+        width: photo.width,
+        height: photo.height,
+        photographer: photo.photographer,
+        photographer_url: photo.photographer_url,
+        alt: photo.alt,
+      },
+      preview: photo.src.medium,
+      type: "image",
+      metadata: {
+        pexels_id: photo.id,
+        avg_color: photo.avg_color,
+        original_url: photo.src.original,
+      },
+    }));
+
     return {
-      type: sceneType,
-      query: imageQuery,
-      description: scene.description
+      selectedBackground: transformedPhotos[0], // Best ranked image
+      relatedImages: transformedPhotos.slice(1, 12), // Next 11 images for selection
+      totalFound: pexelsData.total_results
     };
-  });
+
+  } catch (error) {
+    console.error('Failed to search background images:', error);
+    return {
+      selectedBackground: null,
+      relatedImages: [],
+      totalFound: 0
+    };
+  }
+};
+
+// Generate text using AI
+const generateTextWithAI = async (prompt: string, industry: any) => {
+  try {
+    const advancedPrompt = createAdvancedPrompt(prompt, industry);
+    
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${process.env.GROQ_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "llama3-8b-8192",
+        messages: [
+          {
+            role: "system",
+            content: "You are a TikTok content creator expert. Generate engaging, viral captions that are trendy and use emojis appropriately."
+          },
+          {
+            role: "user",
+            content: advancedPrompt
+          }
+        ],
+        max_tokens: 200,
+        temperature: 0.8,
+        top_p: 0.9
+      })
+    });
+    
+    if (response.ok) {
+      const data = await response.json();
+      const generatedText = data.choices[0].message.content.trim();
+      
+      // Extract hashtags and clean up text
+      const hashtagRegex = /#\w+/g;
+      const hashtags = generatedText.match(hashtagRegex) || [];
+      const cleanText = generatedText.replace(hashtagRegex, '').trim();
+      
+      return {
+        text: cleanText,
+        hashtags: hashtags,
+        industry: industry.industry,
+        tone: industry.tone
+      };
+    }
+  } catch (error) {
+    console.warn("Groq API failed, trying fallback");
+  }
+  
+  // Enhanced fallback with industry context
+  const industryTemplates = {
+    fashion: [
+      "👗 {topic} - This look is everything! ✨ #fashion #style #ootd",
+      "💃 {topic} - Serving looks that slay! 🔥 #fashionista #trending #style",
+      "✨ {topic} - Fashion goals achieved! 💅 #fashion #ootd #style"
+    ],
+    tech: [
+      "🤖 {topic} - The future is now! 💻 #tech #innovation #future",
+      "🚀 {topic} - Game-changing technology! ⚡ #tech #ai #innovation",
+      "💻 {topic} - This will revolutionize everything! 🔮 #technology #future #tech"
+    ],
+    food: [
+      "🍕 {topic} - Food coma incoming! 😋 #foodie #delicious #recipe",
+      "👨‍🍳 {topic} - Kitchen magic happening! 🔥 #cooking #food #delicious",
+      "😋 {topic} - Taste buds are dancing! 💯 #foodie #recipe #delicious"
+    ],
+    fitness: [
+      "💪 {topic} - Gains don't wait! 🔥 #fitness #workout #motivation",
+      "🏋️ {topic} - Strength goals unlocked! 💯 #gym #fitness #motivation",
+      "🔥 {topic} - Sweat is success! 💪 #workout #fitness #health"
+    ],
+    business: [
+      "💰 {topic} - Money moves only! 📈 #business #success #entrepreneur",
+      "💼 {topic} - Boss energy activated! 🚀 #entrepreneur #business #success",
+      "📈 {topic} - Success blueprint revealed! 💰 #startup #business #money"
+    ],
+    general: [
+      "🔥 {topic} - This will blow your mind! 💯 #viral #trending #fyp",
+      "👀 {topic} - You won't believe what happens next! ✨ #viral #fyp #trending",
+      "💯 {topic} - Game changer alert! 🚀 #viral #trending #fyp"
+    ]
+  };
+  
+  const templates = industryTemplates[industry.industry as keyof typeof industryTemplates] || industryTemplates.general;
+  const randomTemplate = templates[Math.floor(Math.random() * templates.length)];
+  const text = randomTemplate.replace("{topic}", prompt.split("for: ")[1]?.split("\n")[0] || "this content");
+  
+  // Extract hashtags from template
+  const hashtagRegex = /#\w+/g;
+  const hashtags = text.match(hashtagRegex) || [];
+  const cleanText = text.replace(hashtagRegex, '').trim();
+  
+  return { 
+    text: cleanText,
+    hashtags: hashtags,
+    industry: industry.industry,
+    tone: industry.tone
+  };
 };
 
 export async function POST(request: NextRequest) {
   try {
-    const { prompt } = await request.json();
+    const { prompt, type = 'complete' } = await request.json();
     
     // Check cache first
-    const cachedResult = cacheHelpers.getCachedAIContent('complete', prompt);
+    const cacheKey = type === 'text' ? 'text' : 'complete';
+    const cachedResult = cacheHelpers.getCachedAIContent(cacheKey, prompt);
     if (cachedResult) {
       return NextResponse.json(cachedResult);
     }
     
     // Analyze industry and context
     const industry = analyzeIndustry(prompt);
+    
+    console.log("🎬 Generating content for:", prompt);
+    console.log("📊 Industry:", industry.industry, "Tone:", industry.tone);
+    console.log("🎯 Type:", type);
+    
+    // Handle text-only generation
+    if (type === 'text') {
+      const result = await generateTextWithAI(prompt, industry);
+      
+      // Cache the result
+      cacheHelpers.cacheAIContent('text', prompt, result);
+      
+      return NextResponse.json(result);
+    }
+    
+    // Handle complete content generation
     const storyStructure = generateStoryStructure(prompt, industry);
     const scenePrompts = generateScenePrompts(prompt, industry, storyStructure);
-    const imageQueries = generateImageQueries(prompt, industry, storyStructure);
+    const backgroundQuery = selectBestBackgroundQuery(prompt, industry);
     
-    console.log(`🎬 Generating content for: "${prompt}"`);
-    console.log(`📊 Industry: ${industry.industry}, Tone: ${industry.tone}`);
-    console.log(`📝 Story structure: ${storyStructure.length} scenes`);
+    console.log("📝 Story structure:", storyStructure.length, "scenes");
+    console.log("🖼️ Background query:", backgroundQuery);
+    
+    // Search for background images
+    const backgroundResult = await searchBackgroundImages(backgroundQuery);
+    
+    if (!backgroundResult.selectedBackground) {
+      throw new Error('Failed to find suitable background image');
+    }
+    
+    console.log("✅ Found background image and", backgroundResult.relatedImages.length, "related images");
     
     // Generate text for each scene
     const scenes = [];
     for (let i = 0; i < scenePrompts.length; i++) {
       const scenePrompt = scenePrompts[i];
-      const imageQuery = imageQueries[i];
       
       try {
         // Generate text using AI
@@ -270,56 +444,21 @@ export async function POST(request: NextRequest) {
         let sceneText = `Scene ${i + 1}: ${prompt} - Amazing content! 💯`;
         if (textResponse.ok) {
           const textData = await textResponse.json();
-          sceneText = textData.choices[0].message.content.trim();
-        }
-        
-        // Search for images directly from Pexels API
-        let sceneImage = null;
-        try {
-          const pexelsApiKey = process.env.PEXELS_API_KEY;
-          if (pexelsApiKey) {
-            const pexelsUrl = `https://api.pexels.com/v1/search?query=${encodeURIComponent(imageQuery.query)}&per_page=5`;
-            const pexelsResponse = await fetch(pexelsUrl, {
-              headers: {
-                Authorization: pexelsApiKey,
-              },
-            });
-            
-            if (pexelsResponse.ok) {
-              const pexelsData = await pexelsResponse.json();
-              if (pexelsData.photos && pexelsData.photos.length > 0) {
-                const photo = pexelsData.photos[0];
-                sceneImage = {
-                  id: `pexels_${photo.id}`,
-                  details: {
-                    src: photo.src.large2x,
-                    width: photo.width,
-                    height: photo.height,
-                    photographer: photo.photographer,
-                    photographer_url: photo.photographer_url,
-                    alt: photo.alt,
-                  },
-                  preview: photo.src.medium,
-                  type: "image",
-                  metadata: {
-                    pexels_id: photo.id,
-                    avg_color: photo.avg_color,
-                    original_url: photo.src.original,
-                  },
-                };
-              }
-            }
+          const rawText = textData.choices[0].message.content.trim();
+          
+          // Limit text length to prevent UI overflow
+          if (rawText.length > 120) {
+            sceneText = `${rawText.substring(0, 120)}...`;
+          } else {
+            sceneText = rawText;
           }
-        } catch (error) {
-          console.warn(`Failed to fetch image for scene ${i + 1}:`, error);
         }
         
         scenes.push({
           id: `scene_${i + 1}`,
           type: scenePrompt.type,
           text: sceneText,
-          image: sceneImage,
-          imageQuery: imageQuery.query,
+          image: backgroundResult.selectedBackground, // Same background for all scenes
           description: scenePrompt.description,
           startTime: i * 3000,
           duration: 3000
@@ -332,8 +471,7 @@ export async function POST(request: NextRequest) {
           id: `scene_${i + 1}`,
           type: scenePrompt.type,
           text: `Scene ${i + 1}: ${prompt} - Amazing content! 💯`,
-          image: null,
-          imageQuery: imageQuery.query,
+          image: backgroundResult.selectedBackground,
           description: scenePrompt.description,
           startTime: i * 3000,
           duration: 3000
@@ -346,9 +484,12 @@ export async function POST(request: NextRequest) {
       industry: industry.industry,
       tone: industry.tone,
       hashtags: industry.hashtags,
+      backgroundImage: backgroundResult.selectedBackground,
+      relatedImages: backgroundResult.relatedImages,
       scenes: scenes,
       totalScenes: scenes.length,
-      storyStructure: storyStructure.map(s => s.type)
+      storyStructure: storyStructure.map(s => s.type),
+      backgroundQuery: backgroundQuery
     };
     
     // Cache the result
