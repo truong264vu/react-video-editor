@@ -16,22 +16,28 @@ const TextLayer: React.FC<{
 		if (editable && divRef.current) {
 			const element = divRef.current;
 			element.focus();
+			
+			// Update data when entering edit mode
+			setData(content);
+			
+			// Move cursor to the end of text instead of selecting all
 			const selection = window.getSelection();
 			const range = document.createRange();
 			range.selectNodeContents(element);
+			range.collapse(false); // Collapse to end
 			selection?.removeAllRanges();
 			selection?.addRange(range);
 		} else {
 			const selection = window.getSelection();
 			selection?.removeAllRanges();
 		}
-	}, [editable]);
+	}, [editable, content]);
 
 	useEffect(() => {
-		if (data !== content) {
+		if (data !== content && !editable) {
 			setData(content);
 		}
-	}, [content]);
+	}, [content, editable]);
 	// Function to move caret to the end
 	const moveCaretToEnd = () => {
 		if (divRef.current) {
@@ -64,8 +70,16 @@ const TextLayer: React.FC<{
 			ref={divRef}
 			contentEditable={editable}
 			onClick={handleClick}
-			onInput={(ev) => onChange?.(id, (ev.target as any).innerText)}
-			onBlur={(ev) => onBlur?.(id, (ev.target as any).innerText)}
+			onInput={(ev) => {
+				// Get plain text content
+				const plainText = (ev.target as any).innerText || (ev.target as any).textContent || "";
+				onChange?.(id, plainText);
+			}}
+			onBlur={(ev) => {
+				// Get plain text content
+				const plainText = (ev.target as any).innerText || (ev.target as any).textContent || "";
+				onBlur?.(id, plainText);
+			}}
 			style={{
 				height: "100%",
 				boxShadow: "none",
@@ -74,15 +88,11 @@ const TextLayer: React.FC<{
 				pointerEvents: editable ? "auto" : "none",
 				whiteSpace: "normal",
 				width: "100%",
-				overflow: "hidden",
-				wordWrap: "break-word",
-				wordBreak: "break-word",
 			}}
 			suppressContentEditableWarning
-			// dangerouslySetInnerHTML={{ __html: content }}
 			className="designcombo_textLayer"
 		>
-			{content}
+			{editable ? data : content}
 		</div>
 	);
 };

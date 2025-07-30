@@ -62,8 +62,7 @@ export function SceneInteractions({
 
 	useEffect(() => {
 		const updateTargets = (time?: number) => {
-			// const currentTime = time || getCurrentTime(); // XÓA
-			const currentTime = time || 0; // Đơn giản hóa
+			const currentTime = time || 0;
 			
 			const targetIds = sceneActiveIds.filter((id) => {
 				const item = sceneTrackItemsMap[id];
@@ -389,27 +388,120 @@ export function SceneInteractions({
 					const targetId = getIdFromClassName(target.className) as string;
 					const isTextElement = target.className.includes('designcombo-scene-item-type-text');
 					
-					if (direction[1] === 1) {
-						const currentWidth = target.clientWidth;
-						const currentHeight = target.clientHeight;
-						const scaleY = nextHeight / currentHeight;
-						const scale = scaleY;
+					if (isTextElement) {
+						// For text elements, find the text div by data-text-id
+						const textDiv = target.querySelector(`[data-text-id="${targetId}"]`) as HTMLDivElement;
 						
-						// Update ALL elements recursively
-						updateAllElements(target as HTMLElement, currentWidth * scale, currentHeight * scale, scale);
-						
+						if (textDiv) {
+							// Store current text content before resize
+							const currentText = textDiv.innerText || textDiv.textContent || "";
+							
+							if (direction[1] === 1) {
+								// Scale font when resizing from bottom
+								const currentHeight = target.clientHeight;
+								const scaleY = nextHeight / currentHeight;
+								
+								// Update container dimensions
+								target.style.width = `${nextWidth}px`;
+								target.style.height = `${nextHeight}px`;
+								
+								// Scale font size
+								const currentFontSize = Number.parseFloat(getComputedStyle(textDiv).fontSize);
+								const newFontSize = currentFontSize * scaleY;
+								textDiv.style.fontSize = `${newFontSize}px`;
+								textDiv.style.width = '100%';
+								textDiv.style.height = '100%';
+							} else {
+								// Just resize container, don't scale font
+								target.style.width = `${nextWidth}px`;
+								target.style.height = `${nextHeight}px`;
+								textDiv.style.width = '100%';
+								textDiv.style.height = '100%';
+							}
+							
+							// Restore text content after resize
+							setTimeout(() => {
+								if (textDiv.innerText !== currentText) {
+									textDiv.innerText = currentText;
+								}
+							}, 0);
+						}
 					} else {
-						// Update ALL elements recursively (no font scaling)
-						updateAllElements(target as HTMLElement, nextWidth, nextHeight);
+						// For non-text elements, use original logic
+						if (direction[1] === 1) {
+							const currentWidth = target.clientWidth;
+							const currentHeight = target.clientHeight;
+							const scaleY = nextHeight / currentHeight;
+							const scale = scaleY;
+
+							// Update target dimensions
+							target.style.width = `${currentWidth * scale}px`;
+							target.style.height = `${currentHeight * scale}px`;
+
+							// Safely access nested elements
+							const animationDiv = target.firstElementChild
+								?.firstElementChild as HTMLDivElement | null;
+							if (animationDiv) {
+								animationDiv.style.width = `${currentWidth * scale}px`;
+								animationDiv.style.height = `${currentHeight * scale}px`;
+
+								const textDiv =
+									animationDiv.firstElementChild as HTMLDivElement | null;
+								if (textDiv) {
+									const fontSize = Number.parseFloat(
+										getComputedStyle(textDiv).fontSize,
+									);
+									textDiv.style.fontSize = `${fontSize * scale}px`;
+									textDiv.style.width = `${currentWidth * scale}px`;
+									textDiv.style.height = `${currentHeight * scale}px`;
+								}
+							}
+						} else {
+							target.style.width = `${nextWidth}px`;
+							target.style.height = `${nextHeight}px`;
+
+							// Safely access nested elements
+							const animationDiv = target.firstElementChild
+								?.firstElementChild as HTMLDivElement | null;
+							if (animationDiv) {
+								animationDiv.style.width = `${nextWidth}px`;
+								animationDiv.style.height = `${nextHeight}px`;
+
+								const textDiv =
+									animationDiv.firstElementChild as HTMLDivElement | null;
+								if (textDiv) {
+									textDiv.style.width = `${nextWidth}px`;
+									textDiv.style.height = `${nextHeight}px`;
+								}
+							}
+						}
 					}
 				}}
 				onResizeEnd={({ target }) => {
 					const targetId = getIdFromClassName(target.className) as string;
-					// Find text div by data-text-id attribute
-					const textDiv = target.querySelector('[data-text-id]') as HTMLDivElement | null;
+					const isTextElement = target.className.includes('designcombo-scene-item-type-text');
 					
-					// Kiểm tra textDiv có tồn tại không trước khi truy cập style
-					if (textDiv) {
+					if (isTextElement) {
+						// For text elements, find the text div by data-text-id
+						const textDiv = target.querySelector(`[data-text-id="${targetId}"]`) as HTMLDivElement;
+						
+						if (textDiv) {
+							dispatch(EDIT_OBJECT, {
+								payload: {
+									[targetId]: {
+										details: {
+											width: Number.parseFloat(target.style.width),
+											height: Number.parseFloat(target.style.height),
+											fontSize: Number.parseFloat(textDiv.style.fontSize),
+										},
+									},
+								},
+							});
+						}
+					} else {
+						// For non-text elements, use original logic
+						const textDiv = target.firstElementChild?.firstElementChild
+							?.firstElementChild as HTMLDivElement;
 						dispatch(EDIT_OBJECT, {
 							payload: {
 								[targetId]: {
@@ -417,18 +509,6 @@ export function SceneInteractions({
 										width: Number.parseFloat(target.style.width),
 										height: Number.parseFloat(target.style.height),
 										fontSize: Number.parseFloat(textDiv.style.fontSize),
-									},
-								},
-							},
-						});
-					} else {
-						// Fallback khi không có textDiv (có thể là image element)
-						dispatch(EDIT_OBJECT, {
-							payload: {
-								[targetId]: {
-									details: {
-										width: Number.parseFloat(target.style.width),
-										height: Number.parseFloat(target.style.height),
 									},
 								},
 							},
