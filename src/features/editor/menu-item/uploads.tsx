@@ -25,18 +25,19 @@ export const Uploads = () => {
 	const handleAddImage = (image: any) => {
 		const srcImage = image.metadata?.uploadedUrl || image.url;
 
-		console.log("Adding image:", srcImage);
-
 		// Get current scene state
 		const { currentSceneId, getCurrentSceneState, saveCurrentSceneState } = useStore.getState();
 		const currentSceneState = getCurrentSceneState();
+		
+		// Generate ID for new image
+		const newImageId = generateId();
 		
 		// Dispatch to global store (scene-specific logic is handled in store)
 		dispatch(ADD_ITEMS, {
 			payload: {
 				trackItems: [
 					{
-						id: generateId(),
+						id: newImageId,
 						type: "image",
 						display: {
 							from: 0,
@@ -51,12 +52,13 @@ export const Uploads = () => {
 			},
 		});
 
-		// Debug: Kiểm tra state sau khi dispatch
+		// Auto-select the newly added image
 		setTimeout(() => {
-			const { trackItemsMap, trackItemIds } = useStore.getState();
-			console.log("After dispatch - trackItemsMap:", trackItemsMap);
-			console.log("After dispatch - trackItemIds:", trackItemIds);
-		}, 100);
+			const { setState } = useStore.getState();
+			setState({
+				activeIds: [newImageId],
+			});
+		}, 200);
 	};
 
 	const UploadPrompt = () => (

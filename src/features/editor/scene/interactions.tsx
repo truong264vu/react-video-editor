@@ -64,15 +64,17 @@ export function SceneInteractions({
 		const updateTargets = (time?: number) => {
 			// const currentTime = time || getCurrentTime(); // XÓA
 			const currentTime = time || 0; // Đơn giản hóa
+			
 			const targetIds = sceneActiveIds.filter((id) => {
-				return (
-					sceneTrackItemsMap[id]?.display.from <= currentTime &&
-					sceneTrackItemsMap[id]?.display.to >= currentTime
-				);
+				const item = sceneTrackItemsMap[id];
+				const isInTimeRange = item?.display.from <= currentTime && item?.display.to >= currentTime;
+				return isInTimeRange;
 			});
+			
 			const targets = targetIds.map(
 				(id) => getTargetById(id) as HTMLDivElement,
 			);
+			
 			selection?.setSelectedTargets(targets);
 			const selInfo = getSelectionByIds(targetIds);
 			setSelectionInfo(selInfo);
@@ -121,6 +123,7 @@ export function SceneInteractions({
 
 				// Update scene-specific activeIds
 				const { setState } = useStore.getState();
+				
 				setState({
 					activeIds: ids,
 				});

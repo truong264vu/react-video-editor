@@ -133,9 +133,9 @@ const useStore = create<ITimelineStore>((set, get) => ({
 					const newTrackItemsMap = state.trackItemsMap || currentSceneState.trackItemsMap;
 					const newActiveIds = state.activeIds || currentSceneState.activeIds;
 					
-					// Only update if values are different (optimized comparison)
-					const trackItemsChanged = newTrackItemsMap !== currentSceneState.trackItemsMap;
-					const activeIdsChanged = newActiveIds !== currentSceneState.activeIds;
+					// Improved comparison to detect actual changes
+					const trackItemsChanged = JSON.stringify(newTrackItemsMap) !== JSON.stringify(currentSceneState.trackItemsMap);
+					const activeIdsChanged = JSON.stringify(newActiveIds) !== JSON.stringify(currentSceneState.activeIds);
 					
 					if (trackItemsChanged || activeIdsChanged) {
 						updatedState.sceneStates = {
@@ -199,8 +199,6 @@ const useStore = create<ITimelineStore>((set, get) => ({
 	switchScene: (sceneId: string) => {
 		const { sceneStates, currentSceneId, trackItemsMap, activeIds } = get();
 		if (sceneStates[sceneId]) {
-			console.log(`Switching from ${currentSceneId} to ${sceneId}`);
-			console.log('Current global state:', { trackItemsMap, activeIds });
 			
 			// Save current scene state
 			set((state) => ({
@@ -222,7 +220,6 @@ const useStore = create<ITimelineStore>((set, get) => ({
 			
 			// Load new scene state
 			const newSceneState = sceneStates[sceneId];
-			console.log('Loading new scene state:', newSceneState);
 			set({
 				currentSceneId: sceneId,
 				trackItemsMap: newSceneState.trackItemsMap,
@@ -233,7 +230,6 @@ const useStore = create<ITimelineStore>((set, get) => ({
 	
 	saveCurrentSceneState: () => {
 		const { currentSceneId, trackItemsMap, activeIds } = get();
-		console.log(`Saving scene ${currentSceneId}:`, { trackItemsMap, activeIds });
 		set((state) => ({
 			sceneStates: {
 				...state.sceneStates,
@@ -266,8 +262,6 @@ const useStore = create<ITimelineStore>((set, get) => ({
 		const maxId = Math.max(...existingIds.map(id => Number.parseInt(id.split('-')[1]) || 0));
 		const newSceneId = `scene-${maxId + 1}`;
 		
-		console.log(`Adding new scene: ${newSceneId}`);
-		
 		const newSceneState: ISceneState = {
 			trackItemsMap: {},
 			activeIds: [],
@@ -290,8 +284,6 @@ const useStore = create<ITimelineStore>((set, get) => ({
 		const sceneIds = Object.keys(sceneStates);
 		
 		if (sceneIds.length > 1) {
-			console.log(`Removing scene ${sceneId}`);
-			console.log('Current state before remove:', { trackItemsMap, activeIds });
 			
 			// Save current scene state before removing
 			set((state) => ({
@@ -315,7 +307,6 @@ const useStore = create<ITimelineStore>((set, get) => ({
 				: currentSceneId;
 			
 			const newCurrentSceneState = newSceneStates[newCurrentSceneId];
-			console.log('New current scene state:', newCurrentSceneState);
 			
 			set({
 				sceneStates: newSceneStates,
