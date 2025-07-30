@@ -32,6 +32,8 @@ interface Scene {
 interface StoryArc {
   scenes: Scene[];
   hashtags: string[];
+  backgroundImage?: any;
+  relatedImages?: any[];
 }
 
 // Helper function to calculate responsive font size
@@ -39,33 +41,33 @@ const calculateFontSize = (text: string, type: 'headline' | 'body' | 'hashtag' =
   const length = text.length;
   
   if (type === 'headline') {
-    if (length <= 30) return 140;     // Short headline - very large
-    if (length <= 60) return 120;     // Medium headline - large
-    return 100;                       // Long headline - medium large
+    if (length <= 30) return 80;      // Short headline - large
+    if (length <= 60) return 60;      // Medium headline - medium
+    return 50;                        // Long headline - small
   }
   
   if (type === 'body') {
-    if (length <= 50) return 80;      // Short text - medium
-    if (length <= 100) return 60;     // Medium text - smaller
-    if (length <= 150) return 50;     // Long text - small
-    return 40;                        // Very long text - tiny
+    if (length <= 50) return 50;      // Short text - medium
+    if (length <= 100) return 40;     // Medium text - smaller
+    if (length <= 150) return 35;     // Long text - small
+    return 30;                        // Very long text - tiny
   }
   
   if (type === 'hashtag') {
-    return Math.min(40, Math.max(30, 200 / length)); // Responsive hashtag size
+    return Math.min(30, Math.max(25, 150 / length)); // Responsive hashtag size
   }
   
-  return 60; // Default
+  return 40; // Default
 };
 
 // Helper function to calculate responsive width
 const calculateWidth = (text: string): number => {
   const length = text.length;
   
-  if (length <= 50) return 900;      // Short text - wide
-  if (length <= 100) return 1000;    // Medium text - wider
-  if (length <= 150) return 1040;    // Long text - very wide
-  return 1080;                       // Very long text - full width
+  if (length <= 50) return 800;      // Short text - wide
+  if (length <= 100) return 900;     // Medium text - wider
+  if (length <= 150) return 950;     // Long text - very wide
+  return 1000;                       // Very long text - full width
 };
 
 // Helper function to calculate text height
@@ -99,13 +101,14 @@ export const useAIContentGeneration = () => {
   const generateText = useCallback(async (topic: string, style: string): Promise<GeneratedText> => {
     setLoading(true);
     try {
-      const response = await fetch("/api/ai/generate-text", {
+      const response = await fetch("/api/ai/generate-content", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          prompt: `Create a viral TikTok caption for: ${topic} in ${style} style. Make it engaging and trendy.`
+          prompt: `Create a viral TikTok caption for: ${topic} in ${style} style. Make it engaging and trendy.`,
+          type: 'text'
         }),
       });
 
@@ -130,13 +133,14 @@ export const useAIContentGeneration = () => {
   const generateHashtags = useCallback(async (topic: string, style: string): Promise<GeneratedHashtags> => {
     setLoading(true);
     try {
-      const response = await fetch("/api/ai/generate-hashtags", {
+      const response = await fetch("/api/ai/generate-content", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          prompt: `Generate TikTok hashtags for: ${topic} in ${style} style. Include trending and niche hashtags.`
+          prompt: `Generate TikTok hashtags for: ${topic} in ${style} style. Include trending and niche hashtags.`,
+          type: 'text'
         }),
       });
 
@@ -145,7 +149,9 @@ export const useAIContentGeneration = () => {
       }
 
       const data = await response.json();
-      return data;
+      return {
+        hashtags: data.hashtags || ["#viral", "#trending", "#fyp", "#foryou", "#tiktok"]
+      };
     } catch (error) {
       console.error("Hashtag generation error:", error);
       // Fallback hashtags
@@ -180,19 +186,23 @@ export const useAIContentGeneration = () => {
 
       const data = await response.json();
       console.log("✅ Generated", data.totalScenes, "scenes for", data.industry, "industry");
+      console.log("🖼️ Selected background:", data.backgroundImage ? "Found" : "Not found");
+      console.log("📸 Related images:", data.relatedImages?.length || 0);
       
       // Transform the response to match our StoryArc interface
       const scenes: Scene[] = data.scenes.map((scene: any, index: number) => ({
         id: scene.id,
         caption: scene.text,
-        image: scene.image,
+        image: scene.image, // Same background for all scenes
         startTime: index * 3000,
         duration: 3000
       }));
       
       return {
         scenes,
-        hashtags: data.hashtags || ["#viral", "#trending", "#fyp", "#foryou", "#tiktok"]
+        hashtags: data.hashtags || ["#viral", "#trending", "#fyp", "#foryou", "#tiktok"],
+        backgroundImage: data.backgroundImage,
+        relatedImages: data.relatedImages || []
       };
     } catch (error) {
       console.error("Story arc generation error:", error);
@@ -207,7 +217,9 @@ export const useAIContentGeneration = () => {
 
       return {
         scenes: fallbackScenes,
-        hashtags: ["#viral", "#trending", "#fyp", "#foryou", "#tiktok"]
+        hashtags: ["#viral", "#trending", "#fyp", "#foryou", "#tiktok"],
+        backgroundImage: null,
+        relatedImages: []
       };
     } finally {
       setLoading(false);
@@ -340,7 +352,23 @@ export const useAIContentGeneration = () => {
     try {
       console.log("🎬 Starting 5-scene story arc creation:", storyArc);
       
-      // Save current scene state first
+      // Clear current scene content first
+      const currentSceneState = getCurrentSceneState();
+      if (currentSceneState?.trackItemsMap) {
+        const itemIds = Object.keys(currentSceneState.trackItemsMap);
+        if (itemIds.length > 0) {
+          console.log("🗑️ Clearing", itemIds.length, "items from current scene");
+          // Clear by setting empty state
+          dispatch(ADD_ITEMS, {
+            payload: {
+              trackItems: []
+            }
+          });
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+      }
+      
+      // Save current scene state after clearing
       saveCurrentSceneState();
       
       // Get initial scene ID
