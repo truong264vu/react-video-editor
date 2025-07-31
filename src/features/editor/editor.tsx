@@ -2,6 +2,7 @@
 import useStore from "./store/use-store";
 import Navbar from "./navbar";
 import Scene from "./scene";
+import SceneHorizontalList from "./scene/scene-horizontal-list";
 import { SceneRef } from "./scene/scene.types";
 import StateManager, { DESIGN_LOAD } from "@designcombo/state";
 import { useEffect, useRef, useState } from "react";
@@ -27,8 +28,7 @@ import { useIsLargeScreen } from "@/hooks/use-media-query";
 import { ITrackItem } from "@designcombo/types";
 import useLayoutStore from "./store/use-layout-store";
 import ControlItemHorizontal from "./control-item-horizontal";
-import { ChevronLeft, ChevronRight, Download, Video, Plus, Trash2 } from "lucide-react"; // Thêm icons
-import { Button } from "@/components/ui/button";
+
 import useUpdateAnsestors from "./hooks/use-update-ansestors";
 
 const stateManager = new StateManager({
@@ -76,33 +76,6 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 	// Get scene IDs for navigation
 	const sceneIds = Object.keys(sceneStates);
 	const timelineSceneIndex = sceneIds.indexOf(currentSceneId);
-	
-	// Slide navigation handlers
-	const handleNextScene = () => {
-		const nextIndex = Math.min(timelineSceneIndex + 1, sceneIds.length - 1);
-		const nextSceneId = sceneIds[nextIndex];
-		if (nextSceneId) {
-			switchScene(nextSceneId);
-		}
-	};
-	
-	const handlePrevScene = () => {
-		const prevIndex = Math.max(timelineSceneIndex - 1, 0);
-		const prevSceneId = sceneIds[prevIndex];
-		if (prevSceneId) {
-			switchScene(prevSceneId);
-		}
-	};
-	
-	const handleAddScene = () => {
-		addSceneToStore();
-	};
-	
-	const handleRemoveScene = () => {
-		if (sceneIds.length > 1) {
-			removeSceneFromStore(currentSceneId);
-		}
-	};
 
 	useEffect(() => {
 		if (tempId) {
@@ -251,7 +224,7 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 						<MenuItem />
 					</div>
 				)}
-				{/* Thay ResizablePanelGroup bằng layout đơn giản */}
+				{/* Main content area with horizontal scene list */}
 				<div className="flex flex-1">
 					<div className="flex-1 relative">
 						<FloatingControl />
@@ -266,121 +239,14 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 								}}
 							>
 								<CropModal />
-											{currentSceneState && (
-				<Scene
-					key={currentSceneId} // Force re-render when scene changes
-					ref={sceneRef}
-					stateManager={currentStateManager || stateManager}
-				/>
-			)}
-							</div>
-							
-							{/* Slide Navigation - Phía dưới ảnh slide */}
-							<div className="hidden sm:flex items-center justify-center gap-2 p-3 bg-background/50 backdrop-blur-sm border-t border-border/80">
-								<Button
-									size="sm"
-									variant="ghost"
-									className="h-8 w-8 p-0"
-									onClick={handlePrevScene}
-									type="button"
-									title="Previous Slide"
-									disabled={timelineSceneIndex === 0}
-								>
-									<ChevronLeft className="h-4 w-4" />
-								</Button>
-								
-								<div className="text-xs text-muted-foreground px-2 min-w-[60px] text-center">
-									Slide {timelineSceneIndex + 1} / {sceneIds.length}
-								</div>
-								
-								<Button
-									size="sm"
-									variant="ghost"
-									className="h-8 w-8 p-0"
-									onClick={handleNextScene}
-									type="button"
-									title="Next Slide"
-									disabled={timelineSceneIndex === sceneIds.length - 1}
-								>
-									<ChevronRight className="h-4 w-4" />
-								</Button>
-								
-								<div className="w-px h-4 bg-border mx-2" />
-								
-								<Button
-									size="sm"
-									variant="ghost"
-									className="h-8 w-8 p-0"
-									onClick={handleAddScene}
-									type="button"
-									title="Add Slide"
-								>
-									<Plus className="h-4 w-4" />
-								</Button>
-								
-								<Button
-									size="sm"
-									variant="ghost"
-									className="h-8 w-8 p-0"
-									onClick={handleRemoveScene}
-									type="button"
-									title="Remove Slide"
-									disabled={sceneIds.length <= 1}
-								>
-									<Trash2 className="h-4 w-4" />
-								</Button>
-								
-								<div className="w-px h-4 bg-border mx-2" />
-								
-								<Button
-									size="sm"
-									variant="ghost"
-									className="h-8 w-8 p-0"
-									onClick={() => console.log("Export Images")}
-									type="button"
-									title="Export Images"
-								>
-									<Download className="h-4 w-4" />
-								</Button>
-								
-								<Button
-									size="sm"
-									variant="ghost"
-									className="h-8 w-8 p-0"
-									onClick={() => console.log("Export Video")}
-									type="button"
-									title="Export Video"
-								>
-									<Video className="h-4 w-4" />
-								</Button>
-							</div>
-							
-							{/* Mobile Slide Navigation - Floating buttons */}
-							<div className="sm:hidden fixed bottom-4 right-4 flex flex-col gap-2">
-								<Button
-									size="sm"
-									variant="secondary"
-									className="h-10 w-10 p-0 rounded-full shadow-lg"
-									onClick={() => console.log("Export Images")}
-									type="button"
-									title="Export Images"
-								>
-									<Download className="h-5 w-5" />
-								</Button>
-								<Button
-									size="sm"
-									variant="secondary"
-									className="h-10 w-10 p-0 rounded-full shadow-lg"
-									onClick={() => console.log("Export Video")}
-									type="button"
-									title="Export Video"
-								>
-									<Video className="h-5 w-5" />
-								</Button>
+								{currentSceneState && (
+									<SceneHorizontalList
+										stateManager={currentStateManager || stateManager}
+									/>
+								)}
 							</div>
 						</div>
 					</div>
-					{/* Xóa slide navigation panel cũ */}
 				</div>
 				{!isLargeScreen && !trackItem && loaded && <MenuListHorizontal />}
 				{!isLargeScreen && trackItem && <ControlItemHorizontal />}

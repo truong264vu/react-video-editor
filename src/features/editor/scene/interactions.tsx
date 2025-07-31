@@ -11,6 +11,7 @@ import {
 } from "../utils/target";
 import useStore from "../store/use-store";
 import StateManager from "@designcombo/state";
+import { useSceneContext } from "../contexts/scene-context";
 
 let holdGroupPosition: Record<string, any> | null = null;
 let dragStartEnd = false;
@@ -49,13 +50,14 @@ export function SceneInteractions({
 }: SceneInteractionsProps) {
 	const [targets, setTargets] = useState<HTMLDivElement[]>([]);
 	const [selection, setSelection] = useState<Selection>();
-	const { activeIds, setState, trackItemsMap, playerRef, setSceneMoveableRef, currentSceneId, getCurrentSceneState } =
+	const { sceneId } = useSceneContext();
+	const { activeIds, setState, trackItemsMap, playerRef, setSceneMoveableRef, currentSceneId, sceneStates } =
 		useStore();
 	
-	// Get scene-specific state
-	const currentSceneState = getCurrentSceneState();
-	const sceneActiveIds = currentSceneState?.activeIds || activeIds;
-	const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
+	// Get scene-specific state based on context sceneId
+	const targetSceneState = sceneStates[sceneId];
+	const sceneActiveIds = targetSceneState?.activeIds || activeIds;
+	const sceneTrackItemsMap = targetSceneState?.trackItemsMap || trackItemsMap;
 	const moveableRef = useRef<Moveable>(null);
 	const [selectionInfo, setSelectionInfo] =
 		useState<SelectionInfo>(emptySelection);

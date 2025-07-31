@@ -8,32 +8,39 @@ import SceneEmpty from "./empty";
 import useZoom from "../hooks/use-zoom";
 import useStore from "../store/use-store";
 import { useStateManagerEvents } from "../hooks/use-state-manager-events";
+import { SceneProvider, useSceneContext } from "../contexts/scene-context";
 
-const Scene = forwardRef<
+// Inner Scene component that uses context
+const SceneInner = forwardRef<
 	SceneRef,
 	{
 		stateManager: StateManager;
+		isActive?: boolean;
+		disableInteractions?: boolean;
 	}
->(({ stateManager }, ref) => {
+>(({ stateManager, isActive = true, disableInteractions = false }, ref) => {
 	const containerRef = useRef<HTMLDivElement>(null);
-	const { size, trackItemIds, currentSceneId, getCurrentSceneState } = useStore();
+	const { sceneId } = useSceneContext();
+	const { size, trackItemIds, currentSceneId, sceneStates } = useStore();
 	
-	// Get scene-specific trackItemIds
-	const currentSceneState = getCurrentSceneState();
-	const sceneTrackItemIds = currentSceneState 
-		? Object.keys(currentSceneState.trackItemsMap)
+	// Get scene-specific data based on context sceneId
+	const targetSceneState = sceneStates[sceneId];
+	const sceneTrackItemIds = targetSceneState 
+		? Object.keys(targetSceneState.trackItemsMap)
 		: trackItemIds;
 	const { zoom, handlePinch, recalculateZoom } = useZoom(
 		containerRef as React.RefObject<HTMLDivElement>,
 		size,
 	);
 
-	// Lắng nghe state changes từ StateManager
+	// Lắng nghe state changes từ StateManager (only for active scene)
 	useStateManagerEvents(stateManager);
 
-	// Clear DOM elements when scene changes
+	// Clear DOM elements when scene changes (only for active scene)
 	useEffect(() => {
-		console.log('Clearing DOM elements for scene change:', currentSceneId);
+		if (!isActive) return;
+		
+		console.log('Clearing DOM elements for scene change:', sceneId);
 		
 		// Clear any existing moveable elements
 		const moveableElements = document.querySelectorAll('[data-moveable]');
@@ -48,7 +55,7 @@ const Scene = forwardRef<
 		}
 		
 		console.log('DOM cleared, remaining elements:', document.querySelectorAll('.designcombo-scene-item').length);
-	}, [currentSceneId]);
+	}, [sceneId, isActive]);
 
 	// Expose the recalculateZoom function to parent
 	useImperativeHandle(ref, () => ({
@@ -67,6 +74,7 @@ const Scene = forwardRef<
 				display: "flex",
 				justifyContent: "center",
 				alignItems: "center",
+				pointerEvents: isActive ? "auto" : "none",
 			}}
 			ref={containerRef}
 		>
@@ -94,16 +102,42 @@ const Scene = forwardRef<
 				/>
 				<Board size={size}>
 					<Player />
-					<SceneInteractions
-						key={currentSceneId} // Force re-render when scene changes
-						stateManager={stateManager}
-						containerRef={containerRef as React.RefObject<HTMLDivElement>}
-						zoom={zoom}
-						size={size}
-					/>
+					{!disableInteractions && (
+						<SceneInteractions
+							key={sceneId} // Force re-render when scene changes
+							stateManager={stateManager}
+							containerRef={containerRef as React.RefObject<HTMLDivElement>}
+							zoom={zoom}
+							size={size}
+						/>
+					)}
 				</Board>
 			</div>
 		</div>
+	);
+});
+
+SceneInner.displayName = "SceneInner";
+
+// Main Scene component that provides context
+const Scene = forwardRef<
+	SceneRef,
+	{
+		stateManager: StateManager;
+		sceneId?: string;
+		isActive?: boolean;
+		disableInteractions?: boolean;
+	}
+>(({ stateManager, sceneId, isActive = true, disableInteractions = false }, ref) => {
+	return (
+		<SceneProvider sceneId={sceneId || "scene-1"}>
+			<SceneInner
+				ref={ref}
+				stateManager={stateManager}
+				isActive={isActive}
+				disableInteractions={disableInteractions}
+			/>
+		</SceneProvider>
 	);
 });
 
