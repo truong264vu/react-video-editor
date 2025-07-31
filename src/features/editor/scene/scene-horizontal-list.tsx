@@ -44,7 +44,7 @@ const SceneHorizontalList: React.FC<SceneHorizontalListProps> = ({ stateManager 
 		if (!thumbnailContainerRef.current) return;
 		
 		const container = thumbnailContainerRef.current;
-		const scrollAmount = 200; // Fixed scroll amount for thumbnails
+		const scrollAmount = 300; // Increased scroll amount for better UX
 		
 		if (direction === 'left') {
 			container.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
@@ -52,6 +52,28 @@ const SceneHorizontalList: React.FC<SceneHorizontalListProps> = ({ stateManager 
 			container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
 		}
 	};
+
+	// Auto-scroll to active scene when it changes
+	React.useEffect(() => {
+		if (!thumbnailContainerRef.current || totalScenes <= 1) return;
+		
+		const container = thumbnailContainerRef.current;
+		const activeElement = container.querySelector(`[data-scene-id="${currentSceneId}"]`) as HTMLElement;
+		
+		if (activeElement) {
+			const containerRect = container.getBoundingClientRect();
+			const elementRect = activeElement.getBoundingClientRect();
+			
+			// Check if active element is outside visible area
+			if (elementRect.left < containerRect.left || elementRect.right > containerRect.right) {
+				activeElement.scrollIntoView({
+					behavior: 'smooth',
+					block: 'nearest',
+					inline: 'center'
+				});
+			}
+		}
+	}, [currentSceneId, totalScenes]);
 
 	const handleSceneClick = (sceneId: string) => {
 		switchScene(sceneId);
@@ -80,13 +102,13 @@ const SceneHorizontalList: React.FC<SceneHorizontalListProps> = ({ stateManager 
 			{totalScenes > 1 && (
 				<div className="h-24 bg-background/50 backdrop-blur-sm border-t border-border/80 relative">
 					{/* Thumbnail Container */}
-					<div className="flex items-center h-full px-2">
+					<div className="flex items-center h-full px-2 w-full">
 						{/* Scroll Left Button */}
 						{totalScenes > 3 && (
 							<Button
 								size="sm"
 								variant="secondary"
-								className="h-8 w-8 p-0 rounded-full shadow-lg z-20 mr-2"
+								className="h-8 w-8 p-0 rounded-full shadow-lg z-20 mr-2 flex-shrink-0"
 								onClick={() => handleThumbnailScroll('left')}
 								title="Scroll Left"
 							>
@@ -94,69 +116,75 @@ const SceneHorizontalList: React.FC<SceneHorizontalListProps> = ({ stateManager 
 							</Button>
 						)}
 
-						{/* Thumbnails */}
-						<div
-							ref={thumbnailContainerRef}
-							className="flex gap-2 h-full overflow-x-auto scrollbar-hide"
-							style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-						>
-							{sceneIds.map((sceneId: string, index: number) => {
-								const sceneState = sceneStates[sceneId];
-								const isActive = sceneId === currentSceneId;
-								
-								return (
-									<div
-										key={sceneId}
-										className={cn(
-											"relative flex-shrink-0 transition-all duration-200 cursor-pointer group",
-											"w-32 h-20 rounded-md overflow-hidden border-2",
-											isActive 
-												? "border-primary shadow-lg" 
-												: "border-border/50 hover:border-primary/50"
-										)}
-										onClick={() => handleSceneClick(sceneId)}
-									>
-										{/* Scene Thumbnail */}
-										<div className="w-full h-full bg-muted/50 flex items-center justify-center">
-											<Scene
-												key={`thumbnail-${sceneId}`}
-												sceneId={sceneId}
-												stateManager={sceneState?.stateManager || stateManager}
-												isActive={false}
-												disableInteractions={true}
-											/>
+						{/* Thumbnails Container with fixed width */}
+						<div className="flex-1 overflow-hidden max-w-[800px]">
+							<div
+								ref={thumbnailContainerRef}
+								className="flex gap-2 h-full overflow-x-auto scrollbar-hide"
+								style={{ 
+									scrollbarWidth: 'none', 
+									msOverflowStyle: 'none'
+								}}
+							>
+								{sceneIds.map((sceneId: string, index: number) => {
+									const sceneState = sceneStates[sceneId];
+									const isActive = sceneId === currentSceneId;
+									
+									return (
+										<div
+											key={sceneId}
+											data-scene-id={sceneId}
+											className={cn(
+												"relative flex-shrink-0 transition-all duration-200 cursor-pointer group",
+												"w-32 h-20 rounded-md overflow-hidden border-2",
+												isActive 
+													? "border-primary shadow-lg" 
+													: "border-border/50 hover:border-primary/50"
+											)}
+											onClick={() => handleSceneClick(sceneId)}
+										>
+											{/* Scene Thumbnail */}
+											<div className="w-full h-full bg-muted/50 flex items-center justify-center">
+												<Scene
+													key={`thumbnail-${sceneId}`}
+													sceneId={sceneId}
+													stateManager={sceneState?.stateManager || stateManager}
+													isActive={false}
+													disableInteractions={true}
+												/>
+											</div>
+
+											{/* Scene Number Overlay */}
+											<div className="absolute top-1 left-1 bg-background/80 backdrop-blur-sm rounded px-1 py-0.5">
+												<span className="text-xs font-medium text-foreground">
+													{index + 1}
+												</span>
+											</div>
+
+											{/* Remove Button Overlay */}
+											{totalScenes > 1 && (
+												<Button
+													size="sm"
+													variant="destructive"
+													className="absolute top-1 right-1 h-5 w-5 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+													onClick={(e) => {
+														e.stopPropagation();
+														handleRemoveScene(sceneId);
+													}}
+													title="Remove Scene"
+												>
+													<Trash2 className="h-3 w-3" />
+												</Button>
+											)}
+
+											{/* Active Indicator */}
+											{isActive && (
+												<div className="absolute bottom-1 left-1 right-1 h-1 bg-primary rounded-full" />
+											)}
 										</div>
-
-										{/* Scene Number Overlay */}
-										<div className="absolute top-1 left-1 bg-background/80 backdrop-blur-sm rounded px-1 py-0.5">
-											<span className="text-xs font-medium text-foreground">
-												{index + 1}
-											</span>
-										</div>
-
-										{/* Remove Button Overlay */}
-										{totalScenes > 1 && (
-											<Button
-												size="sm"
-												variant="destructive"
-												className="absolute top-1 right-1 h-5 w-5 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
-												onClick={(e) => {
-													e.stopPropagation();
-													handleRemoveScene(sceneId);
-												}}
-												title="Remove Scene"
-											>
-												<Trash2 className="h-3 w-3" />
-											</Button>
-										)}
-
-										{/* Active Indicator */}
-										{isActive && (
-											<div className="absolute bottom-1 left-1 right-1 h-1 bg-primary rounded-full" />
-										)}
-									</div>
-								);
-							})}
+									);
+								})}
+							</div>
 						</div>
 
 						{/* Scroll Right Button */}
@@ -164,7 +192,7 @@ const SceneHorizontalList: React.FC<SceneHorizontalListProps> = ({ stateManager 
 							<Button
 								size="sm"
 								variant="secondary"
-								className="h-8 w-8 p-0 rounded-full shadow-lg z-20 ml-2"
+								className="h-8 w-8 p-0 rounded-full shadow-lg z-20 ml-2 flex-shrink-0"
 								onClick={() => handleThumbnailScroll('right')}
 								title="Scroll Right"
 							>
