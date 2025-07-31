@@ -10,9 +10,11 @@ import {
 import { calculateTextHeight } from "../utils/text";
 import { useCurrentFrame } from "remotion";
 import useStore from "../store/use-store";
+import { useSceneContext } from "../contexts/scene-context";
 
 const Composition = () => {
 	const [editableTextId, setEditableTextId] = useState<string | null>(null);
+	const { sceneId } = useSceneContext();
 	const {
 		trackItemIds,
 		trackItemsMap,
@@ -23,16 +25,16 @@ const Composition = () => {
 		structure,
 		activeIds,
 		currentSceneId,
-		getCurrentSceneState,
+		sceneStates,
 	} = useStore();
 	
-	// Get scene-specific state
-	const currentSceneState = getCurrentSceneState();
-	const sceneTrackItemIds = currentSceneState 
-		? Object.keys(currentSceneState.trackItemsMap)
+	// Get scene-specific state based on context sceneId
+	const targetSceneState = sceneStates[sceneId];
+	const sceneTrackItemIds = targetSceneState 
+		? Object.keys(targetSceneState.trackItemsMap)
 		: trackItemIds;
-	const sceneTrackItemsMap = currentSceneState 
-		? currentSceneState.trackItemsMap
+	const sceneTrackItemsMap = targetSceneState 
+		? targetSceneState.trackItemsMap
 		: trackItemsMap;
 	const frame = useCurrentFrame();
 
