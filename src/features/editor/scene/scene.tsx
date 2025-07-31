@@ -40,8 +40,6 @@ const SceneInner = forwardRef<
 	useEffect(() => {
 		if (!isActive) return;
 		
-		console.log('Clearing DOM elements for scene change:', sceneId);
-		
 		// Clear any existing moveable elements
 		const moveableElements = document.querySelectorAll('[data-moveable]');
 		for (const el of moveableElements) {
@@ -53,8 +51,6 @@ const SceneInner = forwardRef<
 		for (const el of selectableElements) {
 			el.remove();
 		}
-		
-		console.log('DOM cleared, remaining elements:', document.querySelectorAll('.designcombo-scene-item').length);
 	}, [sceneId, isActive]);
 
 	// Expose the recalculateZoom function to parent

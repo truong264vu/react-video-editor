@@ -6,6 +6,8 @@ import useStore from "../store/use-store";
 import { Button } from "@/components/ui/button";
 import { Plus, ChevronLeft, ChevronRight, Trash2, Download, Video } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { dispatch } from "@designcombo/events";
+import { HISTORY_UNDO, HISTORY_REDO } from "@designcombo/state";
 
 interface SceneHorizontalListProps {
 	stateManager: StateManager;
@@ -24,6 +26,9 @@ const SceneHorizontalList: React.FC<SceneHorizontalListProps> = ({ stateManager 
 
 	// Get scene IDs from sceneStates
 	const sceneIds = Object.keys(sceneStates);
+	console.log('Current sceneIds:', sceneIds);
+	console.log('Current sceneStates:', sceneStates);
+	console.log('Current sceneId from store:', currentSceneId);
 
 	const thumbnailContainerRef = useRef<HTMLDivElement>(null);
 	const [scrollPosition, setScrollPosition] = useState(0);
@@ -33,11 +38,65 @@ const SceneHorizontalList: React.FC<SceneHorizontalListProps> = ({ stateManager 
 	const totalScenes = sceneIds.length;
 
 	const handleAddScene = () => {
-		addScene();
+		console.log('Add scene button clicked');
+		try {
+			// Save current state for undo
+			const currentState = {
+				sceneStates: useStore.getState().sceneStates,
+				currentSceneId: useStore.getState().currentSceneId,
+				trackItemsMap: useStore.getState().trackItemsMap,
+				activeIds: useStore.getState().activeIds
+			};
+
+			console.log('Current state before adding:', currentState);
+
+			// Add scene
+			addScene();
+
+			// Force a small delay to ensure state is updated
+			setTimeout(() => {
+				// Get new state after adding
+				const newState = useStore.getState();
+				console.log('New state after adding (delayed):', newState);
+				console.log('New sceneStates keys:', Object.keys(newState.sceneStates));
+
+				// Don't dispatch undo action immediately - let the state settle
+				// The undo/redo will be handled by the hook when needed
+				console.log('Scene added successfully');
+			}, 100);
+		} catch (error) {
+			console.error('Error adding scene:', error);
+		}
 	};
 
 	const handleRemoveScene = (sceneId: string) => {
-		removeScene(sceneId);
+		try {
+			// Save current state for undo
+			const currentState = {
+				sceneStates: useStore.getState().sceneStates,
+				currentSceneId: useStore.getState().currentSceneId,
+				trackItemsMap: useStore.getState().trackItemsMap,
+				activeIds: useStore.getState().activeIds
+			};
+
+			// Remove scene
+			removeScene(sceneId);
+
+			// Get new state after removing
+			const newState = useStore.getState();
+
+			// Dispatch undo action to save the operation
+			dispatch(HISTORY_UNDO, {
+				payload: {
+					type: 'REMOVE_SCENE',
+					sceneId: sceneId,
+					previousState: currentState,
+					newState: newState
+				}
+			});
+		} catch (error) {
+			console.error('Error removing scene:', error);
+		}
 	};
 
 	const handleThumbnailScroll = (direction: 'left' | 'right') => {
@@ -162,20 +221,26 @@ const SceneHorizontalList: React.FC<SceneHorizontalListProps> = ({ stateManager 
 											</div>
 
 											{/* Remove Button Overlay */}
-											{totalScenes > 1 && (
-												<Button
-													size="sm"
-													variant="destructive"
-													className="absolute top-1 right-1 h-5 w-5 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
-													onClick={(e) => {
-														e.stopPropagation();
+											<Button
+												size="sm"
+												variant="ghost"
+												className={cn(
+													"absolute top-1 right-1 h-6 w-6 p-0 rounded-full shadow-lg z-10 opacity-0 group-hover:opacity-100 transition-all duration-200",
+													totalScenes > 1 
+														? "bg-white/90 hover:bg-white text-gray-700 hover:text-red-600" 
+														: "bg-gray-400/50 text-gray-500 cursor-not-allowed"
+												)}
+												onClick={(e) => {
+													e.stopPropagation();
+													if (totalScenes > 1) {
 														handleRemoveScene(sceneId);
-													}}
-													title="Remove Scene"
-												>
-													<Trash2 className="h-3 w-3" />
-												</Button>
-											)}
+													}
+												}}
+												disabled={totalScenes <= 1}
+												title={totalScenes > 1 ? "Remove Scene" : "Cannot remove last scene"}
+											>
+												<Trash2 className="h-3 w-3" />
+											</Button>
 
 											{/* Active Indicator */}
 											{isActive && (
@@ -248,12 +313,42 @@ const SceneHorizontalList: React.FC<SceneHorizontalListProps> = ({ stateManager 
 				<Button
 					size="sm"
 					variant="ghost"
-					className="h-8 w-8 p-0"
-					onClick={handleAddScene}
+					className="h-8 w-8 p-0 hover:bg-accent"
+					onClick={(e) => {
+						e.preventDefault();
+						e.stopPropagation();
+						console.log('Button clicked directly');
+						handleAddScene();
+					}}
 					title="Add Scene"
+					disabled={false}
 				>
 					<Plus className="h-4 w-4" />
 				</Button>
+
+				{/* Delete Current Scene Button */}
+				<>
+					<div className="w-px h-4 bg-border mx-2" />
+					<Button
+						size="sm"
+						variant="ghost"
+						className={cn(
+							"h-8 w-8 p-0",
+							totalScenes > 1 
+								? "text-white hover:text-red-400 hover:bg-red-400/10" 
+								: "text-gray-500 cursor-not-allowed"
+						)}
+						onClick={() => {
+							if (totalScenes > 1) {
+								handleRemoveScene(currentSceneId);
+							}
+						}}
+						disabled={totalScenes <= 1}
+						title={totalScenes > 1 ? "Delete Current Scene" : "Cannot delete last scene"}
+					>
+						<Trash2 className="h-4 w-4" />
+					</Button>
+				</>
 
 				<div className="w-px h-4 bg-border mx-2" />
 
