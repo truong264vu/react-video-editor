@@ -30,6 +30,7 @@ import useLayoutStore from "./store/use-layout-store";
 import ControlItemHorizontal from "./control-item-horizontal";
 
 import useUpdateAnsestors from "./hooks/use-update-ansestors";
+import { useSceneUndoRedo } from "./hooks/use-scene-undo-redo";
 
 const stateManager = new StateManager({
 	size: {
@@ -132,10 +133,7 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 	}, [id, tempId]);
 
 	useEffect(() => {
-		console.log("currentSceneId", currentSceneId);
-		console.log("timeline", playerRef);
 		if (currentSceneState && playerRef) {
-			console.log("currentSceneState", currentSceneState);
 			// Load scene state from timeline store
 			const sceneData = {
 				trackItemsMap: currentSceneState.trackItemsMap,
@@ -143,13 +141,12 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 			};
 			dispatch(DESIGN_LOAD, { payload: sceneData });
 		}
-	}, [currentSceneId, playerRef]);
+	}, [currentSceneId, playerRef, currentSceneState]);
 
 	// Load current scene state when switching scenes
 	const prevSceneIdRef = useRef(currentSceneId);
 	useEffect(() => {
 		if (currentSceneId !== prevSceneIdRef.current && currentSceneState && currentStateManager) {
-			console.log("Loading scene state:", currentSceneId);
 			const { setState } = useStore.getState();
 			setState({
 				trackItemsMap: currentSceneState.trackItemsMap,
@@ -157,7 +154,7 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 			});
 			prevSceneIdRef.current = currentSceneId;
 		}
-	}, [currentSceneId, currentSceneState]);
+	}, [currentSceneId, currentSceneState, currentStateManager]);
 	
 	// Auto-save is now handled in store's setState method
 	
@@ -184,12 +181,14 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 			if (trackItem) {
 				setTrackItem(trackItem);
 				setLayoutTrackItem(trackItem);
-			} else console.log(transitionsMap[id]);
+			} else if (transitionsMap[id]) {
+				// Handle transition item if needed
+			}
 		} else {
 			setTrackItem(null);
 			setLayoutTrackItem(null);
 		}
-	}, [activeIds, trackItemsMap]);
+	}, [activeIds, trackItemsMap, transitionsMap]);
 
 	useEffect(() => {
 		setFloatingControl("");
@@ -206,6 +205,9 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 		playing: false, // We're not playing in edit mode
 		playerRef: playerRef,
 	});
+
+	// Add scene undo/redo hook
+	useSceneUndoRedo();
 
 	return (
 		<div className="flex h-screen w-screen flex-col">

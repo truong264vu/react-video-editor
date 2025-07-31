@@ -14,6 +14,8 @@ import { PlayerRef } from "@remotion/player";
 import { create } from "zustand";
 import StateManager from "@designcombo/state";
 import { generateId } from "@designcombo/timeline";
+import { dispatch, filter, subject } from "@designcombo/events";
+import { HISTORY_UNDO, HISTORY_REDO } from "@designcombo/state";
 
 interface ISceneState {
 	trackItemsMap: Record<string, ITrackItem>;
@@ -65,6 +67,10 @@ interface ITimelineStore {
 	addScene: () => void;
 	removeScene: (sceneId: string) => void;
 	getCurrentSceneState: () => ISceneState | null;
+	
+	// NEW: Undo/Redo for scene operations
+	undoSceneOperation: () => void;
+	redoSceneOperation: () => void;
 }
 
 const useStore = create<ITimelineStore>((set, get) => ({
@@ -243,24 +249,28 @@ const useStore = create<ITimelineStore>((set, get) => ({
 	},
 	
 	addScene: () => {
+		console.log('addScene called');
 		const { sceneStates, currentSceneId, trackItemsMap, activeIds } = get();
 		
-		// Save current scene state before adding new one
-		set((state) => ({
-			sceneStates: {
-				...state.sceneStates,
-				[currentSceneId]: {
-					...state.sceneStates[currentSceneId],
-					trackItemsMap,
-					activeIds
-				}
-			}
-		}));
+		console.log('Current sceneStates:', sceneStates);
+		console.log('Current sceneId:', currentSceneId);
 		
-		// Generate unique scene ID
+		// Generate unique scene ID first
 		const existingIds = Object.keys(sceneStates);
-		const maxId = Math.max(...existingIds.map(id => Number.parseInt(id.split('-')[1]) || 0));
+		console.log('Existing scene IDs:', existingIds);
+		
+		// Find the highest scene number
+		let maxId = 0;
+		for (const id of existingIds) {
+			const match = id.match(/scene-(\d+)/);
+			if (match) {
+				const num = Number.parseInt(match[1], 10);
+				if (num > maxId) maxId = num;
+			}
+		}
+		
 		const newSceneId = `scene-${maxId + 1}`;
+		console.log('New scene ID will be:', newSceneId);
 		
 		const newSceneState: ISceneState = {
 			trackItemsMap: {},
@@ -268,15 +278,37 @@ const useStore = create<ITimelineStore>((set, get) => ({
 			stateManager: new StateManager({ size: { width: 1080, height: 1920 } })
 		};
 		
-		set((state) => ({
-			sceneStates: {
+		// Update state in one operation
+		set((state) => {
+			console.log('Updating state with new scene');
+			console.log('Current state before update:', state);
+			
+			// First save current scene state
+			const updatedSceneStates = {
 				...state.sceneStates,
+				[currentSceneId]: {
+					...state.sceneStates[currentSceneId],
+					trackItemsMap,
+					activeIds
+				},
+				// Then add new scene
 				[newSceneId]: newSceneState
-			},
-			currentSceneId: newSceneId,
-			trackItemsMap: newSceneState.trackItemsMap,
-			activeIds: newSceneState.activeIds
-		}));
+			};
+			
+			const updatedState = {
+				...state,
+				sceneStates: updatedSceneStates,
+				currentSceneId: newSceneId,
+				trackItemsMap: newSceneState.trackItemsMap,
+				activeIds: newSceneState.activeIds
+			};
+			
+			console.log('Final updated state:', updatedState);
+			console.log('Updated sceneStates keys:', Object.keys(updatedState.sceneStates));
+			return updatedState;
+		});
+		
+		console.log('addScene completed');
 	},
 	
 	removeScene: (sceneId: string) => {
@@ -320,6 +352,17 @@ const useStore = create<ITimelineStore>((set, get) => ({
 	getCurrentSceneState: () => {
 		const { currentSceneId, sceneStates } = get();
 		return sceneStates[currentSceneId] || null;
+	},
+	
+	// NEW: Undo/Redo for scene operations
+	undoSceneOperation: () => {
+		// This will be handled by the global undo/redo system
+		dispatch(HISTORY_UNDO);
+	},
+	
+	redoSceneOperation: () => {
+		// This will be handled by the global undo/redo system
+		dispatch(HISTORY_REDO);
 	},
 }));
 

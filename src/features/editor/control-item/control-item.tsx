@@ -29,14 +29,14 @@ const Container = ({ children }: { children: React.ReactNode }) => {
 			if (trackItem) {
 				setTrackItem(trackItem);
 				setLayoutTrackItem(trackItem);
-			} else {
-				console.log(transitionsMap[id]);
+			} else if (transitionsMap[id]) {
+				// Handle transition item if needed
 			}
 		} else {
 			setTrackItem(null);
 			setLayoutTrackItem(null);
 		}
-	}, [activeIds, trackItemsMap, getCurrentSceneState]);
+	}, [activeIds, trackItemsMap, getCurrentSceneState, transitionsMap]);
 
 	return (
 		<div className="flex w-[272px] flex-none border-l border-border/80 bg-muted hidden lg:block">
