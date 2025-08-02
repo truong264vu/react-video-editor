@@ -28,30 +28,24 @@ export interface IFont {
 	updatedAt: string;
 	userId: string | null;
 }
-
 export interface ICompactFont {
 	family: string;
 	styles: IFont[];
 	default: IFont;
 	name?: string;
 }
-
 export interface IDataState {
 	fonts: IFont[];
 	compactFonts: ICompactFont[];
 	setFonts: (fonts: IFont[]) => void;
 	setCompactFonts: (compactFonts: ICompactFont[]) => void;
 }
-
 export type IPropertyType = "textContent" | "fontSize" | "color";
-
 /**
  * Width / height
  */
 export type Ratio = number;
-
 export type Area = [x: number, y: number, width: number, height: number];
-
 // Avatar interface
 export interface Avatar {
 	id: string;
@@ -60,7 +54,6 @@ export interface Avatar {
 	previewImageUrl: string;
 	previewVideoUrl: string;
 }
-
 // Tab configuration interface
 export interface TabConfig {
 	name: string;
@@ -68,7 +61,6 @@ export interface TabConfig {
 	icon: React.ComponentType<{ className?: string }>;
 	content: React.ReactNode;
 }
-
 // Filter state interfaces
 export interface AvatarFilters {
 	gender: string;

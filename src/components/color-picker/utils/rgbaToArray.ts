@@ -20,7 +20,6 @@ export default (color: any) => {
 			color.length > 7 ? parseInt(color.substr(7, 2), 16) / 255 : 1,
 		];
 	}
-
 	if (color.indexOf("rgb") === 0) {
 		color += ",1";
 		// eslint-disable-next-line

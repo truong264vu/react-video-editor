@@ -1,5 +1,4 @@
 import { IImage, IText, ITrackItem } from "@designcombo/types";
-
 export const calculateCropStyles = (
 	details: IImage["details"],
 	crop: IImage["details"]["crop"],
@@ -7,7 +6,6 @@ export const calculateCropStyles = (
 	// If crop is applied, use crop dimensions, otherwise use original dimensions
 	const displayWidth = crop?.width || details.width || "100%";
 	const displayHeight = crop?.height || details.height || "auto";
-	
 	return {
 		width: displayWidth,
 		height: displayHeight,
@@ -17,7 +15,6 @@ export const calculateCropStyles = (
 		borderRadius: crop ? `${Math.min(crop.width, crop.height) * ((details.borderRadius || 0) / 100)}px` : `${Math.min(details.width, details.height) * ((details.borderRadius || 0) / 100)}px`,
 	};
 };
-
 export const calculateMediaStyles = (
 	details: ITrackItem["details"],
 	crop: ITrackItem["details"]["crop"],
@@ -36,7 +33,6 @@ export const calculateMediaStyles = (
 		overflow: "hidden",
 	} as React.CSSProperties;
 };
-
 export const calculateTextStyles = (
 	details: IText["details"],
 ): React.CSSProperties => ({
@@ -64,7 +60,6 @@ export const calculateTextStyles = (
 	overflow: "hidden", // Prevent text overflow
 	whiteSpace: "normal", // Allow text wrapping
 });
-
 export const calculateContainerStyles = (
 	details: ITrackItem["details"],
 	crop: ITrackItem["details"]["crop"] = {},
@@ -72,7 +67,6 @@ export const calculateContainerStyles = (
 ): React.CSSProperties => {
 	// Special handling for background images (zIndex 0)
 	const isBackgroundImage = details.zIndex === 0;
-	
 	return {
 		pointerEvents: "auto",
 		top: isBackgroundImage ? 0 : (details.top || 0),

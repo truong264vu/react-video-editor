@@ -7,29 +7,23 @@ import { TEXT_ADD_PAYLOAD } from "../constants/payload";
 import { cn } from "@/lib/utils";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
-
 export const VoiceOver = () => {
 	const [voiceId, setVoiceId] = useState<string>("");
 	const [textValue, setTextValue] = useState<string>("");
-
 	const isDraggingOverTimeline = false;
-
 	const handleAddText = () => {
 		dispatch(ADD_TEXT, {
 			payload: TEXT_ADD_PAYLOAD,
 			options: {},
 		});
 	};
-
 	const createVoiceOver = async () => {
 		if (voiceId && textValue) {
 			const { url } = await voiceOverMedia(voiceId, textValue);
-			console.log("voice over url", url);
 		} else {
 			throw new Error("Please select a voice and text.");
 		}
 	};
-
 	return (
 		<div className="flex h-full flex-col">
 			<ScrollArea>
@@ -65,7 +59,6 @@ export const VoiceOver = () => {
 		</div>
 	);
 };
-
 async function voiceOverMedia(
 	voiceId: string,
 	text: string,
@@ -77,26 +70,20 @@ async function voiceOverMedia(
 		},
 		body: JSON.stringify({ voiceId, text }),
 	});
-
 	if (!voiceOverResponse.ok) {
 		throw new Error("Failed to initiate voice over.");
 	}
-
 	const voiceOverData = await voiceOverResponse.json();
 	const { voiceOver } = voiceOverData;
-
 	return new Promise((resolve, reject) => {
 		const checkStatus = async () => {
 			try {
 				const statusResponse = await fetch(`/api/voice-over/${voiceOver.id}`);
-
 				if (!statusResponse.ok) {
 					throw new Error("Failed to fetch export status.");
 				}
-
 				const statusInfo = await statusResponse.json();
 				const { status, url } = statusInfo.voiceOver;
-
 				if (status === "COMPLETED") {
 					if (!url) throw new Error("Failed to fetch export url.");
 					resolve({ url });
@@ -109,7 +96,6 @@ async function voiceOverMedia(
 				reject(error);
 			}
 		};
-
 		checkStatus();
 	});
 }

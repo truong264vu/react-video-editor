@@ -9,11 +9,9 @@ export const getAlphaValue = (value: string) => {
 	}
 	return parseInt(value);
 };
-
 export const onlyDigits = (string: string) => {
 	return string ? string.substring(0, 3).replace(/[^\d]/g, "") : ""; // Replaced substr with substring
 };
-
 export const onlyLatins = (string: string) => {
 	return string ? string.substring(0, 7) : string;
 };

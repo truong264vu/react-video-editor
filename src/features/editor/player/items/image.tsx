@@ -2,7 +2,6 @@ import { IImage } from "@designcombo/types";
 import { BaseSequence, SequenceItemOptions } from "../base-sequence";
 import { calculateMediaStyles } from "../styles";
 import { Img } from "remotion";
-
 export default function Image({
 	item,
 	options,
@@ -19,7 +18,6 @@ export default function Image({
 		height: details.height,
 	};
 	const durationInFrames = 30;
-
 	const children = (
 		<div style={{
 			...calculateMediaStyles(details, crop),
@@ -42,6 +40,5 @@ export default function Image({
 			/>
 		</div>
 	);
-
 	return BaseSequence({ item, options, children });
 }

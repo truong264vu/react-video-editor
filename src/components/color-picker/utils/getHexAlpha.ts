@@ -1,12 +1,10 @@
 import tinycolor from "tinycolor2";
-
 export default (value: string) => {
 	const defaultObject = {
 		hex: "#ffffff",
 		alpha: 100,
 	};
 	const tinyColor = tinycolor(value);
-
 	if (value) {
 		if (
 			tinyColor.isValid() &&
@@ -19,6 +17,5 @@ export default (value: string) => {
 			return defaultObject;
 		}
 	}
-
 	return defaultObject;
 };

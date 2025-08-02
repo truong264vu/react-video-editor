@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { DroppableArea } from "./droppable";
-
 const SceneBoard = ({
 	size,
 	children,
@@ -9,7 +8,6 @@ const SceneBoard = ({
 	children: React.ReactNode;
 }) => {
 	const [isDraggingOver, setIsDraggingOver] = useState(false);
-
 	return (
 		<DroppableArea
 			id="artboard"
@@ -31,5 +29,4 @@ const SceneBoard = ({
 		</DroppableArea>
 	);
 };
-
 export default SceneBoard;

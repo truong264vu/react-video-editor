@@ -11,11 +11,9 @@ import {
 	AccordionTrigger,
 } from "@/components/ui/accordion";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-
 interface MarkdownRendererProps {
 	children: string;
 }
-
 export function MarkdownRenderer({ children }: MarkdownRendererProps) {
 	return (
 		<div className="space-y-3">
@@ -25,34 +23,26 @@ export function MarkdownRenderer({ children }: MarkdownRendererProps) {
 		</div>
 	);
 }
-
 interface HighlightedPreProps extends React.HTMLAttributes<HTMLPreElement> {
 	children: string;
 	language: string;
 }
-
 const HighlightedPre = React.memo(
 	({ children, language, ...props }: HighlightedPreProps) => {
 		const [tokens, setTokens] = React.useState<any[] | null>(null);
-
 		React.useEffect(() => {
 			let mounted = true;
-
 			const loadTokens = async () => {
 				try {
 					const { getHighlighter, bundledLanguages } = await import("shiki");
-
 					// Check if language is supported
 					if (!language || !(language in bundledLanguages)) {
-						console.warn(`Language "${language}" is not supported by Shiki`);
 						return;
 					}
-
 					const highlighter = await getHighlighter({
 						themes: ["min-dark"],
 						langs: [language as keyof typeof bundledLanguages],
 					});
-
 					const result = await highlighter.codeToTokens(children, {
 						lang: language as keyof typeof bundledLanguages,
 						themes: {
@@ -60,26 +50,20 @@ const HighlightedPre = React.memo(
 							dark: "min-dark",
 						},
 					});
-
 					if (mounted) {
 						setTokens(result.tokens);
 					}
 				} catch (error) {
-					console.error("Failed to load syntax highlighting:", error);
 				}
 			};
-
 			loadTokens();
-
 			return () => {
 				mounted = false;
 			};
 		}, [children, language]);
-
 		if (!tokens) {
 			return <pre {...props}>{children}</pre>;
 		}
-
 		return (
 			<pre {...props}>
 				<code>
@@ -91,7 +75,6 @@ const HighlightedPre = React.memo(
 										typeof token.htmlStyle === "string"
 											? undefined
 											: token.htmlStyle;
-
 									return (
 										<span
 											key={`token-${lineIndex}-${tokenIndex}`}
@@ -112,13 +95,11 @@ const HighlightedPre = React.memo(
 	},
 );
 HighlightedPre.displayName = "HighlightedCode";
-
 interface CodeBlockProps extends React.HTMLAttributes<HTMLPreElement> {
 	children: React.ReactNode;
 	className?: string;
 	language: string;
 }
-
 const CodeBlock = ({
 	children,
 	className,
@@ -126,7 +107,6 @@ const CodeBlock = ({
 	...rest
 }: CodeBlockProps) => {
 	const code = typeof children === "string" ? children : String(children);
-
 	return (
 		<div className="relative w-full group/code">
 			<Suspense fallback={<pre className={className}>{code}</pre>}>
@@ -142,15 +122,12 @@ const CodeBlock = ({
 		</div>
 	);
 };
-
 function childrenTakeAllStringContents(element: any): string {
 	if (typeof element === "string") {
 		return element;
 	}
-
 	if (element?.props?.children) {
 		const children = element.props.children;
-
 		if (Array.isArray(children)) {
 			return children
 				.map((child) => childrenTakeAllStringContents(child))
@@ -158,10 +135,8 @@ function childrenTakeAllStringContents(element: any): string {
 		}
 		return childrenTakeAllStringContents(children);
 	}
-
 	return "";
 }
-
 const COMPONENTS = {
 	h1: withClass("h1", "text-2xl font-semibold"),
 	h2: withClass("h2", "font-semibold text-xl"),
@@ -174,7 +149,6 @@ const COMPONENTS = {
 	code: ({ children, className, node, ...rest }: any) => {
 		const match = /language-(\w+)/.exec(className || "");
 		const language = match ? match[1].toLowerCase() : undefined;
-
 		if (language === "json" && children.includes("segments")) {
 			return (
 				<Accordion type="single" collapsible className="w-full border">
@@ -194,7 +168,6 @@ const COMPONENTS = {
 				</Accordion>
 			);
 		}
-
 		return language ? (
 			<CodeBlock className={className} language={language} {...rest}>
 				{children}
@@ -230,7 +203,6 @@ const COMPONENTS = {
 	p: withClass("p", "whitespace-pre-wrap leading-[1.7]"),
 	hr: withClass("hr", "border-foreground/20"),
 };
-
 function withClass(Tag: keyof JSX.IntrinsicElements, classes: string) {
 	const Component = ({ node, ...props }: any) => (
 		<Tag className={classes} {...props} />
@@ -238,5 +210,4 @@ function withClass(Tag: keyof JSX.IntrinsicElements, classes: string) {
 	Component.displayName = Tag;
 	return Component;
 }
-
 export default MarkdownRenderer;

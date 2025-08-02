@@ -7,7 +7,6 @@ export interface Token {
 	expiresAt: Date;
 	userId: string;
 }
-
 export interface Upload {
 	id: string;
 	fileName: string;

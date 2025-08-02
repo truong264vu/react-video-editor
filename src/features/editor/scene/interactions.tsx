@@ -12,23 +12,19 @@ import {
 import useStore from "../store/use-store";
 import StateManager from "@designcombo/state";
 import { useSceneContext } from "../contexts/scene-context";
-
 let holdGroupPosition: Record<string, any> | null = null;
 let dragStartEnd = false;
-
 // Helper function để update tất cả elements recursively
 const updateAllElements = (element: HTMLElement, newWidth: number, newHeight: number, scale?: number) => {
     // Update current element dimensions
     element.style.width = `${newWidth}px`;
     element.style.height = `${newHeight}px`;
-    
     // Scale font-size for text elements
     if (scale && element.hasAttribute('data-text-id')) {
         const fontSize = Number.parseFloat(getComputedStyle(element).fontSize);
         const newFontSize = fontSize * scale;
         element.style.fontSize = `${newFontSize}px`;
     }
-    
     // Recursively update all children
     for (const child of element.children) {
         if (child instanceof HTMLElement) {
@@ -36,7 +32,6 @@ const updateAllElements = (element: HTMLElement, newWidth: number, newHeight: nu
         }
     }
 };
-
 interface SceneInteractionsProps {
 	containerRef: React.RefObject<HTMLDivElement>;
 	zoom: number;
@@ -51,7 +46,6 @@ export function SceneInteractions({
 	const { sceneId } = useSceneContext();
 	const { activeIds, setState, trackItemsMap, playerRef, setSceneMoveableRef, currentSceneId, sceneStates, stateManager } =
 		useStore();
-	
 	// Get scene-specific state based on context sceneId
 	const targetSceneState = sceneStates[sceneId];
 	const sceneActiveIds = targetSceneState?.activeIds || activeIds;
@@ -59,28 +53,22 @@ export function SceneInteractions({
 	const moveableRef = useRef<Moveable>(null);
 	const [selectionInfo, setSelectionInfo] =
 		useState<SelectionInfo>(emptySelection);
-
 	// Using unified StateManager - no need to connect per scene
 	useEffect(() => {
 		if (targetSceneState && sceneId === currentSceneId) {
-			console.log('Scene interactions ready for scene:', sceneId);
 		}
 	}, [sceneId, targetSceneState, currentSceneId]);
-
 	useEffect(() => {
 		const updateTargets = (time?: number) => {
 			const currentTime = time || 0;
-			
 			const targetIds = sceneActiveIds.filter((id) => {
 				const item = sceneTrackItemsMap[id];
 				const isInTimeRange = item?.display.from <= currentTime && item?.display.to >= currentTime;
 				return isInTimeRange;
 			});
-			
 			const targets = targetIds.map(
 				(id) => getTargetById(id) as HTMLDivElement,
 			);
-			
 			selection?.setSelectedTargets(targets);
 			const selInfo = getSelectionByIds(targetIds);
 			setSelectionInfo(selInfo);
@@ -89,7 +77,6 @@ export function SceneInteractions({
 		const timer = setTimeout(() => {
 			updateTargets();
 		});
-
 		const onSeeked = (v: any) => {
 			setTimeout(() => {
 				const { fps } = useStore.getState();
@@ -98,13 +85,11 @@ export function SceneInteractions({
 			});
 		};
 		playerRef?.current?.addEventListener("seeked", onSeeked);
-
 		return () => {
 			playerRef?.current?.removeEventListener("seeked", onSeeked);
 			clearTimeout(timer);
 		};
 	}, [sceneActiveIds, playerRef, sceneTrackItemsMap]);
-
 	useEffect(() => {
 		const selection = new Selection({
 			container: containerRef.current,
@@ -120,16 +105,12 @@ export function SceneInteractions({
 				const filteredSelected = e.selected.filter(
 					(el) => !el.className.includes("designcombo-scene-item-type-audio"),
 				);
-
 				const ids = filteredSelected.map((el) =>
 					getIdFromClassName(el.className),
 				);
-
 				setTargets(filteredSelected as HTMLDivElement[]);
-
 				// Update scene-specific activeIds
 				const { setState } = useStore.getState();
-				
 				setState({
 					activeIds: ids,
 				});
@@ -137,7 +118,6 @@ export function SceneInteractions({
 			.on("dragStart", (e) => {
 				const target = e.inputEvent.target as HTMLDivElement;
 				dragStartEnd = false;
-
 				if (targets.includes(target)) {
 					e.stop();
 				}
@@ -165,17 +145,14 @@ export function SceneInteractions({
 					const filteredSelected = e.selected.filter(
 						(el) => !el.className.includes("designcombo-scene-item-type-audio"),
 					) as HTMLDivElement[];
-
 					const ids = filteredSelected.map((el) =>
 						getIdFromClassName(el.className),
 					);
-
 					// Update scene-specific activeIds
 					const { setState } = useStore.getState();
 					setState({
 						activeIds: ids,
 					});
-
 					setTargets(filteredSelected);
 				}
 			});
@@ -184,40 +161,32 @@ export function SceneInteractions({
 			selection.destroy();
 		};
 	}, []);
-
 	useEffect(() => {
 		const activeSelectionSubscription = stateManager.subscribeToActiveIds(
 			(newState: any) => {
 				setState(newState);
 			},
 		);
-
 		return () => {
 			activeSelectionSubscription.unsubscribe();
 		};
 	}, [stateManager]);
-
 	useEffect(() => {
 		moveableRef.current?.moveable.updateRect();
 	}, [trackItemsMap]);
-
 	// Auto-resize text containers when content changes
 	useEffect(() => {
 		const updateTextContainerSize = (textElement: HTMLElement) => {
 			const targetId = textElement.getAttribute('data-text-id');
 			if (!targetId) return;
-
 			// Find the container
 			const container = textElement.closest('.designcombo-scene-item') as HTMLElement;
 			if (!container) return;
-
 			// Calculate required size based on text content
 			const text = textElement.textContent || '';
 			const computedStyle = getComputedStyle(textElement);
-			
 			// Get current container width to use as fixed width
 			const currentWidth = container.clientWidth || Number.parseFloat(getComputedStyle(container).width);
-			
 			// Create temporary element to measure text dimensions
 			const tempDiv = document.createElement('div');
 			tempDiv.style.position = 'absolute';
@@ -232,24 +201,19 @@ export function SceneInteractions({
 			tempDiv.style.width = `${currentWidth}px`; // Use fixed width
 			tempDiv.style.height = 'auto';
 			tempDiv.textContent = text;
-			
 			document.body.appendChild(tempDiv);
 			const rect = tempDiv.getBoundingClientRect();
 			document.body.removeChild(tempDiv);
-
 			// Keep original width, only update height based on text content
 			const originalWidth = container.style.width || getComputedStyle(container).width;
 			const newHeight = Math.max(rect.height, 40);
-			
 			// Only update height, keep width unchanged
 			container.style.height = `${newHeight}px`;
-
 			// Update moveable to reflect new size
 			setTimeout(() => {
 				moveableRef.current?.moveable.updateRect();
 			}, 10);
 		};
-
 		// Observe text content changes
 		const observer = new MutationObserver((mutations) => {
 			for (const mutation of mutations) {
@@ -261,7 +225,6 @@ export function SceneInteractions({
 				}
 			}
 		});
-
 		// Observe all text elements
 		const textElements = document.querySelectorAll('[data-text-id]');
 		for (const element of textElements) {
@@ -271,16 +234,13 @@ export function SceneInteractions({
 				subtree: true
 			});
 		}
-
 		return () => {
 			observer.disconnect();
 		};
 	}, []);
-
 	useEffect(() => {
 		setSceneMoveableRef(moveableRef as React.RefObject<Moveable>);
 	}, [moveableRef]);
-
 	return (
 		<>
 			<Moveable
@@ -299,23 +259,17 @@ export function SceneInteractions({
 				onDragEnd={({ target, isDrag }) => {
 					if (!isDrag) return;
 					const targetId = getIdFromClassName(target.className) as string;
-					
 					// Validate targetId exists in current scene
 					if (!targetId) {
-						console.warn('Target ID not found in drag end');
 						return;
 					}
-
 					// Check if targetId exists in current scene's trackItemsMap
 					const { trackItemsMap, getCurrentSceneState } = useStore.getState();
 					const currentSceneState = getCurrentSceneState();
 					const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
-					
 					if (!sceneTrackItemsMap[targetId]) {
-						console.warn(`Target ID ${targetId} not found in current scene`);
 						return;
 					}
-
 					dispatch(EDIT_OBJECT, {
 						payload: {
 							[targetId]: {
@@ -329,41 +283,31 @@ export function SceneInteractions({
 				}}
 				onScale={({ target, transform, direction }) => {
 					const [xControl, yControl] = direction;
-
 					const moveX = xControl === -1;
 					const moveY = yControl === -1;
-
 					const scaleRegex = /scale\(([^)]+)\)/;
 					const match = target.style.transform.match(scaleRegex);
 					if (!match) return;
-
 					//get current scale
 					const [scaleX, scaleY] = match[1]
 						.split(",")
 						.map((value) => Number.parseFloat(value.trim()));
-
 					//get new Scale
 					const match2 = transform.match(scaleRegex);
 					if (!match2) return;
 					const [newScaleX, newScaleY] = match2[1]
 						.split(",")
 						.map((value) => Number.parseFloat(value.trim()));
-
 					const currentWidth = target.clientWidth * scaleX;
 					const currentHeight = target.clientHeight * scaleY;
-
 					const newWidth = target.clientWidth * newScaleX;
 					const newHeight = target.clientHeight * newScaleY;
-
 					target.style.transform = transform;
-
 					//Move element to initial Left position
 					const diffX = currentWidth - newWidth;
 					let newLeft = Number.parseFloat(target.style.left) - diffX / 2;
-
 					const diffY = currentHeight - newHeight;
 					let newTop = Number.parseFloat(target.style.top) - diffY / 2;
-
 					if (moveX) {
 						newLeft += diffX;
 					}
@@ -376,23 +320,17 @@ export function SceneInteractions({
 				onScaleEnd={({ target }) => {
 					if (!target.style.transform) return;
 					const targetId = getIdFromClassName(target.className) as string;
-					
 					// Validate targetId exists in current scene
 					if (!targetId) {
-						console.warn('Target ID not found in scale end');
 						return;
 					}
-
 					// Check if targetId exists in current scene's trackItemsMap
 					const { trackItemsMap, getCurrentSceneState } = useStore.getState();
 					const currentSceneState = getCurrentSceneState();
 					const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
-					
 					if (!sceneTrackItemsMap[targetId]) {
-						console.warn(`Target ID ${targetId} not found in current scene`);
 						return;
 					}
-
 					dispatch(EDIT_OBJECT, {
 						payload: {
 							[targetId]: {
@@ -411,23 +349,17 @@ export function SceneInteractions({
 				onRotateEnd={({ target }) => {
 					if (!target.style.transform) return;
 					const targetId = getIdFromClassName(target.className) as string;
-					
 					// Validate targetId exists in current scene
 					if (!targetId) {
-						console.warn('Target ID not found in rotate end');
 						return;
 					}
-
 					// Check if targetId exists in current scene's trackItemsMap
 					const { trackItemsMap, getCurrentSceneState } = useStore.getState();
 					const currentSceneState = getCurrentSceneState();
 					const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
-					
 					if (!sceneTrackItemsMap[targetId]) {
-						console.warn(`Target ID ${targetId} not found in current scene`);
 						return;
 					}
-					
 					dispatch(EDIT_OBJECT, {
 						payload: {
 							[targetId]: {
@@ -443,7 +375,6 @@ export function SceneInteractions({
 					const { getCurrentSceneState } = useStore.getState();
 					const currentSceneState = getCurrentSceneState();
 					const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
-					
 					for (let i = 0; i < events.length; i++) {
 						const event = events[i];
 						const id = getIdFromClassName(event.target.className);
@@ -470,24 +401,19 @@ export function SceneInteractions({
 				}) => {
 					const targetId = getIdFromClassName(target.className) as string;
 					const isTextElement = target.className.includes('designcombo-scene-item-type-text');
-					
 					if (isTextElement) {
 						// For text elements, find the text div by data-text-id
 						const textDiv = target.querySelector(`[data-text-id="${targetId}"]`) as HTMLDivElement;
-						
 						if (textDiv) {
 							// Store current text content before resize
 							const currentText = textDiv.innerText || textDiv.textContent || "";
-							
 							if (direction[1] === 1) {
 								// Scale font when resizing from bottom
 								const currentHeight = target.clientHeight;
 								const scaleY = nextHeight / currentHeight;
-								
 								// Update container dimensions
 								target.style.width = `${nextWidth}px`;
 								target.style.height = `${nextHeight}px`;
-								
 								// Scale font size
 								const currentFontSize = Number.parseFloat(getComputedStyle(textDiv).fontSize);
 								const newFontSize = currentFontSize * scaleY;
@@ -501,7 +427,6 @@ export function SceneInteractions({
 								textDiv.style.width = '100%';
 								textDiv.style.height = '100%';
 							}
-							
 							// Restore text content after resize
 							setTimeout(() => {
 								if (textDiv.innerText !== currentText) {
@@ -516,18 +441,15 @@ export function SceneInteractions({
 							const currentHeight = target.clientHeight;
 							const scaleY = nextHeight / currentHeight;
 							const scale = scaleY;
-
 							// Update target dimensions
 							target.style.width = `${currentWidth * scale}px`;
 							target.style.height = `${currentHeight * scale}px`;
-
 							// Safely access nested elements
 							const animationDiv = target.firstElementChild
 								?.firstElementChild as HTMLDivElement | null;
 							if (animationDiv) {
 								animationDiv.style.width = `${currentWidth * scale}px`;
 								animationDiv.style.height = `${currentHeight * scale}px`;
-
 								const textDiv =
 									animationDiv.firstElementChild as HTMLDivElement | null;
 								if (textDiv) {
@@ -542,14 +464,12 @@ export function SceneInteractions({
 						} else {
 							target.style.width = `${nextWidth}px`;
 							target.style.height = `${nextHeight}px`;
-
 							// Safely access nested elements
 							const animationDiv = target.firstElementChild
 								?.firstElementChild as HTMLDivElement | null;
 							if (animationDiv) {
 								animationDiv.style.width = `${nextWidth}px`;
 								animationDiv.style.height = `${nextHeight}px`;
-
 								const textDiv =
 									animationDiv.firstElementChild as HTMLDivElement | null;
 								if (textDiv) {
@@ -563,11 +483,9 @@ export function SceneInteractions({
 				onResizeEnd={({ target }) => {
 					const targetId = getIdFromClassName(target.className) as string;
 					const isTextElement = target.className.includes('designcombo-scene-item-type-text');
-					
 					if (isTextElement) {
 						// For text elements, find the text div by data-text-id
 						const textDiv = target.querySelector(`[data-text-id="${targetId}"]`) as HTMLDivElement;
-						
 						if (textDiv) {
 							dispatch(EDIT_OBJECT, {
 								payload: {
@@ -604,20 +522,15 @@ export function SceneInteractions({
 						const currentSceneState = getCurrentSceneState();
 						const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
 						const payload: Record<string, Partial<any>> = {};
-						
 						for (const id of Object.keys(holdGroupPosition)) {
 							// Validate each ID exists in current scene
 							if (!id) {
-								console.warn('Group drag ID not found');
 								continue;
 							}
-							
 							// Check if ID exists in current scene's trackItemsMap
 							if (!sceneTrackItemsMap[id]) {
-								console.warn(`Group drag ID ${id} not found in current scene`);
 								continue;
 							}
-							
 							const left = holdGroupPosition[id].left;
 							const top = holdGroupPosition[id].top;
 							payload[id] = {
@@ -627,7 +540,6 @@ export function SceneInteractions({
 								},
 							};
 						}
-						
 						// Only dispatch if payload is not empty
 						if (Object.keys(payload).length > 0) {
 							dispatch(EDIT_OBJECT, {

@@ -12,26 +12,20 @@ import { Button } from "@/components/ui/button";
 import useUploadStore from "../store/use-upload-store";
 import ModalUpload from "@/components/modal-upload";
 import useStore from "../store/use-store"; // Import local useStore
-
 export const Uploads = () => {
 	const { setShowUploadModal, uploads, pendingUploads, activeUploads } =
 		useUploadStore();
-
 	// Group completed uploads by type - chỉ giữ images
 	const images = uploads.filter(
 		(upload) => upload.type?.startsWith("image/") || upload.type === "image",
 	);
-
 	const handleAddImage = (image: any) => {
 		const srcImage = image.metadata?.uploadedUrl || image.url;
-
 		// Get current scene state
 		const { currentSceneId, getCurrentSceneState, saveCurrentSceneState } = useStore.getState();
 		const currentSceneState = getCurrentSceneState();
-		
 		// Generate ID for new image
 		const newImageId = generateId();
-		
 		// Dispatch to global store (scene-specific logic is handled in store)
 		dispatch(ADD_ITEMS, {
 			payload: {
@@ -51,7 +45,6 @@ export const Uploads = () => {
 				],
 			},
 		});
-
 		// Auto-select the newly added image
 		setTimeout(() => {
 			const { setState } = useStore.getState();
@@ -60,7 +53,6 @@ export const Uploads = () => {
 			});
 		}, 200);
 	};
-
 	const UploadPrompt = () => (
 		<div className="flex items-center justify-center px-4">
 			<Button
@@ -72,7 +64,6 @@ export const Uploads = () => {
 			</Button>
 		</div>
 	);
-
 	return (
 		<div className="flex flex-1 flex-col">
 			<div className="text-text-primary flex h-12 flex-none items-center px-4 text-sm font-medium">
@@ -80,7 +71,6 @@ export const Uploads = () => {
 			</div>
 			<ModalUpload />
 			<UploadPrompt />
-
 			{/* Uploads in Progress Section */}
 			{(pendingUploads.length > 0 || activeUploads.length > 0) && (
 				<div className="p-4">
@@ -114,7 +104,6 @@ export const Uploads = () => {
 					</div>
 				</div>
 			)}
-
 			<div className="flex flex-col gap-10 p-4">
 				{/* Images Section */}
 				{images.length > 0 && (

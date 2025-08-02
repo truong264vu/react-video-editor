@@ -1,13 +1,11 @@
 import React, { useState, cloneElement, ReactElement } from "react";
 import { createPortal } from "react-dom";
-
 interface DraggableProps {
 	children: ReactElement;
 	shouldDisplayPreview?: boolean;
 	renderCustomPreview?: ReactElement;
 	data?: Record<string, any>;
 }
-
 const Draggable: React.FC<DraggableProps> = ({
 	children,
 	renderCustomPreview,
@@ -16,23 +14,19 @@ const Draggable: React.FC<DraggableProps> = ({
 }) => {
 	const [isDragging, setIsDragging] = useState(false);
 	const [position, setPosition] = useState({ x: 0, y: 0 });
-
 	const handleDragStart = (e: React.DragEvent<HTMLElement>) => {
 		setIsDragging(true);
 		e.dataTransfer.setDragImage(new Image(), 0, 0); // Hides default preview
 		e.dataTransfer.setData(JSON.stringify(data), JSON.stringify(data));
 		e.dataTransfer.effectAllowed = "move";
-
 		setPosition({
 			x: e.clientX,
 			y: e.clientY,
 		});
 	};
-
 	const handleDragEnd = () => {
 		setIsDragging(false);
 	};
-
 	const handleDragOver = (e: React.DragEvent<HTMLElement>) => {
 		e.preventDefault(); // Important: allows drop
 		if (isDragging) {
@@ -42,7 +36,6 @@ const Draggable: React.FC<DraggableProps> = ({
 			});
 		}
 	};
-
 	// Add dragover event listener to document
 	React.useEffect(() => {
 		const handleDocumentDragOver = (e: DragEvent) => {
@@ -54,16 +47,13 @@ const Draggable: React.FC<DraggableProps> = ({
 				});
 			}
 		};
-
 		if (isDragging) {
 			document.addEventListener("dragover", handleDocumentDragOver);
 		}
-
 		return () => {
 			document.removeEventListener("dragover", handleDocumentDragOver);
 		};
 	}, [isDragging]);
-
 	const childWithProps = cloneElement(children, {
 		draggable: true,
 		onDragStart: handleDragStart,
@@ -73,7 +63,6 @@ const Draggable: React.FC<DraggableProps> = ({
 			...(children.props as any)?.style,
 		},
 	} as any);
-
 	return (
 		<>
 			{childWithProps}
@@ -97,5 +86,4 @@ const Draggable: React.FC<DraggableProps> = ({
 		</>
 	);
 };
-
 export default Draggable;

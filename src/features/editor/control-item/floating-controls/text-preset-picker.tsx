@@ -7,14 +7,12 @@ import useLayoutStore from "../../store/use-layout-store";
 import { useRef } from "react";
 import useClickOutside from "../../hooks/useClickOutside";
 import Draggable from "react-draggable";
-
 interface IBoxShadow {
 	color: string;
 	x: number;
 	y: number;
 	blur: number;
 }
-
 interface ITextPreset {
 	backgroundColor: string;
 	color: string;
@@ -23,7 +21,6 @@ interface ITextPreset {
 	borderColor: string;
 	boxShadow?: IBoxShadow;
 }
-
 export const NONE_PRESET: ITextPreset = {
 	backgroundColor: "transparent",
 	color: "#ffffff",
@@ -31,7 +28,6 @@ export const NONE_PRESET: ITextPreset = {
 	borderWidth: 0,
 	borderColor: "transparent",
 };
-
 export const TEXT_PRESETS: ITextPreset[] = [
 	{
 		backgroundColor: "#000",
@@ -137,7 +133,6 @@ export const TEXT_PRESETS: ITextPreset[] = [
 		borderColor: "#ffffff",
 	},
 ];
-
 export const getTextShadow = (boxShadow?: IBoxShadow): string | undefined => {
 	if (!boxShadow) return undefined;
 	return `${boxShadow.x / 8}px ${boxShadow.y / 8}px ${boxShadow.blur / 8}px ${
@@ -145,12 +140,10 @@ export const getTextShadow = (boxShadow?: IBoxShadow): string | undefined => {
 	}`;
 };
 export const applyPreset = (preset: any, trackItem: ITrackItem & any) => {
-	console.log(preset);
 	const overrides: any = {};
 	if (preset.boxShadow === undefined) {
 		preset.boxShadow = { color: "transparent", x: 0, y: 0, blur: 0 };
 	}
-
 	dispatch(EDIT_OBJECT, {
 		payload: {
 			[trackItem.id]: {
@@ -169,7 +162,6 @@ export default function TextPresetPicker({
 	useClickOutside(floatingRef as React.RefObject<HTMLElement>, () =>
 		setFloatingControl(""),
 	);
-
 	return (
 		<div
 			ref={floatingRef}
@@ -181,7 +173,6 @@ export default function TextPresetPicker({
 					<XIcon className="h-3 w-3 cursor-pointer font-extrabold text-muted-foreground" />
 				</div>
 			</div>
-
 			<ScrollArea className="h-[400px] w-full py-0">
 				<div className="grid grid-cols-3 gap-2 px-4">
 					<div
@@ -190,7 +181,6 @@ export default function TextPresetPicker({
 					>
 						<CircleOff />
 					</div>
-
 					{TEXT_PRESETS.map((preset, index) => (
 						<div
 							key={index}

@@ -20,7 +20,6 @@ import ColorPicker from "@/components/color-picker";
 import { dispatch } from "@designcombo/events";
 import { EDIT_OBJECT } from "@designcombo/state";
 import { Label } from "@/components/ui/label";
-
 const ActiveControlItem = ({
 	trackItem,
 	handleMenuItemClick,
@@ -41,7 +40,6 @@ const ActiveControlItem = ({
 		</>
 	);
 };
-
 const ColorPickerControl = ({
 	trackItem,
 }: {
@@ -50,7 +48,6 @@ const ColorPickerControl = ({
 	const [localValue, setLocalValue] = useState<string>("#ffffff");
 	const [open, setOpen] = useState(false);
 	const isLargeScreen = useIsLargeScreen();
-
 	useEffect(() => {
 		// Get the current color from track item details based on type
 		let currentColor = "#ffffff";
@@ -61,19 +58,15 @@ const ColorPickerControl = ({
 		}
 		setLocalValue(currentColor);
 	}, [trackItem]);
-
 	const handleColorChange = (color: string) => {
 		setLocalValue(color);
-
 		// Update the appropriate property based on track item type
 		const updatePayload: any = {};
-
 		if (trackItem?.type === "text") {
 			updatePayload.color = color;
 		} else if (trackItem?.type === "image" || trackItem?.type === "video") {
 			updatePayload.background = color;
 		}
-
 		dispatch(EDIT_OBJECT, {
 			payload: {
 				[trackItem?.id || ""]: {
@@ -82,7 +75,6 @@ const ColorPickerControl = ({
 			},
 		});
 	};
-
 	return (
 		<div className="flex flex-col gap-4 p-4">
 			ß<Label className="font-sans text-xs font-semibold">Color</Label>
@@ -99,7 +91,6 @@ const ColorPickerControl = ({
 		</div>
 	);
 };
-
 const StrokeColorPickerControl = ({
 	trackItem,
 }: {
@@ -108,17 +99,14 @@ const StrokeColorPickerControl = ({
 	const [localValue, setLocalValue] = useState<string>("#000000");
 	const [open, setOpen] = useState(false);
 	const isLargeScreen = useIsLargeScreen();
-	const { setControItemDrawerOpen } = useLayoutStore();
-
+	const { setControlItemDrawerOpen } = useLayoutStore();
 	useEffect(() => {
 		// Get the current border color from track item details
 		const currentBorderColor = trackItem?.details?.borderColor || "#000000";
 		setLocalValue(currentBorderColor);
 	}, [trackItem]);
-
 	const handleColorChange = (color: string) => {
 		setLocalValue(color);
-
 		// Update the border color using the dispatch system
 		dispatch(EDIT_OBJECT, {
 			payload: {
@@ -130,15 +118,12 @@ const StrokeColorPickerControl = ({
 			},
 		});
 	};
-
 	const handleClose = () => {
-		setControItemDrawerOpen(false);
+		setControlItemDrawerOpen(false);
 	};
-
 	return (
 		<div className="flex flex-col gap-4 p-4">
 			<Label className="font-sans text-xs font-semibold">Stroke Color</Label>
-
 			<div className="flex items-center pb-4 justify-center">
 				<ColorPicker
 					value={localValue}
@@ -152,7 +137,6 @@ const StrokeColorPickerControl = ({
 		</div>
 	);
 };
-
 const ShadowColorPickerControl = ({
 	trackItem,
 }: {
@@ -160,18 +144,15 @@ const ShadowColorPickerControl = ({
 }) => {
 	const [localValue, setLocalValue] = useState<string>("#000000");
 	const isLargeScreen = useIsLargeScreen();
-	const { setControItemDrawerOpen } = useLayoutStore();
-
+	const { setControlItemDrawerOpen } = useLayoutStore();
 	useEffect(() => {
 		// Get the current shadow color from track item details
 		const currentShadowColor =
 			trackItem?.details?.boxShadow?.color || "#000000";
 		setLocalValue(currentShadowColor);
 	}, [trackItem]);
-
 	const handleColorChange = (color: string) => {
 		setLocalValue(color);
-
 		// Update the shadow color using the dispatch system
 		dispatch(EDIT_OBJECT, {
 			payload: {
@@ -186,15 +167,12 @@ const ShadowColorPickerControl = ({
 			},
 		});
 	};
-
 	const handleClose = () => {
-		setControItemDrawerOpen(false);
+		setControlItemDrawerOpen(false);
 	};
-
 	return (
 		<div className="flex flex-col gap-4 p-4">
 			<Label className="font-sans text-xs font-semibold">Shadow Color</Label>
-
 			<div className="flex items-center pb-4 justify-center">
 				<ColorPicker
 					value={localValue}
@@ -208,7 +186,6 @@ const ShadowColorPickerControl = ({
 		</div>
 	);
 };
-
 const BackgroundColorPickerControl = ({
 	trackItem,
 }: {
@@ -216,17 +193,14 @@ const BackgroundColorPickerControl = ({
 }) => {
 	const [localValue, setLocalValue] = useState<string>("#ffffff");
 	const isLargeScreen = useIsLargeScreen();
-	const { setControItemDrawerOpen } = useLayoutStore();
-
+	const { setControlItemDrawerOpen } = useLayoutStore();
 	useEffect(() => {
 		// Get the current background color from track item details
 		const currentBackgroundColor = trackItem?.details?.background || "#ffffff";
 		setLocalValue(currentBackgroundColor);
 	}, [trackItem]);
-
 	const handleColorChange = (color: string) => {
 		setLocalValue(color);
-
 		// Update the background color using the dispatch system
 		dispatch(EDIT_OBJECT, {
 			payload: {
@@ -238,17 +212,14 @@ const BackgroundColorPickerControl = ({
 			},
 		});
 	};
-
 	const handleClose = () => {
-		setControItemDrawerOpen(false);
+		setControlItemDrawerOpen(false);
 	};
-
 	return (
 		<div className="flex flex-col gap-4 p-4">
 			<Label className="font-sans text-xs font-semibold">
 				Background Color
 			</Label>
-
 			<div className="flex items-center pb-4 justify-center">
 				<ColorPicker
 					value={localValue}
@@ -262,7 +233,6 @@ const BackgroundColorPickerControl = ({
 		</div>
 	);
 };
-
 const ControlItem = ({
 	trackItem,
 	feature,
@@ -274,19 +244,15 @@ const ControlItem = ({
 	if (feature === "strokeColor") {
 		return <StrokeColorPickerControl trackItem={trackItem} />;
 	}
-
 	if (feature === "color") {
 		return <ColorPickerControl trackItem={trackItem} />;
 	}
-
 	if (feature === "shadowColor") {
 		return <ShadowColorPickerControl trackItem={trackItem} />;
 	}
-
 	if (feature === "backgroundColor") {
 		return <BackgroundColorPickerControl trackItem={trackItem} />;
 	}
-
 	// Then check track item type for standard features
 	return (
 		<>
@@ -309,7 +275,6 @@ const ControlItem = ({
 		</>
 	);
 };
-
 export default function ControlItemHorizontal() {
 	const { activeIds, trackItemsMap, transitionsMap } = useStore();
 	const [trackItem, setTrackItem] = useState<ITrackItem | null>(null);
@@ -318,14 +283,12 @@ export default function ControlItemHorizontal() {
 	const {
 		setTypeControlItem,
 		typeControlItem,
-		setControItemDrawerOpen,
-		controItemDrawerOpen,
+		setControlItemDrawerOpen,
+		controlItemDrawerOpen,
 		setLabelControlItem,
 	} = useLayoutStore();
-
 	// Framer Motion controls
 	const controls = useAnimation();
-
 	useEffect(() => {
 		if (activeIds.length === 1) {
 			const [id] = activeIds;
@@ -333,47 +296,41 @@ export default function ControlItemHorizontal() {
 			if (trackItem) {
 				setTrackItem(trackItem);
 				setLayoutTrackItem(trackItem);
-			} else console.log(transitionsMap[id]);
 		} else {
 			setTrackItem(null);
 			setLayoutTrackItem(null);
 		}
+	}
 	}, [activeIds, trackItemsMap]);
 	const handleMenuItemClick = (menuItem: string, label: string) => {
 		if (!isLargeScreen) {
-			setControItemDrawerOpen(true);
+			setControlItemDrawerOpen(true);
 			setTypeControlItem(menuItem);
 			setLabelControlItem(label);
 		}
 	};
 	const drawerRef = useRef<HTMLDivElement>(null);
 	const scrollAreaRef = useRef<HTMLDivElement>(null);
-
 	useEffect(() => {
 		function handleClickOutside(event: MouseEvent) {
 			const target = event.target as Node;
-
 			const clickedOutsideDrawer =
 				drawerRef.current && !drawerRef.current.contains(target);
 			const clickedOutsideScrollArea =
 				scrollAreaRef.current && !scrollAreaRef.current.contains(target);
-
 			if (clickedOutsideDrawer && clickedOutsideScrollArea) {
-				setControItemDrawerOpen(false);
+				setControlItemDrawerOpen(false);
 			}
 		}
-
 		document.addEventListener("mousedown", handleClickOutside);
 		return () => document.removeEventListener("mousedown", handleClickOutside);
 	}, []);
-
 	// Handle drag end with Framer Motion
 	const handleDragEnd = (event: any, info: PanInfo) => {
 		const { offset, velocity } = info;
-
 		// Close drawer if dragged down more than 50px or with sufficient velocity
 		if (offset.y > 50 || velocity.y > 500) {
-			setControItemDrawerOpen(false);
+			setControlItemDrawerOpen(false);
 		} else {
 			// Animate back to original position
 			controls.start({
@@ -382,7 +339,6 @@ export default function ControlItemHorizontal() {
 			});
 		}
 	};
-
 	// Animation variants
 	const drawerVariants = {
 		hidden: { y: "100%" },
@@ -405,7 +361,6 @@ export default function ControlItemHorizontal() {
 			},
 		},
 	};
-
 	return (
 		<>
 			<div className="flex h-12 items-center border-t">
@@ -419,7 +374,7 @@ export default function ControlItemHorizontal() {
 					<ScrollBar orientation="horizontal" />
 				</ScrollArea>
 			</div>
-			{!isLargeScreen && controItemDrawerOpen && (
+			{!isLargeScreen && controlItemDrawerOpen && (
 				<motion.div
 					className="fixed inset-0 z-50 flex items-end pointer-events-none"
 					initial="hidden"
@@ -464,7 +419,6 @@ type Item = {
 	label: string;
 	id: string;
 };
-
 const ItemGroup = ({
 	items,
 	handleMenuItemClick,
@@ -492,7 +446,6 @@ const ItemGroup = ({
 		</div>
 	);
 };
-
 const ItemText = ({
 	handleMenuItemClick,
 }: {
@@ -509,7 +462,6 @@ const ItemText = ({
 		handleMenuItemClick={handleMenuItemClick}
 	/>
 );
-
 const ItemImage = ({
 	handleMenuItemClick,
 }: {

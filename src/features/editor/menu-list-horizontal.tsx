@@ -13,14 +13,12 @@ import { VisuallyHidden } from "@/components/ui/visually-hidden";
 import { MenuItem } from "./menu-item/menu-item";
 import { useIsLargeScreen } from "@/hooks/use-media-query";
 import { Button } from "@/components/ui/button";
-
 // Define menu item data structure
 interface MenuItemData {
 	id: string;
 	label: string;
 	icon: React.ComponentType<{ width?: number }>;
 }
-
 // Menu items configuration
 const menuItems: MenuItemData[] = [
 	{
@@ -44,14 +42,12 @@ const menuItems: MenuItemData[] = [
 		icon: Icons.audio,
 	},
 ];
-
 // Reusable MenuButton component
 interface MenuButtonProps {
 	item: MenuItemData;
 	isActive: boolean;
 	onClick: () => void;
 }
-
 function MenuButton({ item, isActive, onClick }: MenuButtonProps) {
 	return (
 		<Button
@@ -64,7 +60,6 @@ function MenuButton({ item, isActive, onClick }: MenuButtonProps) {
 		</Button>
 	);
 }
-
 export default function MenuListHorizontal() {
 	const {
 		setActiveMenuItem,
@@ -74,9 +69,7 @@ export default function MenuListHorizontal() {
 		drawerOpen,
 		setDrawerOpen,
 	} = useLayoutStore();
-
 	const isLargeScreen = useIsLargeScreen();
-
 	const handleMenuItemClick = (menuItem: string) => {
 		setActiveMenuItem(menuItem as any);
 		// Use drawer on mobile, sidebar on desktop
@@ -86,14 +79,12 @@ export default function MenuListHorizontal() {
 			setShowMenuItem(true);
 		}
 	};
-
 	const isMenuItemActive = (itemId: string) => {
 		return (
 			(drawerOpen && activeMenuItem === itemId) ||
 			(showMenuItem && activeMenuItem === itemId)
 		);
 	};
-
 	return (
 		<>
 			<div className="flex h-12 items-center border-t">
@@ -111,7 +102,6 @@ export default function MenuListHorizontal() {
 					<ScrollBar orientation="horizontal" />
 				</ScrollArea>
 			</div>
-
 			{/* Drawer only on mobile/tablet - conditionally mounted */}
 			{!isLargeScreen && (
 				<Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
@@ -124,7 +114,6 @@ export default function MenuListHorizontal() {
 								</DrawerDescription>
 							</DrawerHeader>
 						</VisuallyHidden>
-
 						<div className="flex-1">
 							<MenuItem />
 						</div>

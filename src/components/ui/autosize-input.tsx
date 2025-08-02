@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-
 const sizerStyle: React.CSSProperties = {
 	position: "absolute",
 	top: 0,
@@ -9,7 +8,6 @@ const sizerStyle: React.CSSProperties = {
 	overflow: "scroll",
 	whiteSpace: "pre",
 };
-
 const INPUT_PROPS_BLACKLIST: Array<keyof AutosizeInputProps> = [
 	"extraWidth",
 	"injectStyles",
@@ -20,7 +18,6 @@ const INPUT_PROPS_BLACKLIST: Array<keyof AutosizeInputProps> = [
 	"onAutosize",
 	"placeholderIsMinWidth",
 ];
-
 interface AutosizeInputProps
 	extends React.InputHTMLAttributes<HTMLInputElement> {
 	className?: string;
@@ -33,7 +30,6 @@ interface AutosizeInputProps
 	onAutosize?: (newWidth: number) => void;
 	placeholderIsMinWidth?: boolean;
 }
-
 const cleanInputProps = (
 	inputProps: AutosizeInputProps,
 ): AutosizeInputProps => {
@@ -43,7 +39,6 @@ const cleanInputProps = (
 	}
 	return cleanedProps;
 };
-
 const copyStyles = (styles: CSSStyleDeclaration, node: HTMLElement) => {
 	node.style.fontSize = styles.fontSize;
 	node.style.fontFamily = styles.fontFamily;
@@ -52,7 +47,6 @@ const copyStyles = (styles: CSSStyleDeclaration, node: HTMLElement) => {
 	node.style.letterSpacing = styles.letterSpacing;
 	node.style.textTransform = styles.textTransform;
 };
-
 const AutosizeInput: React.FC<AutosizeInputProps> = (props) => {
 	const {
 		className,
@@ -71,7 +65,6 @@ const AutosizeInput: React.FC<AutosizeInputProps> = (props) => {
 		placeholderIsMinWidth,
 		...rest
 	} = props;
-
 	const [inputWidth, setInputWidth] = useState<number>(
 		typeof minWidth === "number" ? minWidth : Number.parseInt(minWidth),
 	);
@@ -79,7 +72,6 @@ const AutosizeInput: React.FC<AutosizeInputProps> = (props) => {
 	const inputEl = useRef<HTMLInputElement | null>(null);
 	const sizerEl = useRef<HTMLDivElement | null>(null);
 	const placeHolderSizerEl = useRef<HTMLDivElement | null>(null);
-
 	useEffect(() => {
 		const updateInputWidth = () => {
 			if (
@@ -97,13 +89,11 @@ const AutosizeInput: React.FC<AutosizeInputProps> = (props) => {
 			} else {
 				newInputWidth = sizerEl.current.scrollWidth + 2;
 			}
-
 			const calculatedExtraWidth =
 				props.type === "number" && extraWidth === undefined
 					? 16
 					: Number.parseInt(extraWidth as string) || 0;
 			newInputWidth += calculatedExtraWidth;
-
 			if (
 				newInputWidth <
 				(typeof minWidth === "number" ? minWidth : Number.parseInt(minWidth))
@@ -111,7 +101,6 @@ const AutosizeInput: React.FC<AutosizeInputProps> = (props) => {
 				newInputWidth =
 					typeof minWidth === "number" ? minWidth : Number.parseInt(minWidth);
 			}
-
 			if (newInputWidth !== inputWidth) {
 				setInputWidth(newInputWidth);
 				if (onAutosize) {
@@ -119,7 +108,6 @@ const AutosizeInput: React.FC<AutosizeInputProps> = (props) => {
 				}
 			}
 		};
-
 		const handleCopyInputStyles = () => {
 			if (!window.getComputedStyle) return;
 			const inputStyles =
@@ -132,7 +120,6 @@ const AutosizeInput: React.FC<AutosizeInputProps> = (props) => {
 				copyStyles(inputStyles, placeHolderSizerEl.current);
 			}
 		};
-
 		handleCopyInputStyles();
 		updateInputWidth();
 	}, [
@@ -144,7 +131,6 @@ const AutosizeInput: React.FC<AutosizeInputProps> = (props) => {
 		inputWidth,
 		onAutosize,
 	]);
-
 	const sizerValue = [defaultValue, value, ""].reduce<any>(
 		(previousValue, currentValue) => {
 			if (previousValue !== null && previousValue !== undefined) {
@@ -154,7 +140,6 @@ const AutosizeInput: React.FC<AutosizeInputProps> = (props) => {
 		},
 		undefined, // Initial value for reduce
 	);
-
 	return (
 		<div className={className} style={{ display: "inline-block", ...style }}>
 			<input
@@ -183,5 +168,4 @@ const AutosizeInput: React.FC<AutosizeInputProps> = (props) => {
 		</div>
 	);
 };
-
 export default AutosizeInput;

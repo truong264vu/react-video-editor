@@ -1,7 +1,6 @@
 import { ISize, ITrackItem } from "@designcombo/types";
 import { AbsoluteFill, Sequence } from "remotion";
 import { calculateContainerStyles } from "./styles";
-
 export interface SequenceItemOptions {
 	handleTextChange?: (id: string, text: string) => void;
 	fps: number;
@@ -13,7 +12,6 @@ export interface SequenceItemOptions {
 	frame?: number;
 	isTransition?: boolean;
 }
-
 export const BaseSequence = ({
 	item,
 	options,
@@ -27,7 +25,6 @@ export const BaseSequence = ({
 	const { fps, isTransition } = options;
 	const from = 0;
 	const durationInFrames = 30;
-	
 	// For container, we want the actual display dimensions, not crop dimensions
 	const containerCrop = details.crop ? {
 		x: 0,
@@ -40,10 +37,8 @@ export const BaseSequence = ({
 		width: item.details.width,
 		height: item.details.height,
 	};
-
 	// Set z-index based on type: text > image
 	const zIndex = item.type === "text" ? 100 : (details.zIndex || 1);
-
 	return (
 		<Sequence
 			key={item.id}

@@ -6,7 +6,6 @@ export const DEFAULT_WEIGHT = "Regular";
 export const SECONDARY_FONT_URL =
 	"https://cdn.designcombo.dev/fonts/Geist-SemiBold.ttf";
 export const SECONDARY_FONT = "geist-regular";
-
 export const LARGER_FONT_SIZE = 30;
 export const LARGE_FONT_SIZE = 24;
 export const NORMAL_FONT_SIZE = 16;

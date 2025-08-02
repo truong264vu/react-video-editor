@@ -4,11 +4,9 @@ import { Icons } from "@/components/shared/icons";
 import { Button } from "@/components/ui/button";
 import useLayoutStore from "./store/use-layout-store";
 import useStore from "./store/use-store";
-
 export default function ControlList() {
 	const { activeIds, trackItemsMap } = useStore();
 	const [controlType, setControlType] = useState<ItemType | null>(null);
-
 	useEffect(() => {
 		if (activeIds.length === 1) {
 			const [id] = activeIds;
@@ -20,14 +18,11 @@ export default function ControlList() {
 			setControlType(null);
 		}
 	}, [activeIds, trackItemsMap]);
-
 	return <>{controlType && <ControlMenu controlType={controlType} />}</>;
 }
-
 function ControlMenu({ controlType }: { controlType: ItemType }) {
 	const { setShowToolboxItem, setActiveToolboxItem, activeToolboxItem } =
 		useLayoutStore();
-
 	const openToolboxItem = useCallback(
 		(type: string) => {
 			if (type === activeToolboxItem) {
@@ -40,7 +35,6 @@ function ControlMenu({ controlType }: { controlType: ItemType }) {
 		},
 		[activeToolboxItem],
 	);
-
 	return (
 		<div
 			style={{ zIndex: 201 }}
@@ -81,7 +75,6 @@ function ControlMenu({ controlType }: { controlType: ItemType }) {
 		</div>
 	);
 }
-
 const ImageMenuList = ({
 	openToolboxItem,
 	type,
@@ -109,7 +102,6 @@ const ImageMenuList = ({
 		</div>
 	);
 };
-
 const TextMenuList = ({
 	openToolboxItem,
 	type,
@@ -142,7 +134,6 @@ const TextMenuList = ({
 		</div>
 	);
 };
-
 const VideoMenuList = ({
 	openToolboxItem,
 	type,
@@ -166,7 +157,6 @@ const VideoMenuList = ({
 		</div>
 	);
 };
-
 const AudioMenuList = ({
 	openToolboxItem,
 	type,
@@ -190,7 +180,6 @@ const AudioMenuList = ({
 		</div>
 	);
 };
-
 const PresetsMenuListItem = ({
 	openToolboxItem,
 	type,
@@ -213,7 +202,6 @@ const PresetsMenuListItem = ({
 		</Button>
 	);
 };
-
 const BasicMenuListItem = ({
 	openToolboxItem,
 	type,
@@ -237,7 +225,6 @@ const BasicMenuListItem = ({
 		</Button>
 	);
 };
-
 const SmartMenuListItem = ({
 	openToolboxItem,
 	activeToolboxItem,
@@ -256,7 +243,6 @@ const SmartMenuListItem = ({
 		</Button>
 	);
 };
-
 const AnimationMenuListItem = ({
 	openToolboxItem,
 	activeToolboxItem,

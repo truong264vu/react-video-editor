@@ -1,6 +1,5 @@
 import { useState, useCallback } from "react";
 import { IVideo } from "@designcombo/types";
-
 interface PexelsVideo extends Partial<IVideo> {
 	metadata?: {
 		pexels_id: number;
@@ -25,7 +24,6 @@ interface PexelsVideo extends Partial<IVideo> {
 		}>;
 	};
 }
-
 interface PexelsVideoResponse {
 	videos: PexelsVideo[];
 	total_results: number;
@@ -34,7 +32,6 @@ interface PexelsVideoResponse {
 	next_page?: string;
 	prev_page?: string;
 }
-
 interface UsePexelsVideosReturn {
 	videos: PexelsVideo[];
 	loading: boolean;
@@ -50,30 +47,25 @@ interface UsePexelsVideosReturn {
 	clearVideos: () => void;
 	refreshPopularVideos: (page?: number) => Promise<void>;
 }
-
 // Cache for popular videos to avoid unnecessary API calls
 interface PopularVideosCache {
 	data: PexelsVideoResponse | null;
 	timestamp: number;
 	page: number;
 }
-
 const popularVideosCache: PopularVideosCache = {
 	data: null,
 	timestamp: 0,
 	page: 1,
 };
-
 // Cache duration: 5 minutes
 const CACHE_DURATION = 5 * 60 * 1000;
-
 // Function to clear the cache
 const clearPopularVideosCache = () => {
 	popularVideosCache.data = null;
 	popularVideosCache.timestamp = 0;
 	popularVideosCache.page = 1;
 };
-
 /**
  * Hook for fetching and managing Pexels videos with caching support.
  *
@@ -97,20 +89,15 @@ export function usePexelsVideos(): UsePexelsVideosReturn {
 	const [currentPage, setCurrentPage] = useState(1);
 	const [hasNextPage, setHasNextPage] = useState(false);
 	const [hasPrevPage, setHasPrevPage] = useState(false);
-
 	const fetchVideos = useCallback(async (url: string) => {
 		setLoading(true);
 		setError(null);
-
 		try {
 			const response = await fetch(url);
-
 			if (!response.ok) {
 				throw new Error(`HTTP error! status: ${response.status}`);
 			}
-
 			const data: PexelsVideoResponse = await response.json();
-
 			setVideos(data.videos);
 			setTotalResults(data.total_results);
 			setCurrentPage(data.page);
@@ -123,7 +110,6 @@ export function usePexelsVideos(): UsePexelsVideosReturn {
 			setLoading(false);
 		}
 	}, []);
-
 	const searchVideos = useCallback(
 		async (query: string, page = 1) => {
 			const url = `/api/pexels-videos?query=${encodeURIComponent(query)}&page=${page}&per_page=15`;
@@ -131,21 +117,16 @@ export function usePexelsVideos(): UsePexelsVideosReturn {
 		},
 		[fetchVideos],
 	);
-
 	const searchVideosAppend = useCallback(async (query: string, page = 1) => {
 		setLoading(true);
 		setError(null);
-
 		try {
 			const url = `/api/pexels-videos?query=${encodeURIComponent(query)}&page=${page}&per_page=15`;
 			const response = await fetch(url);
-
 			if (!response.ok) {
 				throw new Error(`HTTP error! status: ${response.status}`);
 			}
-
 			const data: PexelsVideoResponse = await response.json();
-
 			setVideos((prevVideos) => [...prevVideos, ...data.videos]);
 			setTotalResults(data.total_results);
 			setCurrentPage(data.page);
@@ -157,7 +138,6 @@ export function usePexelsVideos(): UsePexelsVideosReturn {
 			setLoading(false);
 		}
 	}, []);
-
 	const loadPopularVideos = useCallback(async (page = 1) => {
 		// Check if we have cached data for this page and it's still valid
 		const now = Date.now();
@@ -165,7 +145,6 @@ export function usePexelsVideos(): UsePexelsVideosReturn {
 			popularVideosCache.data &&
 			popularVideosCache.page === page &&
 			now - popularVideosCache.timestamp < CACHE_DURATION;
-
 		if (isCacheValid && popularVideosCache.data) {
 			// Use cached data
 			const data = popularVideosCache.data;
@@ -177,26 +156,20 @@ export function usePexelsVideos(): UsePexelsVideosReturn {
 			setError(null);
 			return;
 		}
-
 		// Fetch fresh data
 		const url = `/api/pexels-videos?page=${page}&per_page=15`;
 		setLoading(true);
 		setError(null);
-
 		try {
 			const response = await fetch(url);
-
 			if (!response.ok) {
 				throw new Error(`HTTP error! status: ${response.status}`);
 			}
-
 			const data: PexelsVideoResponse = await response.json();
-
 			// Cache the data
 			popularVideosCache.data = data;
 			popularVideosCache.timestamp = now;
 			popularVideosCache.page = page;
-
 			setVideos(data.videos);
 			setTotalResults(data.total_results);
 			setCurrentPage(data.page);
@@ -209,21 +182,16 @@ export function usePexelsVideos(): UsePexelsVideosReturn {
 			setLoading(false);
 		}
 	}, []);
-
 	const loadPopularVideosAppend = useCallback(async (page = 1) => {
 		setLoading(true);
 		setError(null);
-
 		try {
 			const url = `/api/pexels-videos?page=${page}&per_page=15`;
 			const response = await fetch(url);
-
 			if (!response.ok) {
 				throw new Error(`HTTP error! status: ${response.status}`);
 			}
-
 			const data: PexelsVideoResponse = await response.json();
-
 			setVideos((prevVideos) => [...prevVideos, ...data.videos]);
 			setTotalResults(data.total_results);
 			setCurrentPage(data.page);
@@ -235,7 +203,6 @@ export function usePexelsVideos(): UsePexelsVideosReturn {
 			setLoading(false);
 		}
 	}, []);
-
 	const clearVideos = useCallback(() => {
 		setVideos([]);
 		setError(null);
@@ -246,7 +213,6 @@ export function usePexelsVideos(): UsePexelsVideosReturn {
 		// Also clear the cache when clearing videos
 		clearPopularVideosCache();
 	}, []);
-
 	const refreshPopularVideos = useCallback(
 		async (page = 1) => {
 			// Clear cache and fetch fresh data
@@ -255,7 +221,6 @@ export function usePexelsVideos(): UsePexelsVideosReturn {
 		},
 		[loadPopularVideos],
 	);
-
 	return {
 		videos,
 		loading,

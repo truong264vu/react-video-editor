@@ -4,7 +4,6 @@ import Solid from "./solid";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 import { IPropsMain } from "./types";
 import "./colorpicker.css";
-
 const ColorPicker: FC<IPropsMain> = ({
 	value = "#ffffff",
 	format = "rgb",
@@ -20,17 +19,14 @@ const ColorPicker: FC<IPropsMain> = ({
 	showGradientPosition = true,
 	allowAddGradientStops = true,
 	colorBoardHeight = 140,
-
 	onChange = () => ({}),
 }) => {
 	const onChangeSolid = (value: string) => {
 		onChange(value);
 	};
-
 	const onChangeGradient = (value: string) => {
 		onChange(value);
 	};
-
 	if (solid && gradient) {
 		return (
 			<div className="w-full">
@@ -69,7 +65,6 @@ const ColorPicker: FC<IPropsMain> = ({
 			</div>
 		);
 	}
-
 	return (
 		<>
 			{solid || gradient ? (
@@ -110,5 +105,4 @@ const ColorPicker: FC<IPropsMain> = ({
 		</>
 	);
 };
-
 export default ColorPicker;

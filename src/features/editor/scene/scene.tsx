@@ -9,7 +9,6 @@ import useZoom from "../hooks/use-zoom";
 import useStore from "../store/use-store";
 import { useStateManagerEvents } from "../hooks/use-state-manager-events";
 import { SceneProvider, useSceneContext } from "../contexts/scene-context";
-
 // Inner Scene component that uses context
 const SceneInner = forwardRef<
 	SceneRef,
@@ -21,7 +20,6 @@ const SceneInner = forwardRef<
 	const containerRef = useRef<HTMLDivElement>(null);
 	const { sceneId } = useSceneContext();
 	const { size, trackItemIds, currentSceneId, sceneStates, stateManager } = useStore();
-	
 	// Get scene-specific data based on context sceneId
 	const targetSceneState = sceneStates[sceneId];
 	const sceneTrackItemIds = targetSceneState 
@@ -31,25 +29,20 @@ const SceneInner = forwardRef<
 		containerRef as React.RefObject<HTMLDivElement>,
 		size,
 	);
-
 	// StateManager events are now handled at editor level
-
 	// Clear DOM elements when scene changes (only for active scene)
 	useEffect(() => {
 		if (!isActive) return;
-		
 		// Clear any existing moveable elements
 		const moveableElements = document.querySelectorAll('[data-moveable]');
 		for (const el of moveableElements) {
 			el.remove();
 		}
-		
 		// Clear any existing selectable elements
 		const selectableElements = document.querySelectorAll('[data-selectable]');
 		for (const el of selectableElements) {
 			el.remove();
 		}
-		
 		// Force a re-render of the scene to ensure proper element creation
 		const timer = setTimeout(() => {
 			// Trigger a small state update to force re-render
@@ -62,15 +55,12 @@ const SceneInner = forwardRef<
 				}, 10);
 			}
 		}, 100);
-		
 		return () => clearTimeout(timer);
 	}, [sceneId, isActive]);
-
 	// Expose the recalculateZoom function to parent
 	useImperativeHandle(ref, () => ({
 		recalculateZoom,
 	}));
-
 	return (
 		<div
 			style={{
@@ -124,9 +114,7 @@ const SceneInner = forwardRef<
 		</div>
 	);
 });
-
 SceneInner.displayName = "SceneInner";
-
 // Main Scene component that provides context
 const Scene = forwardRef<
 	SceneRef,
@@ -146,5 +134,4 @@ const Scene = forwardRef<
 		</SceneProvider>
 	);
 });
-
 export default Scene;

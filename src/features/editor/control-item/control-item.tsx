@@ -11,20 +11,16 @@ import BasicImage from "./basic-image";
 import useStore from "../store/use-store";
 import useLayoutStore from "../store/use-layout-store";
 import { LassoSelect } from "lucide-react";
-
 const Container = ({ children }: { children: React.ReactNode }) => {
 	const { activeIds, trackItemsMap, transitionsMap, getCurrentSceneState } = useStore();
 	const [trackItem, setTrackItem] = useState<ITrackItem | null>(null);
 	const { setTrackItem: setLayoutTrackItem } = useLayoutStore();
-
 	useEffect(() => {
 		if (activeIds.length === 1) {
 			const [id] = activeIds;
-			
 			// Get scene-specific trackItemsMap
 			const currentSceneState = getCurrentSceneState();
 			const sceneTrackItemsMap = currentSceneState?.trackItemsMap || trackItemsMap;
-			
 			const trackItem = sceneTrackItemsMap[id];
 			if (trackItem) {
 				setTrackItem(trackItem);
@@ -37,7 +33,6 @@ const Container = ({ children }: { children: React.ReactNode }) => {
 			setLayoutTrackItem(null);
 		}
 	}, [activeIds, trackItemsMap, getCurrentSceneState, transitionsMap]);
-
 	return (
 		<div className="flex w-[272px] flex-none border-l border-border/80 bg-muted hidden lg:block">
 			{React.cloneElement(children as React.ReactElement<any>, {
@@ -46,7 +41,6 @@ const Container = ({ children }: { children: React.ReactNode }) => {
 		</div>
 	);
 };
-
 const ActiveControlItem = ({
 	trackItem,
 }: {
@@ -71,7 +65,6 @@ const ActiveControlItem = ({
 		</>
 	);
 };
-
 export const ControlItem = () => {
 	return (
 		<Container>

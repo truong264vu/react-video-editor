@@ -4,29 +4,23 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { RefreshCw, Trash2, Database } from "lucide-react";
 import { cacheManager } from "@/lib/cache-manager";
-
 export const CacheStats = () => {
   const [stats, setStats] = useState(cacheManager.getStats());
   const [isVisible, setIsVisible] = useState(false);
-
   useEffect(() => {
     const interval = setInterval(() => {
       setStats(cacheManager.getStats());
     }, 5000); // Update every 5 seconds
-
     return () => clearInterval(interval);
   }, []);
-
   const handleClearCache = () => {
     cacheManager.clear();
     setStats(cacheManager.getStats());
   };
-
   const handleCleanup = () => {
     cacheManager.cleanup();
     setStats(cacheManager.getStats());
   };
-
   if (!isVisible) {
     return (
       <Button
@@ -40,7 +34,6 @@ export const CacheStats = () => {
       </Button>
     );
   }
-
   return (
     <Card className="fixed bottom-4 left-4 w-80 z-50 shadow-lg">
       <CardHeader className="pb-3">
@@ -72,7 +65,6 @@ export const CacheStats = () => {
             <Badge variant="destructive">{stats.expired}</Badge>
           </div>
         </div>
-        
         <div className="flex gap-2">
           <Button
             size="sm"

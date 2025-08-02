@@ -13,7 +13,6 @@ import { dispatch } from "@designcombo/events";
 import { EDIT_OBJECT } from "@designcombo/state";
 import useCropStore from "../store/use-crop-store";
 import useStore from "../store/use-store";
-
 const CropModal = () => {
 	const { cropTarget, setCropTarget } = useLayoutStore();
 	const {
@@ -25,48 +24,35 @@ const CropModal = () => {
 		loadImage,
 		clear,
 	} = useCropStore();
-
 	const apply = () => {
 		if (!cropTarget) return;
 		const cropTargetDetails = cropTarget.details;
-
 		const scale = 1 / scaled;
-
 		const oldWidth = Number.parseFloat(cropTargetDetails.width);
 		const oldHeight = Number.parseFloat(cropTargetDetails.height);
-
 		// Extract the actual visual scale from the transform property
 		const regex = cropTargetDetails.transform?.match(/scale\(([^)]+)\)/);
 		const imageScale = regex ? Number.parseFloat(regex[1]) : 1; // Default scale to 1 if missing
-
 		// Calculate crop offsets and new dimensions in original coordinates
 		const cropX = (area ? area[0] : 0) * scale;
 		const cropY = (area ? area[1] : 0) * scale;
-
 		const newWidth = (area ? area[2] : oldWidth) * scale;
 		const newHeight = (area ? area[3] : oldHeight) * scale;
-
 		const prevCropX = cropTargetDetails?.crop?.x || 0;
 		const prevCropY = cropTargetDetails?.crop?.y || 0;
-
 		// Calculate the element's center before cropping
 		const oldCenterX = Number.parseFloat(cropTargetDetails.left) + oldWidth / 2;
 		const oldCenterY = Number.parseFloat(cropTargetDetails.top) + oldHeight / 2;
-
 		const diffWidth = ((oldWidth - newWidth) * imageScale) / 2;
 		const diffHeight = ((oldHeight - newHeight) * imageScale) / 2;
-
 		const cropXDiff = (cropX - prevCropX) * imageScale;
 		const cropYDiff = (cropY - prevCropY) * imageScale;
-
 		// Calculate the new center after cropping
 		const newCenterX = oldCenterX - diffWidth + cropXDiff;
 		const newCenterY = oldCenterY - diffHeight + cropYDiff;
-
 		// Adjust positions to keep the center consistent
 		const adjustedLeft = newCenterX - newWidth / 2;
 		const adjustedTop = newCenterY - newHeight / 2;
-
 		const updatedDetails = {
 			top: adjustedTop,
 			left: adjustedLeft,
@@ -80,7 +66,6 @@ const CropModal = () => {
 				height: newHeight,
 			},
 		};
-
 		dispatch(EDIT_OBJECT, {
 			payload: {
 				[cropTarget.id]: {
@@ -88,19 +73,15 @@ const CropModal = () => {
 				},
 			},
 		});
-
 		clear();
 		setCropTarget(null);
-		
 		// Force update selection to match new crop dimensions
 		setTimeout(() => {
 			const { setState } = useStore.getState();
-			
 			// Clear selection first
 			setState({
 				activeIds: [],
 			});
-			
 			// Then re-select the same item to trigger selection update
 			setTimeout(() => {
 				setState({
@@ -109,7 +90,6 @@ const CropModal = () => {
 			}, 50);
 		}, 100);
 	};
-
 	useEffect(() => {
 		if (!cropTarget) return;
 		const cropTargetDetails = cropTarget.details;
@@ -120,11 +100,8 @@ const CropModal = () => {
 			loadImage(cropTargetDetails.src);
 		}
 	}, [cropTarget]);
-
 	if (!cropTarget) return;
-
 	const cropTargetDetails = cropTarget.details;
-
 	return (
 		<>
 			{cropTarget && (
@@ -132,11 +109,9 @@ const CropModal = () => {
 					<DialogOverlay className="z-[300] bg-zinc-950/80">
 						<DialogContent className="z-[300] flex h-[640px] w-[900px] max-w-7xl flex-col bg-zinc-950 px-8">
 							<DialogTitle>Crop</DialogTitle>
-
 							{/* <VisuallyHidden.Root> */}
 							<DialogDescription>Crop Modal</DialogDescription>
 							{/* </VisuallyHidden.Root> */}
-
 							<div className="flex flex-1">
 								<div className="w-56">Crop settings</div>
 								<div className="flex flex-1 items-center justify-center bg-zinc-800">
@@ -165,5 +140,4 @@ const CropModal = () => {
 		</>
 	);
 };
-
 export default CropModal;

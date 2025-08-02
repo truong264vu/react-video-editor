@@ -8,15 +8,12 @@ import {
 	MouseEvent,
 	TouchEvent,
 } from "react";
-
 import Markers from "./Markers";
 import { css } from "@emotion/react";
 import { getGradient } from "../utils";
 import { arraysEqual, shallowEqual } from "../helper";
-
 import { IPropsPanel, TCoords } from "./types";
 import { RADIALS_POS } from "../constants";
-
 const GradientPanel: FC<IPropsPanel> = ({
 	color,
 	setColor,
@@ -24,16 +21,12 @@ const GradientPanel: FC<IPropsPanel> = ({
 	setActiveColor,
 	setInit,
 	format = "rgb",
-
 	showGradientAngle = true,
 	allowAddGradientStops = true,
 }) => {
 	const angleNode = useRef<HTMLDivElement>(null);
-
 	const { stops, gradient, type, modifier } = color;
-
 	const [radialsPosition, setRadialPosition] = useState(RADIALS_POS);
-
 	const onClickMode = () => {
 		setInit(false);
 		switch (type) {
@@ -52,7 +45,6 @@ const GradientPanel: FC<IPropsPanel> = ({
 				});
 				break;
 			}
-
 			case "radial": {
 				setColor({
 					...color,
@@ -61,13 +53,11 @@ const GradientPanel: FC<IPropsPanel> = ({
 				});
 				break;
 			}
-
 			default: {
 				break;
 			}
 		}
 	};
-
 	const setActiveRadialPosition = (e: MouseEvent) => {
 		setInit(false);
 		const target = e.target as HTMLElement;
@@ -79,15 +69,12 @@ const GradientPanel: FC<IPropsPanel> = ({
 					active: true,
 				};
 			}
-
 			return {
 				...item,
 				active: false,
 			};
 		});
-
 		setRadialPosition(newRadialsPosition);
-
 		const activePos = newRadialsPosition.find((item) => item.active);
 		setColor({
 			...color,
@@ -100,29 +87,22 @@ const GradientPanel: FC<IPropsPanel> = ({
 			)}`,
 		});
 	};
-
 	const removeListeners = () => {
 		window.removeEventListener("mousemove", onDrag);
 		window.removeEventListener("mouseup", onDragEnd);
 	};
-
 	const removeTouchListeners = () => {
 		window.removeEventListener("touchmove", onTouchMove);
 		window.removeEventListener("touchend", onTouchEnd);
 	};
-
 	const onMouseDown = (e: any) => {
 		e.preventDefault();
-
 		setInit(false);
-
 		if (e.button !== 0) return;
-
 		const x = e.clientX;
 		const y = e.clientY;
 		const shiftKey = e.shiftKey;
 		const ctrlKey = e.ctrlKey * 2;
-
 		if (e.target.className !== "gradient-mode" && type === "linear") {
 			pointMoveTo({
 				x,
@@ -130,18 +110,15 @@ const GradientPanel: FC<IPropsPanel> = ({
 				shiftKey,
 				ctrlKey,
 			});
-
 			window.addEventListener("mousemove", onDrag);
 			window.addEventListener("mouseup", onDragEnd);
 		}
 	};
-
 	const onDrag = (e: any) => {
 		const x = e.clientX;
 		const y = e.clientY;
 		const shiftKey = e.shiftKey;
 		const ctrlKey = e.ctrlKey * 2;
-
 		pointMoveTo({
 			x,
 			y,
@@ -149,57 +126,44 @@ const GradientPanel: FC<IPropsPanel> = ({
 			ctrlKey,
 		});
 	};
-
 	const onDragEnd = (e: any) => {
 		const x = e.clientX;
 		const y = e.clientY;
 		const shiftKey = e.shiftKey;
 		const ctrlKey = e.ctrlKey * 2;
-
 		pointMoveTo({
 			x,
 			y,
 			shiftKey,
 			ctrlKey,
 		});
-
 		removeListeners();
 	};
-
 	const onTouchStart = (e: TouchEvent) => {
 		setInit(false);
-
 		if (e.cancelable) {
 			e.preventDefault();
 		}
-
 		if (e.touches.length !== 1) {
 			return;
 		}
-
 		removeTouchListeners();
-
 		const x = e.targetTouches[0].clientX;
 		const y = e.targetTouches[0].clientY;
 		const shiftKey = false;
 		const ctrlKey = 0;
-
 		pointMoveTo({ x, y, shiftKey, ctrlKey });
-
 		window.addEventListener("touchmove", onTouchMove, { passive: false });
 		window.addEventListener("touchend", onTouchEnd, { passive: false });
 	};
-
 	const onTouchMove = (e: any) => {
 		if (e.cancelable) {
 			e.preventDefault();
 		}
-
 		const x = e.targetTouches[0].clientX;
 		const y = e.targetTouches[0].clientY;
 		const shiftKey = false;
 		const ctrlKey = 0;
-
 		pointMoveTo({
 			x,
 			y,
@@ -207,30 +171,24 @@ const GradientPanel: FC<IPropsPanel> = ({
 			ctrlKey,
 		});
 	};
-
 	const onTouchEnd = () => {
 		removeTouchListeners();
 	};
-
 	const pointMoveTo = (coords: TCoords) => {
 		const rect = angleNode?.current?.getBoundingClientRect();
 		if (!rect) return;
-
 		const boxcx = rect.left + rect.width / 2;
 		const boxcy = rect.top + rect.height / 2;
 		const radians = Math.atan2(coords.x - boxcx, coords.y - boxcy) - Math.PI;
 		const degrees = Math.abs((radians * 180) / Math.PI);
-
 		const div = [1, 2, 4][Number(coords.shiftKey || coords.ctrlKey)];
 		const newAngle = degrees - (degrees % (45 / div));
-
 		setColor({
 			...color,
 			gradient: `${getGradient(type, stops, newAngle, format)}`,
 			modifier: newAngle,
 		});
 	};
-
 	useEffect(() => {
 		return () => {
 			removeListeners();
@@ -238,7 +196,6 @@ const GradientPanel: FC<IPropsPanel> = ({
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
-
 	useEffect(() => {
 		if (type === "radial") {
 			const activePos = radialsPosition.find((item) => item.css === modifier);
@@ -252,7 +209,6 @@ const GradientPanel: FC<IPropsPanel> = ({
 					format,
 				)}`,
 			});
-
 			setRadialPosition(
 				RADIALS_POS.map((item) => {
 					if (item.css === modifier) {
@@ -261,7 +217,6 @@ const GradientPanel: FC<IPropsPanel> = ({
 							active: true,
 						};
 					}
-
 					return {
 						...item,
 						active: false,
@@ -271,7 +226,6 @@ const GradientPanel: FC<IPropsPanel> = ({
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [modifier]);
-
 	return (
 		<div
 			css={css`
@@ -336,7 +290,6 @@ const GradientPanel: FC<IPropsPanel> = ({
 		</div>
 	);
 };
-
 const arePropsEqual = (prevProps: any, nextProps: any) => {
 	if (
 		arraysEqual(prevProps.color.stops, nextProps.color.stops) &&
@@ -346,8 +299,6 @@ const arePropsEqual = (prevProps: any, nextProps: any) => {
 	) {
 		return true;
 	}
-
 	return false;
 };
-
 export default memo(GradientPanel, arePropsEqual);

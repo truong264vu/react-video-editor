@@ -5,9 +5,7 @@ import {
 	User,
 	VideoIcon,
 } from "lucide-react";
-
 export type Icon = LucideIcon;
-
 export const LogoIcons = {
 	nextjs: ({ ...props }: LucideProps) => (
 		<svg

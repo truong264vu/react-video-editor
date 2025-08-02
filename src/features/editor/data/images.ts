@@ -1,5 +1,4 @@
 import { IImage } from "@designcombo/types";
-
 export const IMAGES: Partial<IImage>[] = [
 	{
 		id: "images1",
@@ -19,7 +18,6 @@ export const IMAGES: Partial<IImage>[] = [
 		preview: "https://ik.imagekit.io/wombo/images/img3.jpg?tr=w-190",
 		type: "image",
 	},
-
 	{
 		id: "images4",
 		details: { src: "https://ik.imagekit.io/wombo/images/img4.jpg" },

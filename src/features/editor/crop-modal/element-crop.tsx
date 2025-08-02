@@ -4,9 +4,7 @@ import { Area } from "../interfaces/editor";
 import useCropStore from "../store/use-crop-store";
 import { clamp } from "../utils/math";
 import { ITrackItemBase } from "@designcombo/types";
-
 const MIN_CROP_SIZE = 100;
-
 interface ElementCropProps {
 	element: HTMLVideoElement | HTMLImageElement;
 	size: {
@@ -15,9 +13,7 @@ interface ElementCropProps {
 	};
 	targetDetails: ITrackItemBase["details"];
 }
-
 const handleDirections = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
-
 export const ElementCrop: React.FC<ElementCropProps> = ({
 	element,
 	size,
@@ -25,7 +21,6 @@ export const ElementCrop: React.FC<ElementCropProps> = ({
 }) => {
 	const { area, setArea, scale } = useCropStore();
 	const canvasPreviewRef = useRef<HTMLCanvasElement>(null);
-
 	const { dragProps, isDragging } = usePointerDrag<{
 		dirX: number;
 		dirY: number;
@@ -36,9 +31,7 @@ export const ElementCrop: React.FC<ElementCropProps> = ({
 		onMove: ({ x, y, deltaX, deltaY, state: { dirX, dirY, area } }) => {
 			const rect = canvasPreviewRef.current?.getBoundingClientRect();
 			if (!rect) return;
-
 			const newArea: Area = [...area];
-
 			if (dirX === 0 && dirY === 0) {
 				newArea[0] = clamp(
 					area[0] + deltaX / (rect.width / (size.width * scale)),
@@ -61,10 +54,8 @@ export const ElementCrop: React.FC<ElementCropProps> = ({
 					0,
 					size.height * scale,
 				);
-
 				const endX = area[0] + area[2];
 				const endY = area[1] + area[3];
-
 				if (dirY === -1) {
 					newArea[1] = Math.min(relativeY, Math.max(endY - MIN_CROP_SIZE, 0));
 					newArea[3] = endY - newArea[1];
@@ -74,7 +65,6 @@ export const ElementCrop: React.FC<ElementCropProps> = ({
 						Math.min(MIN_CROP_SIZE, size.height * scale),
 					);
 				}
-
 				if (dirX === -1) {
 					newArea[0] = Math.min(relativeX, Math.max(endX - MIN_CROP_SIZE, 0));
 					newArea[2] = endX - newArea[0];
@@ -85,52 +75,41 @@ export const ElementCrop: React.FC<ElementCropProps> = ({
 					);
 				}
 			}
-
 			setArea(newArea);
 		},
 	});
 	useEffect(() => {
 		let updating = true;
-
 		const canvas = canvasPreviewRef.current;
 		const context = canvas?.getContext("2d");
-
 		const CANVAS_FRAME_TIME = 1000 / 30;
 		let time = Date.now();
-
 		const update = () => {
 			if (!updating) {
 				return;
 			}
-
 			const now = Date.now();
 			let shouldDraw = true;
 			// if element is instace of HTMLVideoElement
 			if (element instanceof HTMLVideoElement) {
 				shouldDraw = now - time > CANVAS_FRAME_TIME && element.readyState === 4;
 			}
-
 			if (canvas && context && shouldDraw) {
 				time = now;
 				context.reset();
 				context.clearRect(0, 0, canvas.width, canvas.height);
-
 				// const area = transform.area!;
 				const area = useCropStore.getState().area;
-
 				if (!area) {
 					context.drawImage(element, 0, 0, canvas.width, canvas.height);
 				} else {
 					context.filter = "brightness(0.25)";
 					context.drawImage(element, 0, 0, canvas.width, canvas.height);
-
 					const x = area[0] * ((size.width * scale) / canvas.width);
 					const y = area[1] * ((size.height * scale) / canvas.height);
 					const w = area[2] * ((size.width * scale) / canvas.width);
 					const h = area[3] * ((size.height * scale) / canvas.height);
-
 					context.filter = "none";
-
 					context.drawImage(
 						element,
 						x / scale,
@@ -155,14 +134,11 @@ export const ElementCrop: React.FC<ElementCropProps> = ({
 		const areaHeight =
 			(targetDetails.crop?.height || targetDetails.height) / scaleWidth;
 		setArea([areaPosX, areaPosY, areaWidth, areaHeight]);
-
 		requestAnimationFrame(update);
-
 		return () => {
 			updating = false;
 		};
 	}, [element]);
-
 	return (
 		<div className="flex">
 			<div className={"crop"}>

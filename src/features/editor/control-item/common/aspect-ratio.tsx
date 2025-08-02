@@ -1,6 +1,5 @@
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useState } from "react";
-
 export default function AspectRatio() {
 	const [value, setValue] = useState("locked");
 	const onChangeAligment = (value: string) => {

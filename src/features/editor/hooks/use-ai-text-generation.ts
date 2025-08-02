@@ -1,5 +1,4 @@
 import { useState, useCallback } from "react";
-
 interface GeneratedText {
   text: string;
   industry?: string;
@@ -7,14 +6,12 @@ interface GeneratedText {
   hashtags?: string[];
   emojis?: string[];
 }
-
 interface AITextGenerationState {
   loading: boolean;
   error: string | null;
   generatedTexts: GeneratedText[];
   lastPrompt: string;
 }
-
 export const useAITextGeneration = () => {
   const [state, setState] = useState<AITextGenerationState>({
     loading: false,
@@ -22,7 +19,6 @@ export const useAITextGeneration = () => {
     generatedTexts: [],
     lastPrompt: "",
   });
-
   const generateTexts = useCallback(async (prompt: string) => {
     if (!prompt.trim()) {
       setState(prev => ({
@@ -31,14 +27,12 @@ export const useAITextGeneration = () => {
       }));
       return;
     }
-
     setState(prev => ({
       ...prev,
       loading: true,
       error: null,
       lastPrompt: prompt
     }));
-
     try {
       const response = await fetch('/api/ai/generate-text', {
         method: 'POST',
@@ -47,14 +41,11 @@ export const useAITextGeneration = () => {
         },
         body: JSON.stringify({ prompt }),
       });
-
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.error || 'Failed to generate text');
       }
-
       const data = await response.json();
-
       if (data.success && data.texts) {
         const generatedTexts: GeneratedText[] = data.texts.map((text: string) => ({
           text,
@@ -63,7 +54,6 @@ export const useAITextGeneration = () => {
           hashtags: data.hashtags,
           emojis: data.emojis
         }));
-
         setState(prev => ({
           ...prev,
           loading: false,
@@ -74,7 +64,6 @@ export const useAITextGeneration = () => {
         throw new Error('Invalid response format');
       }
     } catch (error) {
-      console.error('AI text generation error:', error);
       setState(prev => ({
         ...prev,
         loading: false,
@@ -82,7 +71,6 @@ export const useAITextGeneration = () => {
       }));
     }
   }, []);
-
   const clearGeneratedTexts = useCallback(() => {
     setState(prev => ({
       ...prev,
@@ -90,13 +78,11 @@ export const useAITextGeneration = () => {
       error: null
     }));
   }, []);
-
   const regenerateTexts = useCallback(() => {
     if (state.lastPrompt) {
       generateTexts(state.lastPrompt);
     }
   }, [state.lastPrompt, generateTexts]);
-
   return {
     ...state,
     generateTexts,

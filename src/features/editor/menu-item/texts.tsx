@@ -13,7 +13,6 @@ import { Loader2, Sparkles, RefreshCw, X, Copy, Check, Zap } from "lucide-react"
 import { useAITextGeneration } from "../hooks/use-ai-text-generation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-
 // Demo data for testing when API is not available
 const DEMO_TEXTS = [
 	{
@@ -45,7 +44,6 @@ const DEMO_TEXTS = [
 		emojis: ["❤️", "✨", "🔥"]
 	}
 ];
-
 // Quick prompt suggestions
 const QUICK_PROMPTS = [
 	"Create a viral hook about morning routines",
@@ -53,14 +51,12 @@ const QUICK_PROMPTS = [
 	"Generate a motivational quote about success",
 	"Make a trendy caption about self-care"
 ];
-
 export const Texts = () => {
 	const isDraggingOverTimeline = false;
 	const [showAIGenerator, setShowAIGenerator] = useState(false);
 	const [prompt, setPrompt] = useState("");
 	const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 	const [showKeyboardHint, setShowKeyboardHint] = useState(false);
-	
 	const {
 		loading,
 		error,
@@ -69,14 +65,10 @@ export const Texts = () => {
 		clearGeneratedTexts,
 		regenerateTexts
 	} = useAITextGeneration();
-
 	const handleAIGenerate = async () => {
 		if (!prompt.trim()) return;
-		
-		console.log('🎯 Starting AI generation with prompt:', prompt);
 		await generateTexts(prompt);
 	};
-
 	// Keyboard shortcuts
 	useEffect(() => {
 		const handleKeyDown = (e: KeyboardEvent) => {
@@ -93,25 +85,20 @@ export const Texts = () => {
 				}
 			}
 		};
-
 		document.addEventListener('keydown', handleKeyDown);
 		return () => document.removeEventListener('keydown', handleKeyDown);
 	}, [showAIGenerator, prompt]);
-
 	const { currentSceneId, saveCurrentSceneState } = useStore();
-
 	const handleAddText = () => {
 		dispatch(ADD_TEXT, {
 			payload: { ...TEXT_ADD_PAYLOAD, id: nanoid() },
 			options: {},
 		});
-		
 		// Save current scene state after adding text
 		setTimeout(() => {
 			saveCurrentSceneState();
 		}, 100);
 	};
-
 	const handleAddAIText = (selectedText: string) => {
 		dispatch(ADD_TEXT, {
 			payload: { 
@@ -121,36 +108,29 @@ export const Texts = () => {
 			},
 			options: {},
 		});
-		
 		// Save current scene state after adding AI text
 		setTimeout(() => {
 			saveCurrentSceneState();
 		}, 100);
-		
 		// Don't close the AI generator, let user generate more
 	};
-
 	const handleCopyText = async (text: string, index: number) => {
 		try {
 			await navigator.clipboard.writeText(text);
 			setCopiedIndex(index);
 			setTimeout(() => setCopiedIndex(null), 2000);
 		} catch (err) {
-			console.error('Failed to copy text:', err);
 		}
 	};
-
 	const handleClearAI = () => {
 		setPrompt("");
 		clearGeneratedTexts();
 		setShowAIGenerator(false);
 		setCopiedIndex(null);
 	};
-
 	// Use demo data if in demo mode
 	const displayTexts = generatedTexts;
 	const isLoading = loading;
-
 	return (
 		<div className="flex flex-1 flex-col">
 			<div className="text-text-primary flex h-12 flex-none items-center px-4 text-sm font-medium">
@@ -177,7 +157,6 @@ export const Texts = () => {
 						Add text
 					</div>
 				</Draggable>
-
 				{/* AI Generate Button */}
 				<Button 
 					variant="outline" 
@@ -187,7 +166,6 @@ export const Texts = () => {
 					<Sparkles className="h-4 w-4" />
 					AI Generate Text
 				</Button>
-
 				{/* AI Generator Section */}
 				{showAIGenerator && (
 					<Card className="border-2 border-dashed border-purple-200 dark:border-purple-800 bg-gradient-to-br from-purple-50/50 to-blue-50/50 dark:from-purple-950/10 dark:to-blue-950/10">
@@ -207,7 +185,6 @@ export const Texts = () => {
 									<X className="h-4 w-4" />
 								</Button>
 							</div>
-
 							{/* Input Fields */}
 							<div className="space-y-3">
 								<div>
@@ -228,7 +205,6 @@ export const Texts = () => {
 										</div>
 									)}
 								</div>
-
 								{/* Quick Prompt Suggestions */}
 								<div className="space-y-2">
 									<Label className="text-xs text-muted-foreground font-medium">Quick suggestions:</Label>
@@ -246,7 +222,6 @@ export const Texts = () => {
 										))}
 									</div>
 								</div>
-
 								<Button 
 									onClick={handleAIGenerate} 
 									disabled={isLoading || !prompt.trim()}
@@ -260,7 +235,6 @@ export const Texts = () => {
 									{isLoading ? "Generating..." : "Generate Text Options"}
 								</Button>
 							</div>
-
 							{/* Error Display */}
 							{error && (
 								<div className="p-3 text-sm text-red-700 bg-red-50 dark:bg-red-950/30 dark:text-red-200 rounded-lg border border-red-200 dark:border-red-800">
@@ -270,7 +244,6 @@ export const Texts = () => {
 									</div>
 								</div>
 							)}
-
 							{/* Generated Text Options */}
 							{displayTexts.length > 0 && (
 								<div className="space-y-3">
@@ -287,7 +260,6 @@ export const Texts = () => {
 											Regenerate
 										</Button>
 									</div>
-									
 									{displayTexts.map((generatedText, index) => (
 										<div key={index} className="p-4 border border-purple-200 dark:border-purple-800 rounded-lg bg-white dark:bg-gray-900 shadow-sm hover:shadow-md transition-all duration-200 space-y-3">
 											<div className="flex items-start justify-between gap-3">
@@ -315,7 +287,6 @@ export const Texts = () => {
 													</Button>
 												</div>
 											</div>
-											
 											{/* Metadata */}
 											<div className="flex items-center gap-2 text-xs text-muted-foreground">
 												{generatedText.industry && (

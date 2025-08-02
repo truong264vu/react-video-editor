@@ -16,18 +16,15 @@ export interface IPropsComp {
 	onChangeTabs?: (tab: string) => void;
 	onChange: (value: string) => void;
 }
-
 export interface IPropsMain extends IPropsComp {
 	gradient?: boolean;
 	solid?: boolean;
 	popupWidth?: number;
 }
-
 export type TPropsChange = {
 	alpha: number;
 	hex: string;
 };
-
 export interface IActiveColor {
 	hex: string;
 	alpha: number;

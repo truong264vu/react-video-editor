@@ -4,7 +4,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAIContentGeneration } from "../hooks/use-ai-content-generation";
 import { Loader2, Image, Zap, RefreshCw, Check } from "lucide-react";
-
 export const AIContent = () => {
   const [prompt, setPrompt] = useState("");
   const [backgroundImage, setBackgroundImage] = useState<any>(null);
@@ -12,15 +11,12 @@ export const AIContent = () => {
   const [selectedBackgroundIndex, setSelectedBackgroundIndex] = useState<number>(0);
   const [progress, setProgress] = useState(0);
   const { loading, generateStoryArc, addStoryArcToTimeline, replaceImageInScene } = useAIContentGeneration();
-
   const handleGenerate = async () => {
     if (!prompt.trim()) return;
-    
     setProgress(0);
     setBackgroundImage(null);
     setRelatedImages([]);
     setSelectedBackgroundIndex(0);
-    
     const progressInterval = setInterval(() => {
       setProgress(prev => {
         if (prev >= 90) {
@@ -30,58 +26,45 @@ export const AIContent = () => {
         return prev + 15;
       });
     }, 200);
-
     try {
       const arc = await generateStoryArc(prompt);
-      
       // Set background image and related images
       setBackgroundImage(arc.backgroundImage);
       setRelatedImages(arc.relatedImages || []);
       setSelectedBackgroundIndex(0);
-      
       await addStoryArcToTimeline(arc);
       setProgress(100);
     } catch (error) {
-      console.error("Failed to generate content:", error);
     } finally {
       clearInterval(progressInterval);
     }
   };
-
   const handleBackgroundChange = async (newImageIndex: number) => {
     if (newImageIndex >= relatedImages.length) return;
-    
     setSelectedBackgroundIndex(newImageIndex);
     const newBackgroundImage = relatedImages[newImageIndex];
     setBackgroundImage(newBackgroundImage);
-    
     // Update all scenes with new background
     try {
       const arc = await generateStoryArc(prompt);
       await addStoryArcToTimeline(arc);
     } catch (error) {
-      console.error("Failed to update background:", error);
     }
   };
-
   const handleRegenerateImages = async () => {
     if (!prompt.trim()) return;
-    
     setProgress(0);
     setBackgroundImage(null);
     setRelatedImages([]);
     setSelectedBackgroundIndex(0);
-    
     try {
       const arc = await generateStoryArc(prompt);
       setBackgroundImage(arc.backgroundImage);
       setRelatedImages(arc.relatedImages || []);
       setSelectedBackgroundIndex(0);
     } catch (error) {
-      console.error("Failed to regenerate images:", error);
     }
   };
-
   return (
     <div className="flex flex-1 flex-col p-4 space-y-4">
       {/* Prompt Input */}
@@ -95,7 +78,6 @@ export const AIContent = () => {
               rows={3}
               className="resize-none"
             />
-
             <Button
               onClick={handleGenerate}
               disabled={loading || !prompt.trim()}
@@ -114,7 +96,6 @@ export const AIContent = () => {
                 </>
               )}
             </Button>
-
             {loading && (
               <div className="space-y-2">
                 <div className="flex justify-between text-sm text-muted-foreground">
@@ -132,7 +113,6 @@ export const AIContent = () => {
           </div>
         </CardContent>
       </Card>
-
       {/* Background Image Selection */}
       {backgroundImage && (
         <Card>
@@ -168,7 +148,6 @@ export const AIContent = () => {
                 </div>
               </div>
             </div>
-
             {/* Related Images Grid */}
             {relatedImages.length > 0 && (
               <div>

@@ -3,7 +3,6 @@ import tinyColor from "tinycolor2";
 import ColorPanel from "../color-panel";
 import InputRgba from "../color-control";
 import GradientPanel from "../gradient-panel";
-
 import {
 	parseGradient,
 	useDebounce,
@@ -11,9 +10,7 @@ import {
 	rgbaToArray,
 	rgbaToHex,
 } from "../utils";
-
 import { IPropsComp, TPropsChange, IActiveColor } from "../types";
-
 const Gradient: FC<IPropsComp> = ({
 	value = "#ffffff",
 	onChange = () => ({}),
@@ -32,15 +29,12 @@ const Gradient: FC<IPropsComp> = ({
 		return parseGradient(value);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [value]);
-
 	const initColor = parsedColors();
 	const { stops } = initColor;
-
 	const lastStop = rgbaToArray(stops[stops.length - 1][0]);
 	const lastStopLoc = stops[stops.length - 1][1];
 	const activeStop = rgbaToHex([lastStop[0], lastStop[1], lastStop[2]]);
 	const activeIdx = stops[stops.length - 1][2];
-
 	const [init, setInit] = useState(true);
 	const [activeColor, setActiveColor] = useState<IActiveColor>({
 		hex: activeStop,
@@ -48,35 +42,28 @@ const Gradient: FC<IPropsComp> = ({
 		loc: lastStopLoc,
 		index: activeIdx,
 	});
-
 	const [color, setColor] = useState(initColor);
 	const debounceColor = useDebounce(color, debounceMS);
-
 	useEffect(() => {
 		if (debounce && debounceColor && init === false) {
 			if (debounceColor.gradient === initColor.gradient) {
 				return;
 			}
-
 			onChange?.(debounceColor.gradient);
 		} else if (init === false) {
 			if (debounceColor.gradient === initColor.gradient) {
 				return;
 			}
-
 			onChange?.(debounceColor.gradient);
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [debounceColor]);
-
 	// Issue https://github.com/undind/react-gcolor-picker/issues/6
 	useEffect(() => {
 		setColor(initColor);
-
 		const findActive = initColor.stops.find(
 			(stop: any) => stop[2] === activeColor.index,
 		);
-
 		// Update active color
 		if (findActive) {
 			const tinycolor = tinyColor(String(findActive[0]));
@@ -88,10 +75,8 @@ const Gradient: FC<IPropsComp> = ({
 				});
 			}
 		}
-
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [value]);
-
 	const onChangeActiveColor = useCallback(
 		(value: TPropsChange) => {
 			setInit(false);
@@ -100,11 +85,9 @@ const Gradient: FC<IPropsComp> = ({
 				hex: value.hex,
 				alpha: Number(Math.round(value.alpha)),
 			});
-
 			const { stops, type, modifier } = color;
 			const rgba = tinyColor(value.hex);
 			rgba.setAlpha(value.alpha / 100);
-
 			const newStops = stops.map((item: any) => {
 				if (item[1] === activeColor.loc) {
 					return [rgba.toRgbString(), item[1], item[2]];
@@ -120,13 +103,11 @@ const Gradient: FC<IPropsComp> = ({
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[activeColor, color],
 	);
-
 	const onSubmitChange = (rgba: string) => {
 		const rgbaArr = rgbaToArray(rgba);
 		const hex = rgbaToHex([rgbaArr[0], rgbaArr[1], rgbaArr[2]]);
 		onChangeActiveColor({ hex, alpha: rgbaArr[3] * 100 });
 	};
-
 	return (
 		<div className="flex flex-col gap-4">
 			<ColorPanel
@@ -164,5 +145,4 @@ const Gradient: FC<IPropsComp> = ({
 		</div>
 	);
 };
-
 export default Gradient;

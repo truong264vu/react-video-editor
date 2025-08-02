@@ -9,7 +9,6 @@ import {
 	PopoverTrigger,
 } from "@/components/ui/popover";
 import ColorPicker from "@/components/color-picker";
-
 function Outline({
 	label,
 	onChageBorderWidth,
@@ -30,31 +29,26 @@ function Outline({
 		useState<string>(valueBorderColor);
 	const [open, setOpen] = useState(false);
 	const isLargeScreen = useIsLargeScreen();
-	const { setControItemDrawerOpen, setTypeControlItem, setLabelControlItem } =
+	const { setControlItemDrawerOpen, setTypeControlItem, setLabelControlItem } =
 		useLayoutStore();
-
 	useEffect(() => {
 		setLocalValueBorderWidth(valueBorderWidth);
 		setLocalValueBorderColor(valueBorderColor);
 	}, [valueBorderWidth, valueBorderColor]);
-
 	const handleColorClick = () => {
 		if (!isLargeScreen) {
-			setControItemDrawerOpen(true);
+			setControlItemDrawerOpen(true);
 			setTypeControlItem("strokeColor");
 			setLabelControlItem("Stroke Color");
 		}
 	};
-
 	return (
 		<div className="flex flex-col gap-2 py-4">
 			<Label className="font-sans text-xs font-semibold">{label}</Label>
-
 			<div className="flex gap-2">
 				<div className="flex flex-1 items-center text-sm text-muted-foreground">
 					Color
 				</div>
-
 				{isLargeScreen ? (
 					<div className="relative w-32">
 						<Popover open={open} onOpenChange={setOpen}>
@@ -66,7 +60,6 @@ function Outline({
 										}}
 										className="absolute left-0.5 top-0.5 h-7 w-7 flex-none rounded-md border border-border"
 									/>
-
 									<Input
 										className="pointer-events-none h-8 pl-10"
 										value={localValueBorderColor}
@@ -102,7 +95,6 @@ function Outline({
 								}}
 								className="absolute left-0.5 top-0.5 h-7 w-7 flex-none rounded-md border border-border"
 							/>
-
 							<Input
 								className="pointer-events-none h-8 pl-10"
 								value={localValueBorderColor}
@@ -112,7 +104,6 @@ function Outline({
 					</div>
 				)}
 			</div>
-
 			<div className="flex gap-2">
 				<div className="flex flex-1 items-center text-sm text-muted-foreground">
 					Size
@@ -123,7 +114,6 @@ function Outline({
 						className="h-8"
 						onChange={(e) => {
 							const newValue = e.target.value;
-
 							// Allow empty string or validate as a number
 							if (
 								newValue === "" ||
@@ -132,7 +122,6 @@ function Outline({
 									Number(newValue) <= 100)
 							) {
 								setLocalValueBorderWidth(newValue); // Update local state
-
 								// Only propagate if it's a valid number and not empty
 								if (newValue !== "") {
 									onChageBorderWidth(Number(newValue)); // Propagate as a number
@@ -146,5 +135,4 @@ function Outline({
 		</div>
 	);
 }
-
 export default Outline;

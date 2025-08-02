@@ -15,7 +15,6 @@ import Brightness from "./common/brightness";
 import useLayoutStore from "../store/use-layout-store";
 import { Label } from "@/components/ui/label";
 import useStore from "../store/use-store";
-
 const BasicImage = ({
 	trackItem,
 	type,
@@ -26,45 +25,33 @@ const BasicImage = ({
 	const showAll = !type;
 	const [properties, setProperties] = useState(trackItem);
 	const { setCropTarget } = useLayoutStore();
-	const { activeIds, setState } = useStore();
-	
+	const { activeIds, setState, stateManager } = useStore();
 	useEffect(() => {
 		setProperties(trackItem);
 	}, [trackItem]);
-
 	const handleDeleteImage = () => {
 		if (activeIds.length > 0) {
 			const { trackItemsMap, currentSceneId, sceneStates } = useStore.getState();
 			const newTrackItemsMap = { ...trackItemsMap };
-			
 			// Remove each active item from global state
 			for (const id of activeIds) {
 				delete newTrackItemsMap[id];
 			}
-			
 			// Update StateManager state to prevent conflicts
-			const currentSceneState = sceneStates[currentSceneId];
-			if (currentSceneState?.stateManager) {
-				try {
-					// Update StateManager with new state (without deleted items)
-					const stateManager = currentSceneState.stateManager;
-					const currentState = stateManager.getState();
-					
-					// Create new state without deleted items
-					const newState = {
-						...currentState,
-						trackItemsMap: newTrackItemsMap,
-						activeIds: []
-					};
-					
-					// Update StateManager state
-					stateManager.updateState(newState);
-					console.log('Updated StateManager state for deleted items');
-				} catch (error) {
-					console.log('Error updating StateManager state:', error);
-				}
+			try {
+				// Update StateManager with new state (without deleted items)
+				const currentState = stateManager.getState();
+				// Create new state without deleted items
+				const newState = {
+					...currentState,
+					trackItemsMap: newTrackItemsMap,
+					activeIds: []
+				};
+				// Update StateManager state
+				stateManager.updateState(newState);
+			} catch (error) {
+				// Error updating StateManager state
 			}
-			
 			// Use updateSceneState to avoid conflicts with auto-sync
 			useStore.getState().updateSceneState({
 				trackItemsMap: newTrackItemsMap,
@@ -72,7 +59,6 @@ const BasicImage = ({
 			});
 		}
 	};
-
 	const onChangeBorderWidth = (v: number) => {
 		dispatch(EDIT_OBJECT, {
 			payload: {
@@ -93,7 +79,6 @@ const BasicImage = ({
 			};
 		});
 	};
-
 	const onChangeBorderColor = (v: string) => {
 		dispatch(EDIT_OBJECT, {
 			payload: {
@@ -114,7 +99,6 @@ const BasicImage = ({
 			};
 		});
 	};
-
 	const handleChangeOpacity = (v: number) => {
 		dispatch(EDIT_OBJECT, {
 			payload: {
@@ -135,7 +119,6 @@ const BasicImage = ({
 			};
 		});
 	};
-
 	const onChangeBlur = (v: number) => {
 		dispatch(EDIT_OBJECT, {
 			payload: {
@@ -176,7 +159,6 @@ const BasicImage = ({
 			};
 		});
 	};
-
 	const onChangeBorderRadius = (v: number) => {
 		dispatch(EDIT_OBJECT, {
 			payload: {
@@ -197,7 +179,6 @@ const BasicImage = ({
 			};
 		});
 	};
-
 	const onChangeBoxShadow = (boxShadow: IBoxShadow) => {
 		dispatch(EDIT_OBJECT, {
 			payload: {
@@ -208,7 +189,6 @@ const BasicImage = ({
 				},
 			},
 		});
-
 		setProperties((prev) => {
 			return {
 				...prev,
@@ -219,7 +199,6 @@ const BasicImage = ({
 			};
 		});
 	};
-
 	const components = [
 		{
 			key: "crop",
@@ -242,7 +221,6 @@ const BasicImage = ({
 			component: (
 				<div className="flex flex-col gap-2">
 					<Label className="font-sans text-xs font-semibold">Basic</Label>
-
 					<AspectRatio />
 					<Rounded
 						onChange={(v: number) => onChangeBorderRadius(v)}
@@ -252,7 +230,6 @@ const BasicImage = ({
 						onChange={(v: number) => handleChangeOpacity(v)}
 						value={properties.details.opacity ?? 100}
 					/>
-
 					<Blur
 						onChange={(v: number) => onChangeBlur(v)}
 						value={properties.details.blur ?? 0}
@@ -264,7 +241,6 @@ const BasicImage = ({
 				</div>
 			),
 		},
-
 		{
 			key: "outline",
 			component: (
@@ -322,5 +298,4 @@ const BasicImage = ({
 		</div>
 	);
 };
-
 export default BasicImage;

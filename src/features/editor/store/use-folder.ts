@@ -1,12 +1,10 @@
 import { create } from "zustand";
-
 interface IFolderStore {
 	valueFolder: string;
 	setValueFolder: (valueFolder: string) => void;
 	videos: any[];
 	setVideos: (videos: any[] | ((prev: any[]) => any[])) => void;
 }
-
 const useFolderStore = create<IFolderStore>((set) => ({
 	valueFolder: "",
 	setValueFolder: (valueFolder) => set({ valueFolder }),
@@ -19,5 +17,4 @@ const useFolderStore = create<IFolderStore>((set) => ({
 					: videosOrUpdater,
 		})),
 }));
-
 export default useFolderStore;

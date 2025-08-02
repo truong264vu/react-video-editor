@@ -3,7 +3,6 @@ import { Label } from "@/components/ui/label";
 import { dispatch } from "@designcombo/events";
 import { EDIT_OBJECT } from "@designcombo/state";
 import { ITrackItem } from "@designcombo/types";
-
 export default function PlaybackRate({ trackItem }: { trackItem: ITrackItem }) {
 	const handleChangePlaybackRate = (value: number) => {
 		dispatch(EDIT_OBJECT, {

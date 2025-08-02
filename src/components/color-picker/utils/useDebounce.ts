@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
-
 export default <T>(value: T, delay?: number): T => {
 	const [debouncedValue, setDebouncedValue] = useState(value);
-
 	useEffect(() => {
 		const handler = setTimeout(() => {
 			setDebouncedValue(value);
@@ -11,6 +9,5 @@ export default <T>(value: T, delay?: number): T => {
 			clearTimeout(handler);
 		};
 	}, [value, delay]);
-
 	return debouncedValue;
 };

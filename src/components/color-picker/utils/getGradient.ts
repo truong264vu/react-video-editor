@@ -1,5 +1,4 @@
 import checkFormat from "./checkFormat";
-
 export default (
 	type: string,
 	stops: Array<any>,
@@ -7,7 +6,6 @@ export default (
 	format: "rgb" | "hsl" | "hex" = "rgb",
 ) => {
 	let str = "";
-
 	switch (type) {
 		case "linear":
 			if (typeof modifier === "number") {
@@ -41,6 +39,5 @@ export default (
 		default:
 			break;
 	}
-
 	return str;
 };

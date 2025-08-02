@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { processUpload, type UploadCallbacks } from "@/utils/upload-service";
-
 interface UploadFile {
 	id: string;
 	file?: File;
@@ -11,7 +10,6 @@ interface UploadFile {
 	progress?: number;
 	error?: string;
 }
-
 interface IUploadStore {
 	showUploadModal: boolean;
 	setShowUploadModal: (showUploadModal: boolean) => void;
@@ -27,7 +25,6 @@ interface IUploadStore {
 	setFiles: (
 		files: UploadFile[] | ((prev: UploadFile[]) => UploadFile[]),
 	) => void;
-
 	pendingUploads: UploadFile[];
 	addPendingUploads: (uploads: UploadFile[]) => void;
 	clearPendingUploads: () => void;
@@ -39,25 +36,19 @@ interface IUploadStore {
 	uploads: any[];
 	setUploads: (uploads: any[] | ((prev: any[]) => any[])) => void;
 }
-
 const useUploadStore = create<IUploadStore>()(
 	persist(
 		(set, get) => ({
 			showUploadModal: false,
 			setShowUploadModal: (showUploadModal: boolean) => set({ showUploadModal }),
-
 			uploadProgress: {},
 			setUploadProgress: (uploadProgress: Record<string, number>) => set({ uploadProgress }),
-
 			uploadsVideos: [],
 			setUploadsVideos: (uploadsVideos: any[]) => set({ uploadsVideos }),
-
 			uploadsAudios: [],
 			setUploadsAudios: (uploadsAudios: any[]) => set({ uploadsAudios }),
-
 			uploadsImages: [],
 			setUploadsImages: (uploadsImages: any[]) => set({ uploadsImages }),
-
 			files: [],
 			setFiles: (files: UploadFile[] | ((prev: UploadFile[]) => UploadFile[])) =>
 				set((state) => ({
@@ -66,7 +57,6 @@ const useUploadStore = create<IUploadStore>()(
 							? (files as (prev: UploadFile[]) => UploadFile[])(state.files)
 							: files,
 				})),
-
 			pendingUploads: [],
 			addPendingUploads: (uploads: UploadFile[]) => {
 				set((state) => ({
@@ -74,11 +64,9 @@ const useUploadStore = create<IUploadStore>()(
 				}));
 			},
 			clearPendingUploads: () => set({ pendingUploads: [] }),
-
 			activeUploads: [],
 			processUploads: () => {
 				const { pendingUploads, activeUploads, updateUploadProgress, setUploadStatus, removeUpload, setUploads } = get();
-				
 				// Move pending uploads to active with 'uploading' status
 				if (pendingUploads.length > 0) {
 					set((state) => ({
@@ -89,13 +77,10 @@ const useUploadStore = create<IUploadStore>()(
 						pendingUploads: [],
 					}));
 				}
-
 				// Get updated activeUploads after moving pending ones
 				const currentActiveUploads = get().activeUploads;
-				
 				const callbacks: UploadCallbacks = {
 					onProgress: (uploadId, progress) => {
-						console.log("progress", progress, uploadId);
 						updateUploadProgress(uploadId, progress);
 					},
 					onStatus: (uploadId, status, error) => {
@@ -109,11 +94,8 @@ const useUploadStore = create<IUploadStore>()(
 						}
 					},
 				};
-
-				console.log("activeUploads", currentActiveUploads);
 				// Process all uploading items
 				for (const upload of currentActiveUploads.filter(upload => upload.status === 'uploading')) {
-					console.log("upload", upload);
 					processUpload(upload.id, { file: upload.file, url: upload.url }, callbacks)
 						.then((uploadData) => {
 							// Add the complete upload data to the uploads array
@@ -128,7 +110,6 @@ const useUploadStore = create<IUploadStore>()(
 							}
 						})
 						.catch((error) => {
-							console.error("Upload failed:", error);
 						});
 				}
 			},
@@ -156,6 +137,5 @@ const useUploadStore = create<IUploadStore>()(
 		}
 	)
 );
-
 export type { UploadFile };
 export default useUploadStore;

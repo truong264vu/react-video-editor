@@ -13,5 +13,4 @@ const MediaBackground = ({ background }: { background: string }) => {
 		/>
 	);
 };
-
 export default MediaBackground;

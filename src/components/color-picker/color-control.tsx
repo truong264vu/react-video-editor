@@ -4,12 +4,10 @@ import { checkFormat } from "./utils";
 import { getAlphaValue, onlyDigits, onlyLatins } from "./helpers";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { Input } from "../ui/input";
-
 interface IChange {
 	hex: string;
 	alpha: number;
 }
-
 type TProps = {
 	hex: string;
 	alpha: number;
@@ -17,7 +15,6 @@ type TProps = {
 	onChange: ({ hex, alpha }: IChange) => void;
 	onSubmitChange?: (rgba: string) => void;
 };
-
 const InputRgba: FC<TProps> = ({
 	hex,
 	alpha,
@@ -29,27 +26,22 @@ const InputRgba: FC<TProps> = ({
 		alpha,
 		hex,
 	});
-
 	const onChangeAlpha = (alpha: string) => {
 		const validAlpha = getAlphaValue(alpha);
-
 		setColor({
 			...color,
 			alpha: Number(validAlpha),
 		});
 	};
-
 	const onChangeHex = (hex: string) => {
 		setColor({
 			...color,
 			hex,
 		});
 	};
-
 	const onHandleSubmit = () => {
 		const rgba = tinycolor(color.hex[0] === "#" ? color.hex : `#${color.hex}`);
 		rgba.setAlpha(Number(color.alpha) / 100);
-
 		if (rgba && (color.alpha !== alpha || color.hex !== hex)) {
 			onChange({
 				hex: color.hex[0] === "#" ? color.hex : `#${color.hex}`,
@@ -69,14 +61,12 @@ const InputRgba: FC<TProps> = ({
 			});
 		}
 	};
-
 	useEffect(() => {
 		setColor({
 			hex,
 			alpha,
 		});
 	}, [hex, alpha]);
-
 	return (
 		<div
 			style={{
@@ -136,5 +126,4 @@ const InputRgba: FC<TProps> = ({
 		</div>
 	);
 };
-
 export default InputRgba;

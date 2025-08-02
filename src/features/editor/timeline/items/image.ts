@@ -5,16 +5,13 @@ import {
 	util,
 	Control,
 } from "@designcombo/timeline";
-
 interface ImageProps extends ResizableProps {
 	src: string;
 }
-
 class Image extends Resizable {
 	static type = "Image";
 	public src: string;
 	public hasSrc = true;
-
 	constructor(props: ImageProps) {
 		super(props);
 		this.id = props.id;
@@ -23,12 +20,10 @@ class Image extends Resizable {
 		this.tScale = props.tScale;
 		this.loadImage();
 	}
-
 	public _render(ctx: CanvasRenderingContext2D) {
 		super._render(ctx);
 		this.updateSelected(ctx);
 	}
-
 	public loadImage() {
 		util.loadImage(this.src).then((img) => {
 			const imgHeight = img.height;
@@ -43,13 +38,10 @@ class Image extends Resizable {
 			this.canvas?.requestRenderAll();
 		});
 	}
-
 	public setSrc(src: string) {
 		this.src = src;
 		this.loadImage();
 		this.canvas?.requestRenderAll();
 	}
- 
 }
-
 export default Image;

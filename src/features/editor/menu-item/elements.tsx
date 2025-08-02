@@ -13,12 +13,10 @@ import {
 import { generateId } from "@designcombo/timeline";
 import { ChevronLeft, ChevronRight, Ellipsis } from "lucide-react";
 import { useState } from "react";
-
 type VisualizerItem = {
 	label: string;
 	onClick?: () => void;
 };
-
 type VisualizerGroup = {
 	category: string;
 	label: string;
@@ -60,7 +58,6 @@ const STICKERS_TAGS = [
 		name: "Social",
 	},
 ];
-
 const VISUALIZERS_TAGS = [
 	{
 		id: "progress",
@@ -71,7 +68,6 @@ const VISUALIZERS_TAGS = [
 		name: "Sound Waves",
 	},
 ];
-
 const OPTIONS_LINEAL_BARS = [
 	{
 		label: "Lineal 1",
@@ -148,7 +144,6 @@ const OPTIONS_LINEAL_BARS = [
 		},
 	},
 ];
-
 const OPTIONS_WAVE_BARS = [
 	{
 		label: "Wave 1",
@@ -178,7 +173,6 @@ const OPTIONS_WAVE_BARS = [
 		},
 	},
 ];
-
 const OPTIONS_HILL_BARS = [
 	{
 		label: "Hill 1",
@@ -222,18 +216,14 @@ const OPTIONS_HILL_BARS = [
 		},
 	},
 ];
-
 export const Elements = () => {
 	const [selectedCategoryStickers, setSelectedCategoryStickers] = useState<
 		string | null
 	>(null);
-
 	const [activeAll, setActiveAll] = useState<ActiveAllState | null>(null);
-
 	const handleCategoryStickersClick = async (categoryId: string) => {
 		setSelectedCategoryStickers(categoryId);
 	};
-
 	const handleAllClick = async (type: string | null, all: string | null) => {
 		setActiveAll({ type, all });
 	};
@@ -244,7 +234,6 @@ export const Elements = () => {
 					<div className="text-text-primary flex h-12 flex-none items-center px-4 text-sm font-medium">
 						Elements
 					</div>
-
 					<ScrollArea className="flex-1 h-[calc(100%-98px)] max-w-full">
 						<div className="flex flex-col space-y-4">
 							<div className="px-4">
@@ -276,7 +265,6 @@ export const Elements = () => {
 									</div>
 								</HorizontalScroll>
 							</div>
-
 							<div className="flex flex-col">
 								<div className="text-text-primary flex h-12 flex-none items-center px-4 text-sm font-medium justify-between">
 									<div>Stickers</div>
@@ -288,7 +276,6 @@ export const Elements = () => {
 										<ChevronRight className="ml-1 h-4 w-4" />
 									</div>
 								</div>
-
 								<div className="px-4 flex gap-2">
 									<div className="w-16 h-16 bg-secondary rounded-lg flex items-center justify-center" />
 									<div className="w-16 h-16 bg-secondary rounded-lg flex items-center justify-center" />
@@ -296,7 +283,6 @@ export const Elements = () => {
 									<div className="w-16 h-16 bg-secondary rounded-lg flex items-center justify-center" />
 								</div>
 							</div>
-
 							{/* section shapes */}
 							<div className="flex flex-col">
 								<div className="text-text-primary flex h-12 flex-none items-center px-4 text-sm font-medium justify-between">
@@ -316,7 +302,6 @@ export const Elements = () => {
 									<div className="w-16 h-16 bg-secondary rounded-lg flex items-center justify-center" />
 								</div>
 							</div>
-
 							{/* section visualizers */}
 							<div className="flex flex-col">
 								<div className="text-text-primary flex h-12 flex-none items-center px-4 text-sm font-medium justify-between">
@@ -329,7 +314,6 @@ export const Elements = () => {
 										<ChevronRight className="ml-1 h-4 w-4" />
 									</div>
 								</div>
-
 								<div className="px-4 flex gap-2">
 									<div className="w-16 h-16 bg-secondary rounded-lg flex items-center justify-center" />
 									<div className="w-16 h-16 bg-secondary rounded-lg flex items-center justify-center" />
@@ -337,7 +321,6 @@ export const Elements = () => {
 									<div className="w-16 h-16 bg-secondary rounded-lg flex items-center justify-center" />
 								</div>
 							</div>
-
 							{/* section visualizers */}
 							<div className="flex flex-col">
 								<div className="text-text-primary flex h-12 flex-none items-center px-4 text-sm font-medium justify-between">
@@ -350,7 +333,6 @@ export const Elements = () => {
 										<ChevronRight className="ml-1 h-4 w-4" />
 									</div>
 								</div>
-
 								<div className="px-4 flex gap-2">
 									<div className="w-16 h-16 bg-secondary rounded-lg flex items-center justify-center" />
 									<div className="w-16 h-16 bg-secondary rounded-lg flex items-center justify-center" />
@@ -369,7 +351,6 @@ export const Elements = () => {
 		</>
 	);
 };
-
 const ControlAllItems: React.FC<ControlAllItemsProps> = ({
 	type,
 	handleAllClick,
@@ -385,7 +366,6 @@ const ControlAllItems: React.FC<ControlAllItemsProps> = ({
 		</>
 	);
 };
-
 const AllVisualizers = ({
 	handleAllClick,
 	type,
@@ -398,7 +378,6 @@ const AllVisualizers = ({
 	const handleCategoryVisualizersClick = async (categoryId: string | null) => {
 		setSelectedCategoryVisualizers(categoryId);
 	};
-
 	const handleAddLinealAudioBars = (details: any) => {
 		dispatch(ADD_LINEAL_AUDIO_BARS, {
 			payload: {
@@ -431,7 +410,6 @@ const AllVisualizers = ({
 			options: {},
 		});
 	};
-
 	const handleAddWaveAudioBars = (details: any) => {
 		dispatch(ADD_WAVE_AUDIO_BARS, {
 			payload: {
@@ -446,7 +424,6 @@ const AllVisualizers = ({
 			options: {},
 		});
 	};
-
 	const handleAddHillAudioBars = (details: any) => {
 		dispatch(ADD_HILL_AUDIO_BARS, {
 			payload: {
@@ -461,7 +438,6 @@ const AllVisualizers = ({
 			options: {},
 		});
 	};
-
 	const visualizerGroups: VisualizerGroup[] = [
 		{
 			category: "progress",
@@ -491,7 +467,6 @@ const AllVisualizers = ({
 			],
 		},
 	];
-
 	const renderItems = (group: (typeof visualizerGroups)[0]) => (
 		<div className="flex flex-wrap gap-4">
 			{group.items.map((item, idx) => (
@@ -505,7 +480,6 @@ const AllVisualizers = ({
 			))}
 		</div>
 	);
-
 	const getHeaderTitle = (typeAll: string) => {
 		switch (typeAll) {
 			case "progress":
@@ -516,7 +490,6 @@ const AllVisualizers = ({
 				return "Visualizers";
 		}
 	};
-
 	const selectedGroup =
 		type.all !== "all"
 			? visualizerGroups.find((group) => group.category === type.all)
@@ -538,7 +511,6 @@ const AllVisualizers = ({
 					{getHeaderTitle(type.all || "")}
 				</div>
 			</div>
-
 			{type.all === "all" && (
 				<>
 					<div className="px-4">
@@ -580,7 +552,6 @@ const AllVisualizers = ({
 							</div>
 						</HorizontalScroll>
 					</div>
-
 					<Separator className="mb-4 mt-2" />
 				</>
 			)}

@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { ThemeToggle } from "@/components/theme-toggle";
-
 import type StateManager from "@designcombo/state";
 import { generateId } from "@designcombo/timeline";
 import type { IDesign } from "@designcombo/types";
@@ -29,10 +28,8 @@ import {
 	useIsMediumScreen,
 	useIsSmallScreen,
 } from "@/hooks/use-media-query";
-
 import { LogoIcons } from "@/components/shared/logos";
 import Link from "next/link";
-
 export default function Navbar({
 	user,
 	stateManager,
@@ -52,35 +49,27 @@ export default function Navbar({
 	const isLargeScreen = useIsLargeScreen();
 	const isMediumScreen = useIsMediumScreen();
 	const isSmallScreen = useIsSmallScreen();
-
 	const handleUndo = () => {
 		dispatch(HISTORY_UNDO);
 	};
-
 	const handleRedo = () => {
 		dispatch(HISTORY_REDO);
 	};
-
 	const handleCreateProject = async () => {};
-
 	// Create a debounced function for setting the project name
 	const debouncedSetProjectName = useCallback(
 		debounce((name: string) => {
-			console.log("Debounced setProjectName:", name);
 			setProjectName(name);
 		}, 2000), // 2 seconds delay
 		[],
 	);
-
 	// Update the debounced function whenever the title changes
 	useEffect(() => {
 		debouncedSetProjectName(title);
 	}, [title, debouncedSetProjectName]);
-
 	const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setTitle(e.target.value);
 	};
-
 	return (
 		<div
 			style={{
@@ -90,12 +79,10 @@ export default function Navbar({
 			className="bg-muted pointer-events-none flex h-11 items-center border-b border-border/80 px-2"
 		>
 			<DownloadProgressModal />
-
 			<div className="flex items-center gap-2">
 				<div className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-md text-foreground">
 					<LogoIcons.scenify />
 				</div>
-
 				<div className=" pointer-events-auto flex h-10 items-center px-1.5">
 					<Button
 						onClick={handleUndo}
@@ -115,7 +102,6 @@ export default function Navbar({
 					</Button>
 				</div>
 			</div>
-
 			<div className="flex h-11 items-center justify-center gap-2">
 				{!isSmallScreen && (
 					<div className=" pointer-events-auto flex h-10 items-center gap-2 rounded-md px-2.5 text-muted-foreground">
@@ -135,7 +121,6 @@ export default function Navbar({
 					</span>
 				</div>
 			</div>
-
 			<div className="flex h-11 items-center justify-end gap-2">
 				<div className=" pointer-events-auto flex h-10 items-center gap-2 rounded-md px-2.5">
 					<ThemeToggle />
@@ -155,30 +140,25 @@ export default function Navbar({
 					>
 						Try PRO
 					</Button>
-
 					<DownloadPopover stateManager={stateManager} />
 				</div>
 			</div>
 		</div>
 	);
 }
-
 const DownloadPopover = ({ stateManager }: { stateManager: StateManager }) => {
 	const isMediumScreen = useIsMediumScreen();
 	const { actions, exportType } = useDownloadState();
 	const [isExportTypeOpen, setIsExportTypeOpen] = useState(false);
 	const [open, setOpen] = useState(false);
-
 	const handleExport = () => {
 		const data: IDesign = {
 			id: generateId(),
 			...stateManager.getState(),
 		};
-
 		actions.setState({ payload: data });
 		actions.startExport();
 	};
-
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
 			<PopoverTrigger asChild>
@@ -195,7 +175,6 @@ const DownloadPopover = ({ stateManager }: { stateManager: StateManager }) => {
 				className="bg-sidebar z-[250] flex w-60 flex-col gap-4"
 			>
 				<Label>Export settings</Label>
-
 				<Popover open={isExportTypeOpen} onOpenChange={setIsExportTypeOpen}>
 					<PopoverTrigger asChild>
 						<Button className="w-full justify-between" variant="outline">
@@ -224,7 +203,6 @@ const DownloadPopover = ({ stateManager }: { stateManager: StateManager }) => {
 						</div>
 					</PopoverContent>
 				</Popover>
-
 				<div>
 					<Button onClick={handleExport} className="w-full">
 						Export
@@ -234,20 +212,17 @@ const DownloadPopover = ({ stateManager }: { stateManager: StateManager }) => {
 		</Popover>
 	);
 };
-
 interface ResizeOptionProps {
 	label: string;
 	icon: string;
 	value: ResizeValue;
 	description: string;
 }
-
 interface ResizeValue {
 	width: number;
 	height: number;
 	name: string;
 }
-
 const RESIZE_OPTIONS: ResizeOptionProps[] = [
 	{
 		label: "16:9",
@@ -280,7 +255,6 @@ const RESIZE_OPTIONS: ResizeOptionProps[] = [
 		},
 	},
 ];
-
 const ResizeVideo = () => {
 	const handleResize = (options: ResizeValue) => {
 		dispatch(DESIGN_RESIZE, {
@@ -314,7 +288,6 @@ const ResizeVideo = () => {
 		</Popover>
 	);
 };
-
 const ResizeOption = ({
 	label,
 	icon,

@@ -1,9 +1,7 @@
 import { Loader2 } from "lucide-react";
-
 interface ImageLoadingProps {
 	message?: string;
 }
-
 export function ImageLoading({
 	message = "Loading images...",
 }: ImageLoadingProps) {

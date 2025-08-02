@@ -12,7 +12,6 @@ export const getTargetControls = (targetType: string): string[] => {
 			return ["nw", "ne", "sw", "se"];
 	}
 };
-
 interface ITargetAbles {
 	rotatable: boolean;
 	resizable: boolean;
@@ -21,7 +20,6 @@ interface ITargetAbles {
 	draggable: boolean;
 	snappable: boolean;
 }
-
 export const getTargetAbles = (targetType: string): ITargetAbles => {
 	switch (targetType) {
 		case "text":
@@ -57,7 +55,6 @@ export const getTargetAbles = (targetType: string): ITargetAbles => {
 				resizable: false,
 				scalable: true,
 				keepRatio: true,
-
 				draggable: true,
 				snappable: true,
 			};
@@ -72,20 +69,17 @@ export const getTargetAbles = (targetType: string): ITargetAbles => {
 			};
 	}
 };
-
 export const getTypeFromClassName = (input: string): string | null => {
 	const regex = /designcombo-scene-item-type-([^ ]+)/;
 	const match = input.match(regex);
 	return match ? match[1] : null;
 };
-
 export interface SelectionInfo {
 	targets: HTMLElement[];
 	layerType: string | null;
 	ables: ITargetAbles;
 	controls: string[];
 }
-
 export const emptySelection: SelectionInfo = {
 	targets: [],
 	layerType: null,
@@ -99,10 +93,8 @@ export const emptySelection: SelectionInfo = {
 	},
 	controls: [],
 };
-
 export const getSelectionByIds = (ids: string[]): SelectionInfo => {
 	if (!ids || ids.length === 0) return emptySelection;
-
 	const targets = ids
 		.map((id) => {
 			if (!id) return null;
@@ -116,7 +108,6 @@ export const getSelectionByIds = (ids: string[]): SelectionInfo => {
 			const targetType = getTypeFromClassName(target.className);
 			return targetType !== "audio";
 		});
-
 	if (targets.length === 0) return emptySelection;
 	if (targets.length === 1) {
 		const target = targets[0];
@@ -126,7 +117,6 @@ export const getSelectionByIds = (ids: string[]): SelectionInfo => {
 		const controls = getTargetControls(targetType);
 		return { targets: [target], layerType: targetType, ables, controls };
 	}
-	
 	return {
 		targets,
 		layerType: "group",
@@ -134,7 +124,6 @@ export const getSelectionByIds = (ids: string[]): SelectionInfo => {
 		controls: [],
 	};
 };
-
 export const getTargetById = (id: string): HTMLElement | null => {
 	const element = document.querySelector<HTMLElement>(
 		`.designcombo-scene-item.id-${id}`,

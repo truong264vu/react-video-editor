@@ -8,7 +8,6 @@ import { Plus, ChevronLeft, ChevronRight, Trash2, Download, Video } from "lucide
 import { cn } from "@/lib/utils";
 import { dispatch } from "@designcombo/events";
 import { HISTORY_UNDO, HISTORY_REDO } from "@designcombo/state";
-
 const SceneHorizontalList: React.FC = () => {
 	const {
 		sceneStates,
@@ -19,22 +18,14 @@ const SceneHorizontalList: React.FC = () => {
 		getCurrentSceneState,
 		size
 	} = useStore();
-
 	// Get scene IDs from sceneStates
 	const sceneIds = Object.keys(sceneStates);
-	console.log('Current sceneIds:', sceneIds);
-	console.log('Current sceneStates:', sceneStates);
-	console.log('Current sceneId from store:', currentSceneId);
-
 	const thumbnailContainerRef = useRef<HTMLDivElement>(null);
 	const [scrollPosition, setScrollPosition] = useState(0);
-
 	// Get current scene index
 	const currentIndex = sceneIds.indexOf(currentSceneId);
 	const totalScenes = sceneIds.length;
-
 	const handleAddScene = () => {
-		console.log('Add scene button clicked');
 		try {
 			// Save current state for undo
 			const currentState = {
@@ -43,28 +34,18 @@ const SceneHorizontalList: React.FC = () => {
 				trackItemsMap: useStore.getState().trackItemsMap,
 				activeIds: useStore.getState().activeIds
 			};
-
-			console.log('Current state before adding:', currentState);
-
 			// Add scene
 			addScene();
-
 			// Force a small delay to ensure state is updated
 			setTimeout(() => {
 				// Get new state after adding
 				const newState = useStore.getState();
-				console.log('New state after adding (delayed):', newState);
-				console.log('New sceneStates keys:', Object.keys(newState.sceneStates));
-
 				// Don't dispatch undo action immediately - let the state settle
 				// The undo/redo will be handled by the hook when needed
-				console.log('Scene added successfully');
 			}, 100);
 		} catch (error) {
-			console.error('Error adding scene:', error);
 		}
 	};
-
 	const handleRemoveScene = (sceneId: string) => {
 		try {
 			// Save current state for undo
@@ -74,13 +55,10 @@ const SceneHorizontalList: React.FC = () => {
 				trackItemsMap: useStore.getState().trackItemsMap,
 				activeIds: useStore.getState().activeIds
 			};
-
 			// Remove scene
 			removeScene(sceneId);
-
 			// Get new state after removing
 			const newState = useStore.getState();
-
 			// Dispatch undo action to save the operation
 			dispatch(HISTORY_UNDO, {
 				payload: {
@@ -91,34 +69,26 @@ const SceneHorizontalList: React.FC = () => {
 				}
 			});
 		} catch (error) {
-			console.error('Error removing scene:', error);
 		}
 	};
-
 	const handleThumbnailScroll = (direction: 'left' | 'right') => {
 		if (!thumbnailContainerRef.current) return;
-		
 		const container = thumbnailContainerRef.current;
 		const scrollAmount = 300; // Increased scroll amount for better UX
-		
 		if (direction === 'left') {
 			container.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
 		} else {
 			container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
 		}
 	};
-
 	// Auto-scroll to active scene when it changes
 	React.useEffect(() => {
 		if (!thumbnailContainerRef.current || totalScenes <= 1) return;
-		
 		const container = thumbnailContainerRef.current;
 		const activeElement = container.querySelector(`[data-scene-id="${currentSceneId}"]`) as HTMLElement;
-		
 		if (activeElement) {
 			const containerRect = container.getBoundingClientRect();
 			const elementRect = activeElement.getBoundingClientRect();
-			
 			// Check if active element is outside visible area
 			if (elementRect.left < containerRect.left || elementRect.right > containerRect.right) {
 				activeElement.scrollIntoView({
@@ -129,14 +99,10 @@ const SceneHorizontalList: React.FC = () => {
 			}
 		}
 	}, [currentSceneId, totalScenes]);
-
 	const handleSceneClick = (sceneId: string) => {
-		console.log('Scene clicked:', sceneId);
-		
 		// Add a longer delay to ensure proper state transition and element rendering
 		setTimeout(() => {
 			switchScene(sceneId);
-			
 			// Force a re-render after scene switch
 			setTimeout(() => {
 				// Trigger a small state update to force re-render
@@ -147,10 +113,8 @@ const SceneHorizontalList: React.FC = () => {
 			}, 50);
 		}, 50);
 	};
-
 	// Get current scene state for main display
 	const currentSceneState = sceneStates[currentSceneId];
-
 	return (
 		<div className="flex flex-col h-full">
 			{/* Main Scene Display - Large */}
@@ -165,7 +129,6 @@ const SceneHorizontalList: React.FC = () => {
 					/>
 				</div>
 			</div>
-
 			{/* Thumbnail Strip - Small */}
 			{totalScenes > 1 && (
 				<div className="h-24 bg-background/50 backdrop-blur-sm border-t border-border/80 relative">
@@ -183,7 +146,6 @@ const SceneHorizontalList: React.FC = () => {
 								<ChevronLeft className="h-4 w-4" />
 							</Button>
 						)}
-
 						{/* Thumbnails Container with fixed width */}
 						<div className="flex-1 overflow-hidden max-w-[calc(100vw-772px)] m-auto">
 							<div
@@ -197,7 +159,6 @@ const SceneHorizontalList: React.FC = () => {
 								{sceneIds.map((sceneId: string, index: number) => {
 									const sceneState = sceneStates[sceneId];
 									const isActive = sceneId === currentSceneId;
-									
 									return (
 										<div
 											key={sceneId}
@@ -220,14 +181,12 @@ const SceneHorizontalList: React.FC = () => {
 													disableInteractions={true}
 												/>
 											</div>
-
 											{/* Scene Number Overlay */}
 											<div className="absolute top-1 left-1 bg-background/80 backdrop-blur-sm rounded px-1 py-0.5">
 												<span className="text-xs font-medium text-foreground">
 													{index + 1}
 												</span>
 											</div>
-
 											{/* Remove Button Overlay */}
 											<Button
 												size="sm"
@@ -249,7 +208,6 @@ const SceneHorizontalList: React.FC = () => {
 											>
 												<Trash2 className="h-3 w-3" />
 											</Button>
-
 											{/* Active Indicator */}
 											{isActive && (
 												<div className="absolute bottom-1 left-1 right-1 h-1 bg-primary rounded-full" />
@@ -259,7 +217,6 @@ const SceneHorizontalList: React.FC = () => {
 								})}
 							</div>
 						</div>
-
 						{/* Scroll Right Button */}
 						{totalScenes > 3 && (
 							<Button
@@ -275,7 +232,6 @@ const SceneHorizontalList: React.FC = () => {
 					</div>
 				</div>
 			)}
-
 			{/* Control Bar */}
 			<div className="flex items-center justify-center gap-2 p-3 bg-background/50 backdrop-blur-sm border-t border-border/80">
 				{/* Scene Navigation - Only show when multiple scenes exist */}
@@ -294,11 +250,9 @@ const SceneHorizontalList: React.FC = () => {
 						>
 							<ChevronLeft className="h-4 w-4" />
 						</Button>
-
 						<div className="text-xs text-muted-foreground px-2 min-w-[60px] text-center">
 							{currentIndex + 1} / {totalScenes}
 						</div>
-
 						<Button
 							size="sm"
 							variant="ghost"
@@ -312,11 +266,9 @@ const SceneHorizontalList: React.FC = () => {
 						>
 							<ChevronRight className="h-4 w-4" />
 						</Button>
-
 						<div className="w-px h-4 bg-border mx-2" />
 					</>
 				)}
-
 				{/* Add Scene Button */}
 				<Button
 					size="sm"
@@ -325,7 +277,6 @@ const SceneHorizontalList: React.FC = () => {
 					onClick={(e) => {
 						e.preventDefault();
 						e.stopPropagation();
-						console.log('Button clicked directly');
 						handleAddScene();
 					}}
 					title="Add Scene"
@@ -333,7 +284,6 @@ const SceneHorizontalList: React.FC = () => {
 				>
 					<Plus className="h-4 w-4" />
 				</Button>
-
 				{/* Delete Current Scene Button */}
 				<>
 					<div className="w-px h-4 bg-border mx-2" />
@@ -357,25 +307,20 @@ const SceneHorizontalList: React.FC = () => {
 						<Trash2 className="h-4 w-4" />
 					</Button>
 				</>
-
 				<div className="w-px h-4 bg-border mx-2" />
-
 				{/* Export Buttons */}
 				<Button
 					size="sm"
 					variant="ghost"
 					className="h-8 w-8 p-0"
-					onClick={() => console.log("Export Images")}
 					title="Export Images"
 				>
 					<Download className="h-4 w-4" />
 				</Button>
-
 				<Button
 					size="sm"
 					variant="ghost"
 					className="h-8 w-8 p-0"
-					onClick={() => console.log("Export Video")}
 					title="Export Video"
 				>
 					<Video className="h-4 w-4" />
@@ -384,5 +329,4 @@ const SceneHorizontalList: React.FC = () => {
 		</div>
 	);
 };
-
 export default SceneHorizontalList; 

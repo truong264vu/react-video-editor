@@ -5,7 +5,6 @@ import Dropzone, {
 } from "react-dropzone";
 import { cn } from "@/lib/utils";
 import { PlusIcon } from "lucide-react";
-
 interface DroppableProps extends React.HTMLAttributes<HTMLDivElement> {
 	onValueChange?: (files: File[]) => void;
 	accept?: DropzoneProps["accept"];
@@ -15,7 +14,6 @@ interface DroppableProps extends React.HTMLAttributes<HTMLDivElement> {
 	disabled?: boolean;
 	children?: React.ReactNode;
 }
-
 export function Droppable(props: DroppableProps) {
 	const {
 		onValueChange,
@@ -30,20 +28,16 @@ export function Droppable(props: DroppableProps) {
 		children,
 		...dropzoneProps
 	} = props;
-
 	const onDrop = React.useCallback(
 		(acceptedFiles: File[], rejectedFiles: FileRejection[]) => {
-			console.warn(rejectedFiles);
 			if (!multiple && maxFileCount === 1 && acceptedFiles.length > 1) {
 				// toast.error("Cannot upload more than 1 file at a time");
 				return;
 			}
 			onValueChange?.(acceptedFiles);
 		},
-
 		[maxFileCount, multiple],
 	);
-
 	return (
 		<Dropzone
 			onDrop={onDrop}

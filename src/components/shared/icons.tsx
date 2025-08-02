@@ -53,11 +53,8 @@ import {
 	ChevronsUp,
 	Volume2,
 	ShapesIcon,
-	
 } from "lucide-react";
-
 export type Icon = LucideIcon;
-
 export const Icons = {
 	add: Plus,
 	audio: MusicIcon,
@@ -129,7 +126,6 @@ export const Icons = {
 	outline: LaptopMinimal,
 	basic: GalleryVertical,
 	speed: ChevronsUp,
-
 	volume: Volume2,
 	elements: ({ ...props }: LucideProps) => (
 		<svg
@@ -183,7 +179,6 @@ export const Icons = {
 	smart: WandSparkles,
 	spinner: Loader2,
 	sun: SunMedium,
-
 	gitHubFill: ({ ...props }: LucideProps) => (
 		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" {...props}>
 			<path
@@ -192,7 +187,6 @@ export const Icons = {
 			/>
 		</svg>
 	),
-
 	google: ({ ...props }: LucideProps) => (
 		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" {...props}>
 			<path
@@ -219,7 +213,6 @@ export const Icons = {
 			</g>
 		</svg>
 	),
-
 	trash: Trash,
 	templates: ({ ...props }: LucideProps) => (
 		<svg
@@ -242,7 +235,6 @@ export const Icons = {
 		</svg>
 	),
 	text: Type,
-
 	twitter: ({ ...props }: LucideProps) => (
 		<svg
 			xmlns="http://www.w3.org/2000/svg"
@@ -278,11 +270,9 @@ export const Icons = {
 		</svg>
 	),
 	warning: AlertTriangle,
-
 	upload: UploadIcon,
 	video: VideoIcon,
 	voiceOver: AudioLinesIcon,
-
 	radix: (props: LucideProps) => (
 		<svg viewBox="0 0 25 25" fill="none" {...props}>
 			<path
@@ -341,7 +331,6 @@ export const Icons = {
 			/>
 		</svg>
 	),
-
 	apple: (props: LucideProps) => (
 		<svg role="img" viewBox="0 0 24 24" {...props}>
 			<path

@@ -7,5 +7,4 @@ const Smart = () => {
 		</div>
 	);
 };
-
 export default Smart;

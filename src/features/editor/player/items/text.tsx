@@ -2,7 +2,6 @@ import { IText } from "@designcombo/types";
 import { BaseSequence, SequenceItemOptions } from "../base-sequence";
 import { calculateTextStyles } from "../styles";
 import MotionText from "../motion-text";
-
 export default function Text({
 	item,
 	options,
@@ -12,19 +11,7 @@ export default function Text({
 }) {
 	const { handleTextChange, onTextBlur, fps, editableTextId } = options;
 	const { id, details, animations } = item as IText;
-
 	const isEditable = editableTextId === id;
-	
-	// Debug logging
-	if (editableTextId) {
-		console.log('Text component debug:', {
-			id,
-			editableTextId,
-			isEditable,
-			text: `${details.text?.substring(0, 20)}...`
-		});
-	}
-
 	const children = (
 		<MotionText
 			key={id}

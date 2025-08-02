@@ -21,24 +21,18 @@ import CropModal from "./crop-modal/crop-modal";
 import useDataState from "./store/use-data-state";
 import { FONTS } from "./data/fonts";
 import FloatingControl from "./control-item/floating-controls/floating-control";
-
 import { dispatch } from "@designcombo/events";
 import MenuListHorizontal from "./menu-list-horizontal";
 import { useIsLargeScreen } from "@/hooks/use-media-query";
 import { ITrackItem } from "@designcombo/types";
 import useLayoutStore from "./store/use-layout-store";
 import ControlItemHorizontal from "./control-item-horizontal";
-
 import useUpdateAnsestors from "./hooks/use-update-ansestors";
 import { useSceneUndoRedo } from "./hooks/use-scene-undo-redo";
-import { SceneTextTest } from "./components/scene-text-test";
 import { useStateManagerEvents } from "./hooks/use-state-manager-events";
-
 // Using unified StateManager from store
-
 const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 	const [projectName, setProjectName] = useState<string>("Untitled video");
-	
 	// Multi-scene state from timeline store
 	const { 
 		playerRef,
@@ -54,7 +48,6 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 		getCurrentSceneState,
 		stateManager
 	} = useStore();
-	
 	const sceneRef = useRef<SceneRef>(null);
 	const [loaded, setLoaded] = useState(false);
 	const [trackItem, setTrackItem] = useState<ITrackItem | null>(null);
@@ -65,18 +58,13 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 		setTypeControlItem,
 	} = useLayoutStore();
 	const isLargeScreen = useIsLargeScreen();
-
 	const { setCompactFonts, setFonts } = useDataState();
-	
 	// Get current scene data from timeline store
 	const currentSceneState = getCurrentSceneState();
-	
 	// Get scene IDs for navigation
 	const sceneIds = Object.keys(sceneStates);
 	const timelineSceneIndex = sceneIds.indexOf(currentSceneId);
-
 	// No longer need to initialize StateManager per scene - using unified StateManager
-
 	useEffect(() => {
 		if (tempId) {
 			const fetchVideoJson = async () => {
@@ -88,18 +76,16 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 						throw new Error(`HTTP error! status: ${response.status}`);
 					}
 					const data = await response.json();
-
 					const payload = data.videoJson.json;
 					if (payload) {
 						dispatch(DESIGN_LOAD, { payload });
 					}
 				} catch (error) {
-					console.error("Error fetching video JSON:", error);
+					// Error fetching video JSON
 				}
 			};
 			fetchVideoJson();
 		}
-
 		if (id) {
 			const fetchSceneById = async () => {
 				try {
@@ -108,29 +94,23 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 						throw new Error(`HTTP error! status: ${response.status}`);
 					}
 					const data = await response.json();
-					console.log("Fetched scene data:", data);
-
 					if (data.success && data.scene) {
 						// Set project name if available
 						if (data.project?.name) {
 							setProjectName(data.project.name);
 						}
-
 						// Load the scene content into the editor
 						if (data.scene.content) {
 							dispatch(DESIGN_LOAD, { payload: data.scene.content });
 						}
-					} else {
-						console.error("Failed to fetch scene:", data.error);
 					}
 				} catch (error) {
-					console.error("Error fetching scene by ID:", error);
+					// Error fetching scene by ID
 				}
 			};
 			fetchSceneById();
 		}
 	}, [id, tempId]);
-
 	useEffect(() => {
 		if (currentSceneState && playerRef) {
 			// Load scene state from timeline store
@@ -141,7 +121,6 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 			dispatch(DESIGN_LOAD, { payload: sceneData });
 		}
 	}, [currentSceneId, playerRef, currentSceneState]);
-
 	// Load current scene state when switching scenes
 	const prevSceneIdRef = useRef(currentSceneId);
 	useEffect(() => {
@@ -154,16 +133,12 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 			prevSceneIdRef.current = currentSceneId;
 		}
 	}, [currentSceneId, currentSceneState]);
-	
 	// Auto-save is now handled in store's setState method
-	
 	// Clear activeIds is now handled in scene switching logic
-
 	useEffect(() => {
 		setCompactFonts(getCompactFontData(FONTS));
 		setFonts(FONTS);
 	}, []);
-
 	useEffect(() => {
 		loadFonts([
 			{
@@ -172,7 +147,6 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 			},
 		]);
 	}, []);
-
 	useEffect(() => {
 		if (activeIds.length === 1) {
 			const [id] = activeIds;
@@ -188,29 +162,23 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 			setLayoutTrackItem(null);
 		}
 	}, [activeIds, trackItemsMap, transitionsMap]);
-
 	useEffect(() => {
 		setFloatingControl("");
 		setLabelControlItem("");
 		setTypeControlItem("");
 	}, [isLargeScreen]);
-
 	useEffect(() => {
 		setLoaded(true);
 	}, []);
-
 	// Add text editing hook
 	useUpdateAnsestors({
 		playing: false, // We're not playing in edit mode
 		playerRef: playerRef,
 	});
-
 	// Add scene undo/redo hook
 	useSceneUndoRedo();
-	
 	// Initialize StateManager events for unified StateManager
 	useStateManagerEvents(stateManager);
-
 	return (
 		<div className="flex h-screen w-screen flex-col">
 			<Navbar
@@ -253,14 +221,8 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 				{!isLargeScreen && !trackItem && loaded && <MenuListHorizontal />}
 				{!isLargeScreen && trackItem && <ControlItemHorizontal />}
 				<ControlItem />
-				
-				{/* Scene Text Test - For Testing */}
-				{isLargeScreen && currentSceneId && (
-					<SceneTextTest sceneId={currentSceneId} />
-				)}
 			</div>
 		</div>
 	);
 };
-
 export default Editor;

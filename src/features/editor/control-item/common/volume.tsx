@@ -1,8 +1,6 @@
 import { Input } from "@/components/ui/input";
-
 import { Slider } from "@/components/ui/slider";
 import { useEffect, useState } from "react";
-
 const Volume = ({
 	value,
 	onChange,
@@ -12,12 +10,10 @@ const Volume = ({
 }) => {
 	// Create local state to manage opacity
 	const [localValue, setLocalValue] = useState(value);
-
 	// Update local state when prop value changes
 	useEffect(() => {
 		setLocalValue(value);
 	}, [value]);
-
 	return (
 		<div className="flex gap-2">
 			<div className="flex flex-1 items-center text-sm text-muted-foreground">
@@ -59,5 +55,4 @@ const Volume = ({
 		</div>
 	);
 };
-
 export default Volume;

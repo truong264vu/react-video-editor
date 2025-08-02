@@ -11,12 +11,10 @@ import { Button } from "@/components/ui/button";
 import { Search, Loader2 } from "lucide-react";
 import { usePexelsImages } from "@/hooks/use-pexels-images";
 import { ImageLoading } from "@/components/ui/image-loading";
-
 export const Images = () => {
 	// const isDraggingOverTimeline = useIsDraggingOverTimeline(); // XÓA
 	const isDraggingOverTimeline = false; // Đơn giản hóa
 	const [searchQuery, setSearchQuery] = useState("");
-
 	const {
 		images: pexelsImages,
 		loading: pexelsLoading,
@@ -29,12 +27,10 @@ export const Images = () => {
 		loadCuratedImagesAppend,
 		clearImages,
 	} = usePexelsImages();
-
 	// Load curated images on component mount
 	useEffect(() => {
 		loadCuratedImages();
 	}, [loadCuratedImages]);
-
 	const handleAddImage = (payload: Partial<IImage>) => {
 		const id = generateId();
 		dispatch(ADD_ITEMS, {
@@ -56,25 +52,21 @@ export const Images = () => {
 			},
 		});
 	};
-
 	const handleSearch = async () => {
 		if (!searchQuery.trim()) {
 			await loadCuratedImages();
 			return;
 		}
-
 		try {
 			await searchImages(searchQuery);
 		} finally {
 		}
 	};
-
 	const handleKeyPress = (e: React.KeyboardEvent) => {
 		if (e.key === "Enter") {
 			handleSearch();
 		}
 	};
-
 	const handleLoadMore = () => {
 		if (hasNextPage) {
 			if (searchQuery.trim()) {
@@ -84,16 +76,13 @@ export const Images = () => {
 			}
 		}
 	};
-
 	const handleClearSearch = () => {
 		setSearchQuery("");
 		clearImages();
 		loadCuratedImages();
 	};
-
 	// Use Pexels images if available, otherwise fall back to static images
 	const displayImages = pexelsImages;
-
 	return (
 		<div className="flex flex-1 flex-col">
 			<div className="text-text-primary flex h-12 flex-none items-center px-4 text-sm font-medium">
@@ -133,7 +122,6 @@ export const Images = () => {
 					</Button>
 				)}
 			</div>
-
 			{pexelsError && (
 				<div className="px-4 pb-2">
 					<div className="text-sm text-red-500 bg-red-50 dark:bg-red-950/20 p-2 rounded">
@@ -141,7 +129,6 @@ export const Images = () => {
 					</div>
 				</div>
 			)}
-
 			<ScrollArea className="flex-1 lg:max-h-[calc(100%-125px)] max-h-[500px]">
 				<div className="masonry-sm px-4">
 					{displayImages.map((image, index) => {
@@ -180,7 +167,6 @@ export const Images = () => {
 		</div>
 	);
 };
-
 const ImageItem = ({
 	handleAddImage,
 	image,
@@ -199,7 +185,6 @@ const ImageItem = ({
 		}),
 		[image.preview],
 	);
-
 	return (
 		<Draggable
 			data={image}

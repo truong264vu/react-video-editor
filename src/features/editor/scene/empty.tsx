@@ -3,21 +3,18 @@ import { useEffect, useRef, useState } from "react";
 import { Droppable } from "@/components/ui/droppable";
 import { PlusIcon } from "lucide-react";
 import { DroppableArea } from "./droppable";
-
 const SceneEmpty = () => {
 	const [isLoading, setIsLoading] = useState(true);
 	const containerRef = useRef<HTMLDivElement>(null);
 	const [isDraggingOver, setIsDraggingOver] = useState(false);
 	const [desiredSize, setDesiredSize] = useState({ width: 0, height: 0 });
 	const { size } = useStore();
-
 	useEffect(() => {
 		const container = containerRef.current!;
 		const PADDING = 96;
 		const containerHeight = container.clientHeight - PADDING;
 		const containerWidth = container.clientWidth - PADDING;
 		const { width, height } = size;
-
 		const desiredZoom = Math.min(
 			containerWidth / width,
 			containerHeight / height,
@@ -28,11 +25,8 @@ const SceneEmpty = () => {
 		});
 		setIsLoading(false);
 	}, [size]);
-
 	const onSelectFiles = (files: File[]) => {
-		console.log({ files });
 	};
-
 	return (
 		<div ref={containerRef} className="absolute z-50 flex h-full w-full flex-1">
 			{!isLoading ? (
@@ -74,5 +68,4 @@ const SceneEmpty = () => {
 		</div>
 	);
 };
-
 export default SceneEmpty;

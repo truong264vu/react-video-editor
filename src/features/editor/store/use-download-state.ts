@@ -4,7 +4,6 @@ interface Output {
 	url: string;
 	type: string;
 }
-
 interface DownloadState {
 	projectId: string;
 	exporting: boolean;
@@ -24,9 +23,7 @@ interface DownloadState {
 		setDisplayProgressModal: (displayProgressModal: boolean) => void;
 	};
 }
-
 //const baseUrl = "https://api.combo.sh/v1";
-
 export const useDownloadState = create<DownloadState>((set, get) => ({
 	projectId: "",
 	exporting: false,
@@ -46,12 +43,9 @@ export const useDownloadState = create<DownloadState>((set, get) => ({
 			try {
 				// Set exporting to true at the start
 				set({ exporting: true, displayProgressModal: true });
-
 				// Assume payload to be stored in the state for POST request
 				const { payload } = get();
-
 				if (!payload) throw new Error("Payload is not defined");
-
 				// Step 1: POST request to start rendering
 				const response = await fetch(`/api/render`, {
 					method: "POST",
@@ -67,12 +61,9 @@ export const useDownloadState = create<DownloadState>((set, get) => ({
 						},
 					}),
 				});
-
 				if (!response.ok) throw new Error("Failed to submit export request.");
-
 				const jobInfo = await response.json();
 				const videoId = jobInfo.video.id;
-
 				// Step 2 & 3: Polling for status updates
 				const checkStatus = async () => {
 					const statusResponse = await fetch(`/api/render/${videoId}`, {
@@ -80,25 +71,19 @@ export const useDownloadState = create<DownloadState>((set, get) => ({
 							"Content-Type": "application/json",
 						},
 					});
-
 					if (!statusResponse.ok)
 						throw new Error("Failed to fetch export status.");
-
 					const statusInfo = await statusResponse.json();
 					const { status, progress, url } = statusInfo.video;
-
 					set({ progress });
-
 					if (status === "COMPLETED") {
 						set({ exporting: false, output: { url, type: get().exportType } });
 					} else if (status === "PENDING") {
 						setTimeout(checkStatus, 2500);
 					}
 				};
-
 				checkStatus();
 			} catch (error) {
-				console.error(error);
 				set({ exporting: false });
 			}
 		},

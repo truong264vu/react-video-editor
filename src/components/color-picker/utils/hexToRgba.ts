@@ -4,7 +4,6 @@ export default (hexVal: string, opacityVal: number) => {
 	let r;
 	let g;
 	let b;
-
 	if (hex.length === 6) {
 		r = parseInt(hex.substring(0, 2), 16);
 		g = parseInt(hex.substring(2, 4), 16);
@@ -17,6 +16,5 @@ export default (hexVal: string, opacityVal: number) => {
 		g = parseInt(gd, 16);
 		b = parseInt(bd, 16);
 	}
-
 	return "rgba(" + r + ", " + g + ", " + b + ", " + opacity / 100 + ")";
 };

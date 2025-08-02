@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/drawer";
 import { MenuItem } from "./menu-item/menu-item";
 import { useIsLargeScreen } from "@/hooks/use-media-query";
-
 // Define menu items configuration for better maintainability
 const MENU_ITEMS = [
 	{
@@ -39,7 +38,6 @@ const MENU_ITEMS = [
 		ariaLabel: "Generate AI-powered content",
 	},
 ] as const;
-
 // Memoized menu button component for better performance
 const MenuButton = memo<{
 	item: (typeof MENU_ITEMS)[number];
@@ -49,9 +47,7 @@ const MenuButton = memo<{
 	const handleClick = useCallback(() => {
 		onClick(item.id);
 	}, [item.id, onClick]);
-
 	const IconComponent = item.icon;
-
 	return (
 		<Button
 			onClick={handleClick}
@@ -70,9 +66,7 @@ const MenuButton = memo<{
 		</Button>
 	);
 });
-
 MenuButton.displayName = "MenuButton";
-
 // Main MenuList component
 function MenuList() {
 	const {
@@ -83,9 +77,7 @@ function MenuList() {
 		drawerOpen,
 		setDrawerOpen,
 	} = useLayoutStore();
-
 	const isLargeScreen = useIsLargeScreen();
-
 	const handleMenuItemClick = useCallback(
 		(menuItem: string) => {
 			setActiveMenuItem(menuItem as any);
@@ -98,14 +90,12 @@ function MenuList() {
 		},
 		[isLargeScreen, setActiveMenuItem, setDrawerOpen, setShowMenuItem],
 	);
-
 	const handleDrawerOpenChange = useCallback(
 		(open: boolean) => {
 			setDrawerOpen(open);
 		},
 		[setDrawerOpen],
 	);
-
 	return (
 		<>
 			<nav
@@ -117,7 +107,6 @@ function MenuList() {
 					const isActive =
 						(drawerOpen && activeMenuItem === item.id) ||
 						(showMenuItem && activeMenuItem === item.id);
-
 					return (
 						<MenuButton
 							key={item.id}
@@ -128,7 +117,6 @@ function MenuList() {
 					);
 				})}
 			</nav>
-
 			{/* Drawer only on mobile/tablet - conditionally mounted */}
 			{!isLargeScreen && (
 				<Drawer open={drawerOpen} onOpenChange={handleDrawerOpenChange}>
@@ -145,5 +133,4 @@ function MenuList() {
 		</>
 	);
 }
-
 export default memo(MenuList);

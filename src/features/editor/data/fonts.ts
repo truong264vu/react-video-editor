@@ -11,7 +11,6 @@ export const DEFAULT_FONT = {
 	updatedAt: "2023-06-20T04:42:55.909Z",
 	userId: null,
 };
-
 export const FONTS = [
 	{
 		id: "font_n23KxuTNynAlBkw_y0GLEBdc",

@@ -2,7 +2,6 @@ import { IDesign } from "@designcombo/types";
 import { create } from "zustand";
 import StateManager from "@designcombo/state";
 import { generateId } from "@designcombo/timeline";
-
 interface ISceneData {
 	id: string;
 	name: string;
@@ -11,28 +10,23 @@ interface ISceneData {
 	duration: number;
 	thumbnail?: string;
 }
-
 interface ISceneStore {
 	// Backward compatibility - single scene
 	scene: IDesign | null;
 	setScene: (scene: IDesign) => void;
-	
 	// New multi-scene functionality
 	scenes: ISceneData[];
 	currentSceneIndex: number;
-	
 	// Scene management functions
 	addScene: (scene?: IDesign) => void;
 	removeScene: (index: number) => void;
 	setCurrentScene: (index: number) => void;
 	duplicateScene: (index: number) => void;
 	updateScene: (index: number, updates: Partial<ISceneData>) => void;
-	
 	// Helper functions
 	getCurrentScene: () => ISceneData | null;
 	getCurrentStateManager: () => StateManager | null;
 }
-
 // Default scene configuration
 const createDefaultScene = (): ISceneData => ({
 	id: generateId(),
@@ -53,7 +47,6 @@ const createDefaultScene = (): ISceneData => ({
 	}),
 	duration: 3000,
 });
-
 export const useSceneStore = create<ISceneStore>((set, get) => ({
 	// Backward compatibility
 	scene: null,
@@ -69,11 +62,9 @@ export const useSceneStore = create<ISceneStore>((set, get) => ({
 			}));
 		}
 	},
-	
 	// Multi-scene functionality
 	scenes: [createDefaultScene()],
 	currentSceneIndex: 0,
-	
 	addScene: (sceneData) => {
 		const { scenes } = get();
 		const newScene: ISceneData = sceneData 
@@ -87,18 +78,15 @@ export const useSceneStore = create<ISceneStore>((set, get) => ({
 				duration: 3000,
 			}
 			: createDefaultScene();
-		
 		// Load scene data into the new StateManager
 		if (newScene.scene) {
 			newScene.stateManager.updateState(newScene.scene);
 		}
-		
 		set((state) => ({
 			scenes: [...state.scenes, newScene],
 			currentSceneIndex: state.scenes.length,
 		}));
 	},
-	
 	removeScene: (index) => {
 		set((state) => {
 			const newScenes = state.scenes.filter((_, i) => i !== index);
@@ -106,22 +94,18 @@ export const useSceneStore = create<ISceneStore>((set, get) => ({
 				state.currentSceneIndex, 
 				newScenes.length - 1
 			);
-			
 			return {
 				scenes: newScenes,
 				currentSceneIndex: newIndex,
 			};
 		});
 	},
-	
 	setCurrentScene: (index) => {
 		set({ currentSceneIndex: index });
 	},
-	
 	duplicateScene: (index) => {
 		const { scenes } = get();
 		const sceneToDuplicate = scenes[index];
-		
 		const newScene: ISceneData = {
 			...sceneToDuplicate,
 			id: generateId(),
@@ -130,13 +114,11 @@ export const useSceneStore = create<ISceneStore>((set, get) => ({
 				sceneToDuplicate.stateManager.getState()
 			),
 		};
-		
 		set((state) => ({
 			scenes: [...state.scenes, newScene],
 			currentSceneIndex: state.scenes.length,
 		}));
 	},
-	
 	updateScene: (index, updates) => {
 		set((state) => ({
 			scenes: state.scenes.map((scene, i) => 
@@ -144,7 +126,6 @@ export const useSceneStore = create<ISceneStore>((set, get) => ({
 			)
 		}));
 	},
-	
 	// Sync current scene state
 	syncCurrentSceneState: () => {
 		const { scenes, currentSceneIndex } = get();
@@ -160,13 +141,11 @@ export const useSceneStore = create<ISceneStore>((set, get) => ({
 			}));
 		}
 	},
-	
 	// Helper functions
 	getCurrentScene: () => {
 		const { scenes, currentSceneIndex } = get();
 		return scenes[currentSceneIndex] || null;
 	},
-	
 	getCurrentStateManager: () => {
 		const currentScene = get().getCurrentScene();
 		return currentScene?.stateManager || null;

@@ -1,10 +1,8 @@
 import tinycolor from "tinycolor2";
-
 export default (color: string, format: string, stateColorAlpha?: number) => {
 	const tinyColor = tinycolor(color);
 	let value: string;
 	const alphaValue = stateColorAlpha || tinyColor.getAlpha() * 100;
-
 	switch (format) {
 		case "rgb":
 			value = tinyColor.toRgbString();
@@ -19,11 +17,9 @@ export default (color: string, format: string, stateColorAlpha?: number) => {
 				value = tinyColor.toHexString();
 			}
 			break;
-
 		default:
 			value = "";
 			break;
 	}
-
 	return value;
 };

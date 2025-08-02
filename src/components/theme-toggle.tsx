@@ -1,19 +1,15 @@
 "use client";
-
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import { Sun, Moon } from "lucide-react";
 import { useEffect, useState } from "react";
-
 export function ThemeToggle() {
 	const { theme, setTheme } = useTheme();
 	const [mounted, setMounted] = useState(false);
-
 	// Avoid hydration mismatch
 	useEffect(() => {
 		setMounted(true);
 	}, []);
-
 	if (!mounted) {
 		return (
 			<Button variant="ghost" size="icon" className="h-7 w-7">
@@ -21,7 +17,6 @@ export function ThemeToggle() {
 			</Button>
 		);
 	}
-
 	return (
 		<Button
 			variant="ghost"

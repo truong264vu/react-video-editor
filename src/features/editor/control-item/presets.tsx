@@ -7,5 +7,4 @@ const Presets = () => {
 		</div>
 	);
 };
-
 export default Presets;

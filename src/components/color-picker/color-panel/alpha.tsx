@@ -2,13 +2,10 @@
 import { FC, useEffect, useRef, MouseEvent, TouchEvent } from "react";
 import { css } from "@emotion/react";
 import styled from "@emotion/styled";
-
 import { TPropsCompAlpha, TCoords } from "./types";
-
 const rgbaColor = (r: number, g: number, b: number, a: number) => {
 	return `rgba(${[r, g, b, a / 100].join(",")})`;
 };
-
 // Styled components
 const Container = styled.div`
   position: relative;
@@ -21,7 +18,6 @@ const Container = styled.div`
   background-repeat: repeat;
   user-select: none;
 `;
-
 const Background = styled.div<{ background: string }>`
   height: 100%;
   width: 100%;
@@ -29,7 +25,6 @@ const Background = styled.div<{ background: string }>`
   border-radius: 4px;
   background: ${(props) => props.background};
 `;
-
 const Pointer = styled.span<{ left: number; backgroundColor: string }>`
   position: absolute;
   top: -3px;
@@ -43,22 +38,17 @@ const Pointer = styled.span<{ left: number; backgroundColor: string }>`
   left: ${(props) => props.left}%;
   background-color: ${(props) => props.backgroundColor};
 `;
-
 const Alpha: FC<TPropsCompAlpha> = ({ color, alpha, onChange, setChange }) => {
 	const node = useRef<HTMLDivElement>(null);
-
 	const removeListeners = () => {
 		window.removeEventListener("mousemove", onDrag);
 		window.removeEventListener("mouseup", onDragEnd);
 	};
-
 	const removeTouchListeners = () => {
 		setChange(false);
-
 		window.removeEventListener("touchmove", onTouchMove);
 		window.removeEventListener("touchend", onTouchEnd);
 	};
-
 	useEffect(() => {
 		return () => {
 			removeListeners();
@@ -66,82 +56,62 @@ const Alpha: FC<TPropsCompAlpha> = ({ color, alpha, onChange, setChange }) => {
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
-
 	const onMouseDown = (e: MouseEvent) => {
 		const x = e.clientX;
 		const y = e.clientY;
-
 		pointMoveTo({
 			x,
 			y,
 		});
-
 		window.addEventListener("mousemove", onDrag);
 		window.addEventListener("mouseup", onDragEnd);
 	};
-
 	const onDrag = (e: any) => {
 		const x = e.clientX;
 		const y = e.clientY;
-
 		pointMoveTo({
 			x,
 			y,
 		});
 	};
-
 	const onDragEnd = (event: any) => {
 		const x = event.clientX;
 		const y = event.clientY;
-
 		pointMoveTo({
 			x,
 			y,
 		});
-
 		setChange(false);
-
 		removeListeners();
 	};
-
 	const onTouchStart = (e: TouchEvent) => {
 		if (e.cancelable) {
 			e.preventDefault();
 		}
-
 		if (e.touches.length !== 1) {
 			return;
 		}
-
 		removeTouchListeners();
-
 		const x = e.targetTouches[0].clientX;
 		const y = e.targetTouches[0].clientY;
-
 		pointMoveTo({ x, y });
-
 		window.addEventListener("touchmove", onTouchMove, { passive: false });
 		window.addEventListener("touchend", onTouchEnd, { passive: false });
 	};
-
 	const onTouchMove = (e: any) => {
 		if (e.cancelable) {
 			e.preventDefault();
 		}
-
 		const x = e.targetTouches[0].clientX;
 		const y = e.targetTouches[0].clientY;
-
 		pointMoveTo({
 			x,
 			y,
 		});
 	};
-
 	const onTouchEnd = () => {
 		removeTouchListeners();
 	};
-
 	const getBackground = () => {
 		const { red, green, blue } = color;
 		const opacityGradient = `linear-gradient(to right, ${rgbaColor(
@@ -150,31 +120,23 @@ const Alpha: FC<TPropsCompAlpha> = ({ color, alpha, onChange, setChange }) => {
 			blue,
 			0,
 		)} , ${rgbaColor(red, green, blue, 100)})`;
-
 		return opacityGradient;
 	};
-
 	const pointMoveTo = (coords: TCoords) => {
 		const rect = node?.current?.getBoundingClientRect();
 		if (!rect) return;
 		const width = rect.width;
 		let left = coords.x - rect.left;
-
 		left = Math.max(0, left);
 		left = Math.min(left, width);
-
 		const alpha = Math.round((left / width) * 100);
-
 		onChange(alpha);
 	};
-
 	const getPointerBackground = () => {
 		const { red, green, blue } = color;
 		const alphaVal = (alpha || 1) / 100;
-
 		return `rgba(${red}, ${green}, ${blue}, ${alphaVal})`;
 	};
-
 	return (
 		<Container ref={node} onMouseDown={onMouseDown} onTouchStart={onTouchStart}>
 			<Background background={getBackground()} />
@@ -190,5 +152,4 @@ const Alpha: FC<TPropsCompAlpha> = ({ color, alpha, onChange, setChange }) => {
 		</Container>
 	);
 };
-
 export default Alpha;

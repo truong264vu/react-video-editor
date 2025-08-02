@@ -16,7 +16,6 @@ import { Trash2 } from "lucide-react";
 import useLayoutStore from "../store/use-layout-store";
 import { Label } from "@/components/ui/label";
 import useStore from "../store/use-store";
-
 interface ITextControlProps {
 	color: string;
 	colorDisplay: string;
@@ -33,7 +32,6 @@ interface ITextControlProps {
 	opacity: number;
 	boxShadow: IBoxShadow;
 }
-
 const getStyleNameFromFontName = (fontName: string) => {
 	const fontFamilyEnd = fontName.lastIndexOf("-");
 	const styleName = fontName
@@ -41,7 +39,6 @@ const getStyleNameFromFontName = (fontName: string) => {
 		.replace("Italic", " Italic");
 	return styleName;
 };
-
 const BasicText = ({
 	trackItem,
 	type,
@@ -71,7 +68,6 @@ const BasicText = ({
 			blur: 0,
 		},
 	});
-
 	const [selectedFont, setSelectedFont] = useState<ICompactFont>({
 		family: "Open Sans",
 		styles: [],
@@ -79,41 +75,30 @@ const BasicText = ({
 		name: "Regular",
 	});
 	const { compactFonts, fonts } = useDataState();
-	const { activeIds, setState } = useStore();
-
+	const { activeIds, setState, stateManager } = useStore();
 	const handleDeleteText = () => {
 		if (activeIds.length > 0) {
 			const { trackItemsMap, currentSceneId, sceneStates } = useStore.getState();
 			const newTrackItemsMap = { ...trackItemsMap };
-			
 			// Remove each active item from global state
 			for (const id of activeIds) {
 				delete newTrackItemsMap[id];
 			}
-			
 			// Update StateManager state to prevent conflicts
-			const currentSceneState = sceneStates[currentSceneId];
-			if (currentSceneState?.stateManager) {
-				try {
-					// Update StateManager with new state (without deleted items)
-					const stateManager = currentSceneState.stateManager;
-					const currentState = stateManager.getState();
-					
-					// Create new state without deleted items
-					const newState = {
-						...currentState,
-						trackItemsMap: newTrackItemsMap,
-						activeIds: []
-					};
-					
-					// Update StateManager state
-					stateManager.updateState(newState);
-					console.log('Updated StateManager state for deleted items');
-				} catch (error) {
-					console.log('Error updating StateManager state:', error);
-				}
+			try {
+				// Update StateManager with new state (without deleted items)
+				const currentState = stateManager.getState();
+				// Create new state without deleted items
+				const newState = {
+					...currentState,
+					trackItemsMap: newTrackItemsMap,
+					activeIds: []
+				};
+				// Update StateManager state
+				stateManager.updateState(newState);
+			} catch (error) {
+				// Error updating StateManager state
 			}
-			
 			// Use updateSceneState to avoid conflicts with auto-sync
 			useStore.getState().updateSceneState({
 				trackItemsMap: newTrackItemsMap,
@@ -121,27 +106,21 @@ const BasicText = ({
 			});
 		}
 	};
-
 	useEffect(() => {
 		const fontFamily =
 			trackItem.details.fontFamily || DEFAULT_FONT.postScriptName;
 		const currentFont = fonts.find(
 			(font) => font.postScriptName === fontFamily,
 		);
-
 		if (!currentFont) return;
-
 		const selectedFont = compactFonts.find(
 			(font) => font.family === currentFont?.family,
 		);
-
 		if (!selectedFont) return;
-
 		setSelectedFont({
 			...selectedFont,
 			name: getStyleNameFromFontName(currentFont.postScriptName),
 		});
-
 		setProperties({
 			color: trackItem.details.color || "#ffffff",
 			colorDisplay: trackItem.details.color || "#ffffff",
@@ -164,7 +143,6 @@ const BasicText = ({
 			},
 		});
 	}, [trackItem.id]);
-
 	const handleChangeFontStyle = async (font: IFont) => {
 		const fontName = font.postScriptName;
 		const fontUrl = font.url;
@@ -187,7 +165,6 @@ const BasicText = ({
 			},
 		});
 	};
-
 	const onChangeBorderWidth = (v: number) => {
 		dispatch(EDIT_OBJECT, {
 			payload: {
@@ -205,7 +182,6 @@ const BasicText = ({
 			} as ITextControlProps;
 		});
 	};
-
 	const onChangeBorderColor = (v: string) => {
 		dispatch(EDIT_OBJECT, {
 			payload: {
@@ -223,7 +199,6 @@ const BasicText = ({
 			} as ITextControlProps;
 		});
 	};
-
 	const handleChangeOpacity = (v: number) => {
 		dispatch(EDIT_OBJECT, {
 			payload: {
@@ -241,7 +216,6 @@ const BasicText = ({
 			} as ITextControlProps;
 		}); // Update local state
 	};
-
 	const onChangeBoxShadow = (boxShadow: IBoxShadow) => {
 		dispatch(EDIT_OBJECT, {
 			payload: {
@@ -252,7 +226,6 @@ const BasicText = ({
 				},
 			},
 		});
-
 		setProperties((prev) => {
 			return {
 				...prev,
@@ -260,7 +233,6 @@ const BasicText = ({
 			} as ITextControlProps;
 		});
 	};
-
 	const onChangeFontSize = (v: number) => {
 		dispatch(EDIT_OBJECT, {
 			payload: {
@@ -278,11 +250,9 @@ const BasicText = ({
 			} as ITextControlProps;
 		});
 	};
-
 	const onChangeFontFamily = async (font: ICompactFont) => {
 		const fontName = font.default.postScriptName;
 		const fontUrl = font.default.url;
-
 		await loadFonts([
 			{
 				name: fontName,
@@ -295,7 +265,6 @@ const BasicText = ({
 			fontFamily: font.default.family,
 			fontFamilyDisplay: font.default.family,
 		});
-
 		dispatch(EDIT_OBJECT, {
 			payload: {
 				[trackItem.id]: {
@@ -307,7 +276,6 @@ const BasicText = ({
 			},
 		});
 	};
-
 	const handleColorChange = (color: string) => {
 		setProperties((prev) => {
 			return {
@@ -315,7 +283,6 @@ const BasicText = ({
 				color: color,
 			} as ITextControlProps;
 		});
-
 		dispatch(EDIT_OBJECT, {
 			payload: {
 				[trackItem.id]: {
@@ -326,7 +293,6 @@ const BasicText = ({
 			},
 		});
 	};
-
 	const handleBackgroundChange = (color: string) => {
 		setProperties((prev) => {
 			return {
@@ -334,7 +300,6 @@ const BasicText = ({
 				backgroundColor: color,
 			} as ITextControlProps;
 		});
-
 		dispatch(EDIT_OBJECT, {
 			payload: {
 				[trackItem.id]: {
@@ -345,7 +310,6 @@ const BasicText = ({
 			},
 		});
 	};
-
 	const onChangeTextAlign = (v: string) => {
 		setProperties((prev) => {
 			return {
@@ -363,13 +327,11 @@ const BasicText = ({
 			},
 		});
 	};
-
 	const onChangeTextDecoration = (v: string) => {
 		setProperties({
 			...properties,
 			textDecoration: v,
 		});
-
 		dispatch(EDIT_OBJECT, {
 			payload: {
 				[trackItem.id]: {
@@ -380,7 +342,6 @@ const BasicText = ({
 			},
 		});
 	};
-
 	const components = [
 		{
 			key: "textPreset",
@@ -404,7 +365,6 @@ const BasicText = ({
 				/>
 			),
 		},
-
 		{
 			key: "fontStroke",
 			component: (
@@ -435,7 +395,6 @@ const BasicText = ({
 			),
 		},
 	];
-
 	return (
 		<div className="flex lg:h-[calc(100vh-58px)] flex-1 flex-col overflow-hidden min-h-[340px]">
 			<div className="text-text-primary flex h-12 flex-none items-center justify-between px-4 text-sm font-medium">
@@ -463,5 +422,4 @@ const BasicText = ({
 		</div>
 	);
 };
-
 export default BasicText;

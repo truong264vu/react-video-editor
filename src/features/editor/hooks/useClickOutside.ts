@@ -1,5 +1,4 @@
 import { RefObject, useEffect } from "react";
-
 const useClickOutside = <T extends HTMLElement = HTMLElement>(
 	ref: RefObject<T>,
 	callback: () => void,
@@ -10,15 +9,12 @@ const useClickOutside = <T extends HTMLElement = HTMLElement>(
 				callback();
 			}
 		};
-
 		document.addEventListener("mousedown", handleClickOutside);
 		document.addEventListener("touchstart", handleClickOutside);
-
 		return () => {
 			document.removeEventListener("mousedown", handleClickOutside);
 			document.removeEventListener("touchstart", handleClickOutside);
 		};
 	}, [ref, callback]);
 };
-
 export default useClickOutside;

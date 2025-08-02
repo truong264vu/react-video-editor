@@ -10,21 +10,18 @@ import { loadFonts } from "../../utils/fonts";
 import { dispatch } from "@designcombo/events";
 import { EDIT_OBJECT } from "@designcombo/state";
 import { ITrackItem } from "@designcombo/types";
-
 export const onChangeFontFamily = async (
 	font: ICompactFont,
 	trackItem: ITrackItem,
 ) => {
 	const fontName = font.default.postScriptName;
 	const fontUrl = font.default.url;
-
 	await loadFonts([
 		{
 			name: fontName,
 			url: fontUrl,
 		},
 	]);
-
 	dispatch(EDIT_OBJECT, {
 		payload: {
 			[trackItem?.id as string]: {
@@ -40,16 +37,13 @@ export default function FontFamilyPicker() {
 	const { compactFonts } = useDataState();
 	const [search, setSearch] = useState("");
 	const { setFloatingControl, trackItem } = useLayoutStore();
-
 	const filteredFonts = compactFonts.filter((font) =>
 		font.family.toLowerCase().includes(search.toLowerCase()),
 	);
-
 	const floatingRef = useRef<HTMLDivElement>(null);
 	useClickOutside(floatingRef as React.RefObject<HTMLElement>, () =>
 		setFloatingControl(""),
 	);
-
 	return (
 		<div
 			ref={floatingRef}

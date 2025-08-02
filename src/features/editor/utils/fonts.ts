@@ -1,6 +1,5 @@
 import { ICompactFont, IFont } from "../interfaces/editor";
 import { groupBy } from "lodash";
-
 export const loadFonts = (fonts: { name: string; url: string }[]) => {
 	const promisesList = fonts.map((font) => {
 		return new FontFace(font.name, `url(${font.url})`)
@@ -20,20 +19,16 @@ export const loadFonts = (fonts: { name: string; url: string }[]) => {
 			.catch((err) => reject(err));
 	});
 };
-
 const findDefaultFont = (fonts: IFont[]): IFont => {
 	const regularFont = fonts.find((font) =>
 		font.fullName.toLowerCase().includes("regular"),
 	);
-
 	return regularFont ? regularFont : fonts[0];
 };
-
 export const getCompactFontData = (fonts: IFont[]): ICompactFont[] => {
 	const compactFontsMap: { [key: string]: ICompactFont } = {};
 	// lodash groupby
 	const fontsGroupedByFamily = groupBy(fonts, (font) => font.family);
-
 	Object.keys(fontsGroupedByFamily).forEach((family) => {
 		const fontsInFamily = fontsGroupedByFamily[family];
 		const defaultFont = findDefaultFont(fontsInFamily);
@@ -44,6 +39,5 @@ export const getCompactFontData = (fonts: IFont[]): ICompactFont[] => {
 		};
 		compactFontsMap[family] = compactFont;
 	});
-
 	return Object.values(compactFontsMap);
 };

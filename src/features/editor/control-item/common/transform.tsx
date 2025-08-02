@@ -3,10 +3,8 @@ import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { RotateCw } from "lucide-react";
 import { useState } from "react";
-
 const Transform = () => {
 	const [_, setValue] = useState([10]);
-
 	return (
 		<div className="flex flex-col gap-2">
 			<div>Transform</div>
@@ -38,7 +36,6 @@ const Transform = () => {
 					</div>
 				</div>
 			</div>
-
 			<div className="flex flex-col gap-2">
 				<div className="text-sm text-zinc-400">Position</div>
 				<div
@@ -60,7 +57,6 @@ const Transform = () => {
 							y
 						</div>
 					</div>
-
 					<div className="flex items-center">
 						<Button
 							size="icon"
@@ -72,7 +68,6 @@ const Transform = () => {
 					</div>
 				</div>
 			</div>
-
 			<div className="flex flex-col gap-2">
 				<div className="text-sm text-zinc-400">Rotate</div>
 				<div
@@ -98,5 +93,4 @@ const Transform = () => {
 		</div>
 	);
 };
-
 export default Transform;

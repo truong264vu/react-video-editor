@@ -17,7 +17,6 @@ import { Input } from "./ui/input";
 type ModalUploadProps = {
 	type?: string;
 };
-
 export const extractVideoThumbnail = (file: File) => {
 	return new Promise<string>((resolve) => {
 		const video = document.createElement("video");
@@ -52,24 +51,17 @@ const ModalUpload: React.FC<ModalUploadProps> = ({ type = "all" }) => {
 	const [isDragOver, setIsDragOver] = useState(false);
 	const [isUploading, setIsUploading] = useState(false);
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
-
 	const triggerFileInput = () => {
 		fileInputRef.current?.click();
 	};
-
 	const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 		if (!e.target.files?.length) return;
-
 		const selectedFiles = Array.from(e.target.files);
-
 		const newFiles = selectedFiles
 			.filter((f) => !files.some((fileObj) => fileObj.file?.name === f.name))
 			.map((f) => ({ id: crypto.randomUUID(), file: f }));
-
 		if (newFiles.length === 0) return;
-
 		setFiles((prev) => [...newFiles, ...prev]);
-
 		const videoThumbnailsData = await Promise.all(
 			newFiles
 				.filter((f) => f.file?.type.startsWith("video/"))
@@ -83,27 +75,22 @@ const ModalUpload: React.FC<ModalUploadProps> = ({ type = "all" }) => {
 			...Object.fromEntries(videoThumbnailsData.map((v) => [v.name, v.thumb])),
 		}));
 	};
-
 	const handleDragOver = (e: React.DragEvent) => {
 		e.preventDefault();
 		setIsDragOver(true);
 	};
-
 	const handleDragLeave = (e: React.DragEvent) => {
 		e.preventDefault();
 		setIsDragOver(false);
 	};
-
 	const handleDrop = async (e: React.DragEvent) => {
 		e.preventDefault();
 		setIsDragOver(false);
-
 		if (e.dataTransfer.files) {
 			const newFiles = Array.from(e.dataTransfer.files)
 				.filter((f) => !files.some((fileObj) => fileObj.file?.name === f.name))
 				.map((f) => ({ id: crypto.randomUUID(), file: f }));
 			if (newFiles.length === 0) return;
-
 			setFiles((prev) => [...newFiles, ...prev]);
 			const videoThumbnailsData = await Promise.all(
 				newFiles
@@ -121,7 +108,6 @@ const ModalUpload: React.FC<ModalUploadProps> = ({ type = "all" }) => {
 			}));
 		}
 	};
-
 	const handleRemoveFile = (id: string, file: File) => {
 		setFiles(files.filter((f) => f.id !== id));
 	};
@@ -132,7 +118,6 @@ const ModalUpload: React.FC<ModalUploadProps> = ({ type = "all" }) => {
 		if (contentType === "application/pdf") return "document";
 		return "other";
 	}
-
 	async function createUpload(uploadData: {
 		fileName: string;
 		filePath: string;
@@ -153,13 +138,10 @@ const ModalUpload: React.FC<ModalUploadProps> = ({ type = "all" }) => {
 			},
 			body: JSON.stringify(uploadData),
 		});
-
 		const result = await response.json();
-
 		if (!response.ok) {
 			throw new Error(result.error || "Failed to create upload");
 		}
-
 		return result.upload;
 	}
 	const handleUpload = async () => {
@@ -173,7 +155,6 @@ const ModalUpload: React.FC<ModalUploadProps> = ({ type = "all" }) => {
 				status: "pending" as const,
 				progress: 0,
 			}));
-
 		// Prepare UploadFile object for URL if present
 		const urlUploads = videoUrl.trim()
 			? [
@@ -186,10 +167,8 @@ const ModalUpload: React.FC<ModalUploadProps> = ({ type = "all" }) => {
 					},
 				]
 			: [];
-
 		// Add to pending uploads
 		addPendingUploads([...fileUploads, ...urlUploads]);
-
 		setTimeout(() => {
 			processUploads();
 			// Clear modal state and close
@@ -213,7 +192,6 @@ const ModalUpload: React.FC<ModalUploadProps> = ({ type = "all" }) => {
 	useEffect(() => {
 		setFiles([]);
 	}, [showUploadModal]);
-
 	return (
 		<div>
 			<Dialog open={showUploadModal} onOpenChange={setShowUploadModal}>
@@ -231,7 +209,6 @@ const ModalUpload: React.FC<ModalUploadProps> = ({ type = "all" }) => {
 								ref={fileInputRef}
 								style={{ display: "none" }}
 							/>
-
 							<div
 								className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
 									isDragOver
@@ -251,7 +228,6 @@ const ModalUpload: React.FC<ModalUploadProps> = ({ type = "all" }) => {
 								</Button>
 							</div>
 						</label>
-
 						{files.length > 0 && (
 							<div className="flex flex-col gap-2 mt-2">
 								<span className="text-xs text-muted-foreground">
@@ -296,7 +272,6 @@ const ModalUpload: React.FC<ModalUploadProps> = ({ type = "all" }) => {
 																	</div>
 																)}
 															</div>
-
 															<div>
 																<div
 																	className="w-full truncate text-xs text-muted-foreground max-w-80"
@@ -334,7 +309,6 @@ const ModalUpload: React.FC<ModalUploadProps> = ({ type = "all" }) => {
 								</ScrollArea>
 							</div>
 						)}
-
 						<Input
 							type="text"
 							placeholder="Paste media link https://..."
@@ -358,5 +332,4 @@ const ModalUpload: React.FC<ModalUploadProps> = ({ type = "all" }) => {
 		</div>
 	);
 };
-
 export default ModalUpload;

@@ -11,7 +11,6 @@ import ColorPicker from "@/components/color-picker";
 import { X } from "lucide-react";
 import { useIsLargeScreen } from "@/hooks/use-media-query";
 import useLayoutStore from "../../store/use-layout-store";
-
 function Shadow({
 	label,
 	value,
@@ -24,30 +23,25 @@ function Shadow({
 	const [localValue, setLocalValue] = useState<IBoxShadow>(value);
 	const [open, setOpen] = useState(false);
 	const isLargeScreen = useIsLargeScreen();
-	const { setControItemDrawerOpen, setTypeControlItem, setLabelControlItem } =
+	const { setControlItemDrawerOpen, setTypeControlItem, setLabelControlItem } =
 		useLayoutStore();
-
 	useEffect(() => {
 		setLocalValue(value);
 	}, [value]);
-
 	const handleColorClick = () => {
 		if (!isLargeScreen) {
-			setControItemDrawerOpen(true);
+			setControlItemDrawerOpen(true);
 			setTypeControlItem("shadowColor");
 			setLabelControlItem("Shadow Color");
 		}
 	};
-
 	return (
 		<div className="flex flex-col gap-2 py-4">
 			<Label className="font-sans text-xs font-semibold">{label}</Label>
-
 			<div className="flex gap-2">
 				<div className="flex flex-1 items-center text-sm text-muted-foreground">
 					Color
 				</div>
-
 				{isLargeScreen ? (
 					<div className="relative w-32">
 						<Popover open={open} onOpenChange={setOpen}>
@@ -57,7 +51,6 @@ function Shadow({
 										style={{ backgroundColor: localValue.color }}
 										className="absolute left-0.5 top-0.5 h-7 w-7 flex-none cursor-pointer rounded-md border border-border"
 									/>
-
 									<Input
 										className="pointer-events-none h-8 pl-10"
 										value={localValue.color}
@@ -65,7 +58,6 @@ function Shadow({
 									/>
 								</div>
 							</PopoverTrigger>
-
 							<PopoverContent
 								side="bottom"
 								align="end"
@@ -106,7 +98,6 @@ function Shadow({
 								style={{ background: localValue.color || "#ffffff" }}
 								className="absolute left-0.5 top-0.5 h-7 w-7 flex-none rounded-md border border-border"
 							/>
-
 							<Input
 								className="pointer-events-none h-8 pl-10"
 								value={localValue.color}
@@ -116,7 +107,6 @@ function Shadow({
 					</div>
 				)}
 			</div>
-
 			<div className="flex gap-2">
 				<div className="flex flex-1 items-center text-sm text-muted-foreground">
 					X
@@ -127,7 +117,6 @@ function Shadow({
 						value={localValue.x}
 						onChange={(e) => {
 							const newValue = e.target.value;
-
 							// Allow empty string or validate as a number
 							if (
 								newValue === "" ||
@@ -139,7 +128,6 @@ function Shadow({
 										? ""
 										: Number(newValue)) as unknown as number,
 								})); // Update local state
-
 								// Only propagate if it's a valid number and not empty
 								if (newValue !== "") {
 									onChange({
@@ -152,7 +140,6 @@ function Shadow({
 					/>
 				</div>
 			</div>
-
 			<div className="flex gap-2">
 				<div className="flex flex-1 items-center text-sm text-muted-foreground">
 					Y
@@ -163,7 +150,6 @@ function Shadow({
 						value={localValue.y}
 						onChange={(e) => {
 							const newValue = e.target.value;
-
 							// Allow empty string or validate as a number
 							if (
 								newValue === "" ||
@@ -175,7 +161,6 @@ function Shadow({
 										? ""
 										: Number(newValue)) as unknown as number,
 								})); // Update local state
-
 								// Only propagate if it's a valid number and not empty
 								if (newValue !== "") {
 									onChange({
@@ -188,7 +173,6 @@ function Shadow({
 					/>
 				</div>
 			</div>
-
 			<div className="flex gap-2">
 				<div className="flex flex-1 items-center text-sm text-muted-foreground">
 					Blur
@@ -199,7 +183,6 @@ function Shadow({
 						value={localValue.blur}
 						onChange={(e) => {
 							const newValue = e.target.value;
-
 							// Allow empty string or validate as a number
 							if (
 								newValue === "" ||
@@ -211,7 +194,6 @@ function Shadow({
 										? ""
 										: Number(newValue)) as unknown as number,
 								})); // Update local state
-
 								// Only propagate if it's a valid number and not empty
 								if (newValue !== "") {
 									onChange({
@@ -227,5 +209,4 @@ function Shadow({
 		</div>
 	);
 }
-
 export default Shadow;

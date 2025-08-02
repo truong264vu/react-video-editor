@@ -1,8 +1,6 @@
 import { Input } from "@/components/ui/input";
-
 import { Slider } from "@/components/ui/slider";
 import { useEffect, useState } from "react";
-
 const Speed = ({
 	value,
 	onChange,
@@ -12,18 +10,15 @@ const Speed = ({
 }) => {
 	// Create local state to manage opacity
 	const [localValue, setLocalValue] = useState<string | number>(value);
-
 	// Update local state when prop value changes
 	useEffect(() => {
 		setLocalValue(value);
 	}, [value]);
-
 	const handleBlur = () => {
 		if (localValue !== "") {
 			onChange(Number(localValue)); // Propagate as a number
 		}
 	};
-
 	const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
 		if (e.key === "Enter") {
 			if (localValue !== "") {
@@ -31,7 +26,6 @@ const Speed = ({
 			}
 		}
 	};
-
 	return (
 		<div className="flex gap-2">
 			<div className="flex flex-1 items-center text-sm text-muted-foreground">
@@ -49,7 +43,6 @@ const Speed = ({
 					value={localValue}
 					onChange={(e) => {
 						const newValue = e.target.value;
-
 						// Allow empty string or validate as a number
 						if (
 							newValue === "" ||
@@ -79,5 +72,4 @@ const Speed = ({
 		</div>
 	);
 };
-
 export default Speed;

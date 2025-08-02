@@ -1,6 +1,5 @@
 import { useState, useCallback } from "react";
 import { IImage } from "@designcombo/types";
-
 interface PexelsImage extends Partial<IImage> {
 	metadata?: {
 		pexels_id: number;
@@ -8,7 +7,6 @@ interface PexelsImage extends Partial<IImage> {
 		original_url: string;
 	};
 }
-
 interface PexelsResponse {
 	photos: PexelsImage[];
 	total_results: number;
@@ -17,7 +15,6 @@ interface PexelsResponse {
 	next_page?: string;
 	prev_page?: string;
 }
-
 interface UsePexelsImagesReturn {
 	images: PexelsImage[];
 	loading: boolean;
@@ -33,33 +30,27 @@ interface UsePexelsImagesReturn {
 	clearImages: () => void;
 	refreshCuratedImages: (page?: number) => Promise<void>;
 }
-
 // Enhanced cache system for both curated and search results
 interface ImageCache {
 	data: PexelsResponse | null;
 	timestamp: number;
 	page: number;
 }
-
 interface CacheStore {
 	curated: Map<number, ImageCache>;
 	search: Map<string, ImageCache>;
 }
-
 const imageCache: CacheStore = {
 	curated: new Map(),
 	search: new Map(),
 };
-
 // Cache duration: 10 minutes for better performance
 const CACHE_DURATION = 10 * 60 * 1000;
-
 // Function to clear all caches
 const clearAllCaches = () => {
 	imageCache.curated.clear();
 	imageCache.search.clear();
 };
-
 // Function to clear specific cache
 const clearCache = (type: 'curated' | 'search', key?: string | number) => {
 	if (type === 'curated') {
@@ -76,36 +67,29 @@ const clearCache = (type: 'curated' | 'search', key?: string | number) => {
 		}
 	}
 };
-
 // Function to get cached data
 const getCachedData = (type: 'curated' | 'search', key: string | number): PexelsResponse | null => {
 	if (type === 'curated') {
 		const cached = imageCache.curated.get(key as number);
-		
 		if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
 			return cached.data;
 		}
-		
 		// Remove expired cache
 		if (cached) {
 			imageCache.curated.delete(key as number);
 		}
 	} else {
 		const cached = imageCache.search.get(key as string);
-		
 		if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
 			return cached.data;
 		}
-		
 		// Remove expired cache
 		if (cached) {
 			imageCache.search.delete(key as string);
 		}
 	}
-	
 	return null;
 };
-
 // Function to set cached data
 const setCachedData = (type: 'curated' | 'search', key: string | number, data: PexelsResponse) => {
 	if (type === 'curated') {
@@ -122,7 +106,6 @@ const setCachedData = (type: 'curated' | 'search', key: string | number, data: P
 		});
 	}
 };
-
 /**
  * Hook for fetching and managing Pexels images with enhanced caching support.
  *
@@ -150,20 +133,15 @@ export function usePexelsImages(): UsePexelsImagesReturn {
 	const [currentPage, setCurrentPage] = useState(1);
 	const [hasNextPage, setHasNextPage] = useState(false);
 	const [hasPrevPage, setHasPrevPage] = useState(false);
-
 	const fetchImages = useCallback(async (url: string) => {
 		setLoading(true);
 		setError(null);
-
 		try {
 			const response = await fetch(url);
-
 			if (!response.ok) {
 				throw new Error(`HTTP error! status: ${response.status}`);
 			}
-
 			const data: PexelsResponse = await response.json();
-
 			setImages(data.photos);
 			setTotalResults(data.total_results);
 			setCurrentPage(data.page);
@@ -176,13 +154,11 @@ export function usePexelsImages(): UsePexelsImagesReturn {
 			setLoading(false);
 		}
 	}, []);
-
 	const searchImages = useCallback(
 		async (query: string, page = 1) => {
 			// Check cache first
 			const cacheKey = `${query}_${page}`;
 			const cachedData = getCachedData('search', cacheKey);
-			
 			if (cachedData) {
 				setImages(cachedData.photos);
 				setTotalResults(cachedData.total_results);
@@ -192,20 +168,15 @@ export function usePexelsImages(): UsePexelsImagesReturn {
 				setError(null);
 				return;
 			}
-
 			// Fetch from API if not cached
 			const url = `/api/pexels?query=${encodeURIComponent(query)}&page=${page}&per_page=20`;
 			const response = await fetch(url);
-
 			if (!response.ok) {
 				throw new Error(`HTTP error! status: ${response.status}`);
 			}
-
 			const data: PexelsResponse = await response.json();
-			
 			// Cache the result
 			setCachedData('search', cacheKey, data);
-
 			setImages(data.photos);
 			setTotalResults(data.total_results);
 			setCurrentPage(data.page);
@@ -214,21 +185,16 @@ export function usePexelsImages(): UsePexelsImagesReturn {
 		},
 		[],
 	);
-
 	const searchImagesAppend = useCallback(async (query: string, page = 1) => {
 		setLoading(true);
 		setError(null);
-
 		try {
 			const url = `/api/pexels?query=${encodeURIComponent(query)}&page=${page}&per_page=20`;
 			const response = await fetch(url);
-
 			if (!response.ok) {
 				throw new Error(`HTTP error! status: ${response.status}`);
 			}
-
 			const data: PexelsResponse = await response.json();
-
 			setImages((prevImages) => [...prevImages, ...data.photos]);
 			setTotalResults(data.total_results);
 			setCurrentPage(data.page);
@@ -240,11 +206,9 @@ export function usePexelsImages(): UsePexelsImagesReturn {
 			setLoading(false);
 		}
 	}, []);
-
 	const loadCuratedImages = useCallback(async (page = 1) => {
 		// Check cache first
 		const cachedData = getCachedData('curated', page);
-		
 		if (cachedData) {
 			setImages(cachedData.photos);
 			setTotalResults(cachedData.total_results);
@@ -254,24 +218,18 @@ export function usePexelsImages(): UsePexelsImagesReturn {
 			setError(null);
 			return;
 		}
-
 		// Fetch fresh data if not cached
 		const url = `/api/pexels?page=${page}&per_page=20`;
 		setLoading(true);
 		setError(null);
-
 		try {
 			const response = await fetch(url);
-
 			if (!response.ok) {
 				throw new Error(`HTTP error! status: ${response.status}`);
 			}
-
 			const data: PexelsResponse = await response.json();
-
 			// Cache the data
 			setCachedData('curated', page, data);
-
 			setImages(data.photos);
 			setTotalResults(data.total_results);
 			setCurrentPage(data.page);
@@ -284,21 +242,16 @@ export function usePexelsImages(): UsePexelsImagesReturn {
 			setLoading(false);
 		}
 	}, []);
-
 	const loadCuratedImagesAppend = useCallback(async (page = 1) => {
 		setLoading(true);
 		setError(null);
-
 		try {
 			const url = `/api/pexels?page=${page}&per_page=20`;
 			const response = await fetch(url);
-
 			if (!response.ok) {
 				throw new Error(`HTTP error! status: ${response.status}`);
 			}
-
 			const data: PexelsResponse = await response.json();
-
 			setImages((prevImages) => [...prevImages, ...data.photos]);
 			setTotalResults(data.total_results);
 			setCurrentPage(data.page);
@@ -310,7 +263,6 @@ export function usePexelsImages(): UsePexelsImagesReturn {
 			setLoading(false);
 		}
 	}, []);
-
 	const clearImages = useCallback(() => {
 		setImages([]);
 		setError(null);
@@ -321,7 +273,6 @@ export function usePexelsImages(): UsePexelsImagesReturn {
 		// Clear all caches when clearing images
 		clearAllCaches();
 	}, []);
-
 	const refreshCuratedImages = useCallback(
 		async (page = 1) => {
 			// Clear cache and fetch fresh data
@@ -330,7 +281,6 @@ export function usePexelsImages(): UsePexelsImagesReturn {
 		},
 		[loadCuratedImages],
 	);
-
 	return {
 		images,
 		loading,

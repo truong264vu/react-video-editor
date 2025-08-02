@@ -1,5 +1,4 @@
 "use client";
-
 import type React from "react";
 import { useMemo } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -13,7 +12,6 @@ import {
 } from "@/components/ui/accordion";
 import { FilePreview } from "@/components/ui/file-preview";
 import { MarkdownRenderer } from "@/components/ui/markdown-renderer";
-
 const chatBubbleVariants = cva(
 	"relative break-words rounded-lg  text-sm w-full",
 	{
@@ -53,25 +51,20 @@ const chatBubbleVariants = cva(
 		],
 	},
 );
-
 type Animation = VariantProps<typeof chatBubbleVariants>["animation"];
-
 interface Attachment {
 	name?: string;
 	contentType?: string;
 	url: string;
 }
-
 interface PartialToolCall {
 	state: "partial-call";
 	toolName: string;
 }
-
 interface ToolCall {
 	state: "call";
 	toolName: string;
 }
-
 interface ToolResult {
 	state: "result";
 	toolName: string;
@@ -80,31 +73,24 @@ interface ToolResult {
 		[key: string]: any;
 	};
 }
-
 type ToolInvocation = PartialToolCall | ToolCall | ToolResult;
-
 interface ReasoningPart {
 	type: "reasoning";
 	reasoning: string;
 }
-
 interface ToolInvocationPart {
 	type: "tool-invocation";
 	toolInvocation: ToolInvocation;
 }
-
 interface TextPart {
 	type: "text";
 	text: string;
 }
-
 // For compatibility with AI SDK types, not used
 interface SourcePart {
 	type: "source";
 }
-
 type MessagePart = TextPart | ReasoningPart | ToolInvocationPart | SourcePart;
-
 export interface Message {
 	id: string;
 	role: "user" | "assistant" | (string & {});
@@ -114,13 +100,11 @@ export interface Message {
 	toolInvocations?: ToolInvocation[];
 	parts?: MessagePart[];
 }
-
 export interface ChatMessageProps extends Message {
 	showTimeStamp?: boolean;
 	animation?: Animation;
 	actions?: React.ReactNode;
 }
-
 export const ChatMessage: React.FC<ChatMessageProps> = ({
 	role,
 	content,
@@ -137,9 +121,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
 			return file;
 		});
 	}, [experimental_attachments]);
-
 	const isUser = role === "user";
-
 	if (isUser) {
 		return (
 			<div className={cn("flex flex-col items-start")}>
@@ -163,7 +145,6 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
 			</div>
 		);
 	}
-
 	if (parts && parts.length > 0) {
 		return parts.map((part, index) => {
 			if (part.type === "text") {
@@ -185,12 +166,9 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
 					</div>
 				);
 			}
-
 			if (part.type === "reasoning") {
-				console.log("reasoning", part);
 				return <ReasoningBlock key={`reasoning-${index}`} part={part} />;
 			}
-
 			if (part.type === "tool-invocation") {
 				return (
 					<ToolCall
@@ -199,15 +177,12 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
 					/>
 				);
 			}
-
 			return null;
 		});
 	}
-
 	if (toolInvocations && toolInvocations.length > 0) {
 		return <ToolCall toolInvocations={toolInvocations} />;
 	}
-
 	return (
 		<div className={cn("flex flex-col", isUser ? "items-end" : "items-start")}>
 			<div className={cn(chatBubbleVariants({ isUser, animation }))}>
@@ -221,13 +196,11 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
 		</div>
 	);
 };
-
 function dataUrlToUint8Array(data: string) {
 	const base64 = data.split(",")[1];
 	const buf = Buffer.from(base64, "base64");
 	return new Uint8Array(buf);
 }
-
 const ReasoningBlock = ({ part }: { part: ReasoningPart }) => {
 	return (
 		<div className="mb-2 flex flex-col items-start">
@@ -248,19 +221,16 @@ const ReasoningBlock = ({ part }: { part: ReasoningPart }) => {
 		</div>
 	);
 };
-
 function ToolCall({
 	toolInvocations,
 }: Pick<ChatMessageProps, "toolInvocations">) {
 	if (!toolInvocations?.length) return null;
-
 	return (
 		<div className="flex flex-col items-start gap-2 px-4">
 			{toolInvocations.map((invocation, index) => {
 				const isCancelled =
 					invocation.state === "result" &&
 					invocation.result.__cancelled === true;
-
 				if (isCancelled) {
 					return (
 						<div
@@ -279,7 +249,6 @@ function ToolCall({
 						</div>
 					);
 				}
-
 				switch (invocation.state) {
 					case "partial-call":
 					case "call":
@@ -310,7 +279,6 @@ function ToolCall({
 		</div>
 	);
 }
-
 const ToolResult = ({ invocation }: { invocation: ToolResult }) => {
 	return (
 		<div className="flex flex-col gap-1.5 rounded-lg border bg-muted/50 px-4 py-2 text-sm w-full">

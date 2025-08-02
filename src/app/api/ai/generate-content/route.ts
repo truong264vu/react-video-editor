@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cacheManager, cacheHelpers } from "@/lib/cache-manager";
-
 // Industry analysis for better context
 const analyzeIndustry = (prompt: string) => {
   const lowerPrompt = prompt.toLowerCase();
-  
   if (lowerPrompt.includes('fashion') || lowerPrompt.includes('style') || lowerPrompt.includes('outfit') || lowerPrompt.includes('clothing')) {
     return {
       industry: 'fashion',
@@ -15,7 +13,6 @@ const analyzeIndustry = (prompt: string) => {
       backgroundKeywords: ['fashion', 'style', 'aesthetic', 'trendy', 'modern', 'lifestyle']
     };
   }
-  
   if (lowerPrompt.includes('tech') || lowerPrompt.includes('ai') || lowerPrompt.includes('software') || lowerPrompt.includes('app')) {
     return {
       industry: 'tech',
@@ -26,7 +23,6 @@ const analyzeIndustry = (prompt: string) => {
       backgroundKeywords: ['technology', 'digital', 'innovation', 'modern', 'futuristic', 'workspace']
     };
   }
-  
   if (lowerPrompt.includes('food') || lowerPrompt.includes('recipe') || lowerPrompt.includes('cooking') || lowerPrompt.includes('meal')) {
     return {
       industry: 'food',
@@ -37,7 +33,6 @@ const analyzeIndustry = (prompt: string) => {
       backgroundKeywords: ['food', 'delicious', 'cooking', 'recipe', 'culinary', 'kitchen']
     };
   }
-  
   if (lowerPrompt.includes('fitness') || lowerPrompt.includes('workout') || lowerPrompt.includes('gym') || lowerPrompt.includes('exercise')) {
     return {
       industry: 'fitness',
@@ -48,7 +43,6 @@ const analyzeIndustry = (prompt: string) => {
       backgroundKeywords: ['fitness', 'workout', 'gym', 'motivation', 'healthy', 'lifestyle']
     };
   }
-  
   if (lowerPrompt.includes('business') || lowerPrompt.includes('entrepreneur') || lowerPrompt.includes('startup') || lowerPrompt.includes('money')) {
     return {
       industry: 'business',
@@ -59,7 +53,6 @@ const analyzeIndustry = (prompt: string) => {
       backgroundKeywords: ['business', 'professional', 'success', 'entrepreneur', 'modern', 'office']
     };
   }
-  
   // Default
   return {
     industry: 'general',
@@ -70,20 +63,16 @@ const analyzeIndustry = (prompt: string) => {
     backgroundKeywords: ['trending', 'viral', 'modern', 'lifestyle']
   };
 };
-
 // Advanced prompt engineering for text generation
 const createAdvancedPrompt = (userPrompt: string, industry: any) => {
   return `You are a TikTok content creator expert specializing in ${industry.industry} content.
-
 Context:
 - Industry: ${industry.industry}
 - Tone: ${industry.tone}
 - Style: ${industry.style}
 - Target audience: Gen Z and Millennials
 - Platform: TikTok (short-form, vertical video)
-
 User request: "${userPrompt}"
-
 Create a compelling TikTok caption that:
 1. Hooks the viewer in the first 3 seconds
 2. Uses ${industry.tone} tone
@@ -92,14 +81,11 @@ Create a compelling TikTok caption that:
 5. Encourages engagement (like, comment, share)
 6. Stays under 150 characters
 7. Feels authentic and not overly promotional
-
 Format: [Caption with emojis] [2-3 hashtags]`;
 };
-
 // Generate story structure based on industry and content type
 const generateStoryStructure = (prompt: string, industry: any) => {
   const lowerPrompt = prompt.toLowerCase();
-  
   // Determine content type
   let contentType = 'general';
   if (lowerPrompt.includes('tutorial') || lowerPrompt.includes('how to') || lowerPrompt.includes('guide')) {
@@ -111,7 +97,6 @@ const generateStoryStructure = (prompt: string, industry: any) => {
   } else if (lowerPrompt.includes('before') || lowerPrompt.includes('after') || lowerPrompt.includes('transformation')) {
     contentType = 'transformation';
   }
-  
   // Define story structures
   const structures = {
     tutorial: [
@@ -150,16 +135,13 @@ const generateStoryStructure = (prompt: string, industry: any) => {
       { type: 'cta', description: 'Call to action' }
     ]
   };
-  
   return structures[contentType as keyof typeof structures] || structures.general;
 };
-
 // Generate intelligent prompts for each scene
 const generateScenePrompts = (prompt: string, industry: any, structure: any[]) => {
   return structure.map((scene, index) => {
     const sceneType = scene.type;
     let scenePrompt = '';
-    
     switch (sceneType) {
       case 'hook':
         scenePrompt = `Create a compelling hook for a ${industry.industry} TikTok video about "${prompt}". Make it attention-grabbing and viral-worthy. Use ${industry.tone} tone. Keep it under 100 characters.`;
@@ -188,7 +170,6 @@ const generateScenePrompts = (prompt: string, industry: any, structure: any[]) =
       default:
         scenePrompt = `Create engaging content about "${prompt}" for scene ${index + 1} in the ${industry.industry} industry. Use ${industry.tone} tone. Keep it under 120 characters.`;
     }
-    
     return {
       type: sceneType,
       prompt: scenePrompt,
@@ -196,13 +177,11 @@ const generateScenePrompts = (prompt: string, industry: any, structure: any[]) =
     };
   });
 };
-
 // Select best background image query
 const selectBestBackgroundQuery = (prompt: string, industry: any) => {
   const baseKeywords = industry.backgroundKeywords.join(' ');
   return `${baseKeywords} ${prompt} background aesthetic`;
 };
-
 // Search for background image and related images
 const searchBackgroundImages = async (query: string) => {
   try {
@@ -210,7 +189,6 @@ const searchBackgroundImages = async (query: string) => {
     if (!pexelsApiKey) {
       throw new Error('Pexels API key not configured');
     }
-
     // Search for background images
     const pexelsUrl = `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=15&orientation=portrait`;
     const pexelsResponse = await fetch(pexelsUrl, {
@@ -218,17 +196,13 @@ const searchBackgroundImages = async (query: string) => {
         Authorization: pexelsApiKey,
       },
     });
-    
     if (!pexelsResponse.ok) {
       throw new Error('Failed to fetch from Pexels API');
     }
-
     const pexelsData = await pexelsResponse.json();
-    
     if (!pexelsData.photos || pexelsData.photos.length === 0) {
       throw new Error('No images found');
     }
-
     // Transform photos to our format
     const transformedPhotos = pexelsData.photos.map((photo: any) => ({
       id: `pexels_${photo.id}`,
@@ -248,15 +222,12 @@ const searchBackgroundImages = async (query: string) => {
         original_url: photo.src.original,
       },
     }));
-
     return {
       selectedBackground: transformedPhotos[0], // Best ranked image
       relatedImages: transformedPhotos.slice(1, 12), // Next 11 images for selection
       totalFound: pexelsData.total_results
     };
-
   } catch (error) {
-    console.error('Failed to search background images:', error);
     return {
       selectedBackground: null,
       relatedImages: [],
@@ -264,12 +235,10 @@ const searchBackgroundImages = async (query: string) => {
     };
   }
 };
-
 // Generate text using AI
 const generateTextWithAI = async (prompt: string, industry: any) => {
   try {
     const advancedPrompt = createAdvancedPrompt(prompt, industry);
-    
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -293,16 +262,13 @@ const generateTextWithAI = async (prompt: string, industry: any) => {
         top_p: 0.9
       })
     });
-    
     if (response.ok) {
       const data = await response.json();
       const generatedText = data.choices[0].message.content.trim();
-      
       // Extract hashtags and clean up text
       const hashtagRegex = /#\w+/g;
       const hashtags = generatedText.match(hashtagRegex) || [];
       const cleanText = generatedText.replace(hashtagRegex, '').trim();
-      
       return {
         text: cleanText,
         hashtags: hashtags,
@@ -311,9 +277,7 @@ const generateTextWithAI = async (prompt: string, industry: any) => {
       };
     }
   } catch (error) {
-    console.warn("Groq API failed, trying fallback");
   }
-  
   // Enhanced fallback with industry context
   const industryTemplates = {
     fashion: [
@@ -347,16 +311,13 @@ const generateTextWithAI = async (prompt: string, industry: any) => {
       "💯 {topic} - Game changer alert! 🚀 #viral #trending #fyp"
     ]
   };
-  
   const templates = industryTemplates[industry.industry as keyof typeof industryTemplates] || industryTemplates.general;
   const randomTemplate = templates[Math.floor(Math.random() * templates.length)];
   const text = randomTemplate.replace("{topic}", prompt.split("for: ")[1]?.split("\n")[0] || "this content");
-  
   // Extract hashtags from template
   const hashtagRegex = /#\w+/g;
   const hashtags = text.match(hashtagRegex) || [];
   const cleanText = text.replace(hashtagRegex, '').trim();
-  
   return { 
     text: cleanText,
     hashtags: hashtags,
@@ -364,57 +325,37 @@ const generateTextWithAI = async (prompt: string, industry: any) => {
     tone: industry.tone
   };
 };
-
 export async function POST(request: NextRequest) {
   try {
     const { prompt, type = 'complete' } = await request.json();
-    
     // Check cache first
     const cacheKey = type === 'text' ? 'text' : 'complete';
     const cachedResult = cacheHelpers.getCachedAIContent(cacheKey, prompt);
     if (cachedResult) {
       return NextResponse.json(cachedResult);
     }
-    
     // Analyze industry and context
     const industry = analyzeIndustry(prompt);
-    
-    console.log("🎬 Generating content for:", prompt);
-    console.log("📊 Industry:", industry.industry, "Tone:", industry.tone);
-    console.log("🎯 Type:", type);
-    
     // Handle text-only generation
     if (type === 'text') {
       const result = await generateTextWithAI(prompt, industry);
-      
       // Cache the result
       cacheHelpers.cacheAIContent('text', prompt, result);
-      
       return NextResponse.json(result);
     }
-    
     // Handle complete content generation
     const storyStructure = generateStoryStructure(prompt, industry);
     const scenePrompts = generateScenePrompts(prompt, industry, storyStructure);
     const backgroundQuery = selectBestBackgroundQuery(prompt, industry);
-    
-    console.log("📝 Story structure:", storyStructure.length, "scenes");
-    console.log("🖼️ Background query:", backgroundQuery);
-    
     // Search for background images
     const backgroundResult = await searchBackgroundImages(backgroundQuery);
-    
     if (!backgroundResult.selectedBackground) {
       throw new Error('Failed to find suitable background image');
     }
-    
-    console.log("✅ Found background image and", backgroundResult.relatedImages.length, "related images");
-    
     // Generate text for each scene
     const scenes = [];
     for (let i = 0; i < scenePrompts.length; i++) {
       const scenePrompt = scenePrompts[i];
-      
       try {
         // Generate text using AI
         const textResponse = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -440,12 +381,10 @@ export async function POST(request: NextRequest) {
             top_p: 0.9
           })
         });
-        
         let sceneText = `Scene ${i + 1}: ${prompt} - Amazing content! 💯`;
         if (textResponse.ok) {
           const textData = await textResponse.json();
           const rawText = textData.choices[0].message.content.trim();
-          
           // Limit text length to prevent UI overflow
           if (rawText.length > 120) {
             sceneText = `${rawText.substring(0, 120)}...`;
@@ -453,7 +392,6 @@ export async function POST(request: NextRequest) {
             sceneText = rawText;
           }
         }
-        
         scenes.push({
           id: `scene_${i + 1}`,
           type: scenePrompt.type,
@@ -463,9 +401,7 @@ export async function POST(request: NextRequest) {
           startTime: i * 3000,
           duration: 3000
         });
-        
       } catch (error) {
-        console.error(`Failed to generate scene ${i + 1}:`, error);
         // Add fallback scene
         scenes.push({
           id: `scene_${i + 1}`,
@@ -478,7 +414,6 @@ export async function POST(request: NextRequest) {
         });
       }
     }
-    
     const result = {
       prompt: prompt,
       industry: industry.industry,
@@ -491,14 +426,10 @@ export async function POST(request: NextRequest) {
       storyStructure: storyStructure.map(s => s.type),
       backgroundQuery: backgroundQuery
     };
-    
     // Cache the result
     cacheHelpers.cacheAIContent('complete', prompt, result);
-    
     return NextResponse.json(result);
-    
   } catch (error) {
-    console.error("Content generation error:", error);
     return NextResponse.json(
       { error: "Failed to generate content" },
       { status: 500 }

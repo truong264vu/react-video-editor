@@ -1,14 +1,10 @@
 import axios from "axios";
-
 export type UploadProgressCallback = (uploadId: string, progress: number) => void;
-
 export type UploadStatusCallback = (uploadId: string, status: 'uploaded' | 'failed', error?: string) => void;
-
 export interface UploadCallbacks {
   onProgress: UploadProgressCallback;
   onStatus: UploadStatusCallback;
 }
-
 export async function processFileUpload(
   uploadId: string,
   file: File,
@@ -28,9 +24,7 @@ export async function processFileUpload(
         headers: { "Content-Type": "application/json" },
       }
     );
-
     const uploadInfo = uploads[0];
-
     // Upload file with progress tracking
     await axios.put(uploadInfo.presignedUrl, file, {
       headers: { "Content-Type": uploadInfo.contentType },
@@ -42,7 +36,6 @@ export async function processFileUpload(
       },
       validateStatus: () => true,
     });
-
     // Construct upload data from uploadInfo
     const uploadData = {
       fileName: uploadInfo.fileName,
@@ -57,7 +50,6 @@ export async function processFileUpload(
       status: "uploaded",
       isPreview: false,
     };
-
     callbacks.onStatus(uploadId, 'uploaded');
     return uploadData;
   } catch (error) {
@@ -65,7 +57,6 @@ export async function processFileUpload(
     throw error;
   }
 }
-
 export async function processUrlUpload(
   uploadId: string,
   url: string,
@@ -74,7 +65,6 @@ export async function processUrlUpload(
   try {
     // Start with 10% progress
     callbacks.onProgress(uploadId, 10);
-
     // Upload URL
     const {
       data: { uploads = [] } = {},
@@ -88,10 +78,8 @@ export async function processUrlUpload(
         headers: { "Content-Type": "application/json" },
       }
     );
-
     // Update to 50% progress
     callbacks.onProgress(uploadId, 50);
-
     // Construct upload data from uploads array
     const uploadDataArray = uploads.map((uploadInfo: any) => ({
       fileName: uploadInfo.fileName,
@@ -106,7 +94,6 @@ export async function processUrlUpload(
       status: "uploaded",
       isPreview: false,
     }));
-
     // Complete
     callbacks.onProgress(uploadId, 100);
     callbacks.onStatus(uploadId, 'uploaded');
@@ -116,7 +103,6 @@ export async function processUrlUpload(
     throw error;
   }
 }
-
 export async function processUpload(
   uploadId: string,
   upload: { file?: File; url?: string },

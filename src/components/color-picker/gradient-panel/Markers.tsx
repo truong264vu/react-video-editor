@@ -4,7 +4,6 @@ import tinycolor from "tinycolor2";
 import { getGradient, rgbaToArray, rgbaToHex } from "../utils";
 import { IPropsPanel, TCoords } from "./types";
 import styled from "@emotion/styled";
-
 const GradientStopPreview = styled.div<{ stops: string }>`
   height: 10px;
   width: 100%;
@@ -13,7 +12,6 @@ const GradientStopPreview = styled.div<{ stops: string }>`
   overflow: hidden;
   cursor: pointer;
   background: linear-gradient(to right, ${({ stops }) => stops});
-
   &::before {
     position: absolute;
     content: "";
@@ -27,12 +25,10 @@ const GradientStopPreview = styled.div<{ stops: string }>`
     z-index: -1;
   }
 `;
-
 const GradientStopMarkerContainer = styled.div`
   position: relative;
   z-index: 1;
 `;
-
 const GradientMarker = styled.div`
   height: 14px;
   width: 14px;
@@ -43,7 +39,6 @@ const GradientMarker = styled.div`
   transition: opacity 0.15s;
   cursor: grab;
   user-select: none;
-
   &::before {
     position: absolute;
     content: "";
@@ -57,7 +52,6 @@ const GradientMarker = styled.div`
     z-index: -1;
   }
 `;
-
 const Markers: FC<IPropsPanel> = ({
 	color,
 	setColor,
@@ -68,25 +62,20 @@ const Markers: FC<IPropsPanel> = ({
 	allowAddGradientStops = true,
 }) => {
 	const node = useRef<HTMLDivElement>(null);
-
 	const [needDeleteActive, setNeedDeleteActive] = useState<boolean>(false);
 	const [hideStop, setHideStop] = useState<boolean>(false);
-
 	const { stops, type, modifier } = color;
-
 	const onAddColorStop = (e: MouseEvent) => {
 		setInit(false);
 		e.stopPropagation();
 		if (!allowAddGradientStops) return;
 		const target = e.target as HTMLElement;
-
 		if (target.className !== "gradient-marker") {
 			const rect = target.getBoundingClientRect();
 			const clickPos = e.clientX - rect.left;
 			const loc = Number(((100 / rect.width) * clickPos).toFixed(0)) / 100;
 			const rgba = tinycolor(activeColor.hex);
 			rgba.setAlpha(activeColor.alpha / 100);
-
 			const newStops = [
 				...color.stops,
 				[rgba.toRgbString(), loc, color.stops.length],
@@ -96,13 +85,11 @@ const Markers: FC<IPropsPanel> = ({
 					item[2] = index;
 					return item;
 				});
-
 			setColor({
 				...color,
 				gradient: `${getGradient(type, newStops, modifier, format)}`,
 				stops: newStops,
 			});
-
 			setActiveColor({
 				...activeColor,
 				loc: loc,
@@ -110,30 +97,23 @@ const Markers: FC<IPropsPanel> = ({
 			});
 		}
 	};
-
 	const removeListeners = () => {
 		window.removeEventListener("mousemove", onDrag);
 		window.removeEventListener("mouseup", onDragEnd);
 	};
-
 	const removeTouchListeners = () => {
 		window.removeEventListener("touchmove", onTouchMove);
 		window.removeEventListener("touchend", onTouchEnd);
 	};
-
 	const onMouseDown = (e: MouseEvent, color: any) => {
 		e.preventDefault();
 		e.stopPropagation();
 		e.nativeEvent.stopImmediatePropagation();
-
 		if (e.detail === 2) {
 			return;
 		}
-
 		setInit(false);
-
 		if (e.button !== 0) return;
-
 		const newColor = tinycolor(color[0]);
 		setActiveColor({
 			hex: `#${newColor.toHex()}`,
@@ -141,23 +121,18 @@ const Markers: FC<IPropsPanel> = ({
 			loc: color[1],
 			index: color[2],
 		});
-
 		const x = e.clientX;
 		const y = e.clientY;
-
 		pointMoveTo({
 			x,
 			y,
 		});
-
 		window.addEventListener("mousemove", onDrag);
 		window.addEventListener("mouseup", onDragEnd);
 	};
-
 	const onDrag = (e: any) => {
 		const x = e.clientX;
 		const y = e.clientY;
-
 		const rect = node?.current?.getBoundingClientRect();
 		if (!rect) return;
 		const rootDistance = y - rect.y;
@@ -166,45 +141,35 @@ const Markers: FC<IPropsPanel> = ({
 			return;
 		}
 		setHideStop(false);
-
 		pointMoveTo({
 			x,
 			y,
 		});
 	};
-
 	const onDragEnd = (e: any) => {
 		const x = e.clientX;
 		const y = e.clientY;
-
 		const rect = node?.current?.getBoundingClientRect();
 		if (!rect) return;
 		const rootDistance = y - rect.y;
 		if (rootDistance > 80 && stops.length > 2) {
 			setNeedDeleteActive(true);
 		}
-
 		pointMoveTo({
 			x,
 			y,
 		});
-
 		removeListeners();
 	};
-
 	const onTouchStart = (e: TouchEvent, color: any) => {
 		setInit(false);
-
 		if (e.cancelable) {
 			e.preventDefault();
 		}
-
 		if (e.touches.length !== 1) {
 			return;
 		}
-
 		removeTouchListeners();
-
 		const newColor = tinycolor(color[0]);
 		setActiveColor({
 			hex: `#${newColor.toHex()}`,
@@ -212,24 +177,18 @@ const Markers: FC<IPropsPanel> = ({
 			loc: color[1],
 			index: color[2],
 		});
-
 		const x = e.targetTouches[0].clientX;
 		const y = e.targetTouches[0].clientY;
-
 		pointMoveTo({ x, y });
-
 		window.addEventListener("touchmove", onTouchMove, { passive: false });
 		window.addEventListener("touchend", onTouchEnd, { passive: false });
 	};
-
 	const onTouchMove = (e: any) => {
 		if (e.cancelable) {
 			e.preventDefault();
 		}
-
 		const x = e.targetTouches[0].clientX;
 		const y = e.targetTouches[0].clientY;
-
 		const rect = node?.current?.getBoundingClientRect();
 		if (!rect) return;
 		const rootDistance = y - rect.y;
@@ -238,17 +197,14 @@ const Markers: FC<IPropsPanel> = ({
 			return;
 		}
 		setHideStop(false);
-
 		pointMoveTo({
 			x,
 			y,
 		});
 	};
-
 	const onTouchEnd = () => {
 		removeTouchListeners();
 	};
-
 	const pointMoveTo = (coords: TCoords) => {
 		const rect = node?.current?.getBoundingClientRect();
 		if (!rect) return;
@@ -256,14 +212,12 @@ const Markers: FC<IPropsPanel> = ({
 		let pos = coords.x - rect.left;
 		pos = Math.max(0, pos);
 		pos = Math.min(pos, width);
-
 		const location = Number(((100 / rect.width) * pos).toFixed(0)) / 100;
 		setActiveColor((prev) => ({
 			...prev,
 			loc: location,
 		}));
 	};
-
 	const deleteColorStop = () => {
 		if (stops.length <= 2) return;
 		const newStops = stops
@@ -276,10 +230,8 @@ const Markers: FC<IPropsPanel> = ({
 		const lastStopLoc = newStops[newStops.length - 1][1];
 		const activeStop = rgbaToHex([lastStop[0], lastStop[1], lastStop[2]]);
 		const activeIdx = newStops[newStops.length - 1][2];
-
 		setNeedDeleteActive(false);
 		setHideStop(false);
-
 		setActiveColor({
 			hex: activeStop,
 			alpha: Number(Math.round(lastStop[3] * 100)),
@@ -292,19 +244,16 @@ const Markers: FC<IPropsPanel> = ({
 			stops: newStops,
 		});
 	};
-
 	useEffect(() => {
 		if (needDeleteActive) {
 			return deleteColorStop();
 		}
-
 		const newStops = stops.map((item: [string, number, number]) => {
 			if (activeColor.index === item[2]) {
 				return [item[0], activeColor.loc, item[2]];
 			}
 			return item;
 		});
-
 		setColor({
 			...color,
 			gradient: `${getGradient(type, newStops, modifier, format)}`,
@@ -312,7 +261,6 @@ const Markers: FC<IPropsPanel> = ({
 		});
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [activeColor.loc, needDeleteActive]);
-
 	useEffect(() => {
 		return () => {
 			removeListeners();
@@ -320,7 +268,6 @@ const Markers: FC<IPropsPanel> = ({
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
-
 	return (
 		<div onClick={(e) => onAddColorStop(e)} ref={node}>
 			<GradientStopPreview
@@ -356,5 +303,4 @@ const Markers: FC<IPropsPanel> = ({
 		</div>
 	);
 };
-
 export default Markers;

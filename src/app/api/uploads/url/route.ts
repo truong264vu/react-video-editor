@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-
 interface UploadUrlRequest {
 	userId: string;
 	urls: string[];
 }
-
 interface ExternalUploadResponse {
 	fileName: string;
 	filePath: string;
@@ -13,30 +11,25 @@ interface ExternalUploadResponse {
 	folder?: string;
 	url: string;
 }
-
 interface ExternalUploadsResponse {
 	uploads: ExternalUploadResponse[];
 }
-
 export async function POST(request: NextRequest) {
 	try {
 		const body: UploadUrlRequest = await request.json();
 		const { userId, urls } = body;
-
 		if (!userId) {
 			return NextResponse.json(
 				{ error: "userId is required" },
 				{ status: 400 }
 			);
 		}
-
 		if (!urls || !Array.isArray(urls) || urls.length === 0) {
 			return NextResponse.json(
 				{ error: "urls array is required and must not be empty" },
 				{ status: 400 }
 			);
 		}
-
 		// Call external upload service
 		const externalResponse = await fetch("https://upload-file-j43uyuaeza-uc.a.run.app/url", {
 			method: "POST",
@@ -48,7 +41,6 @@ export async function POST(request: NextRequest) {
 				urls,
 			}),
 		});
-
 		if (!externalResponse.ok) {
 			const errorData = await externalResponse.json();
 			return NextResponse.json(
@@ -59,17 +51,13 @@ export async function POST(request: NextRequest) {
 				{ status: externalResponse.status }
 			);
 		}
-
 		const externalData: ExternalUploadsResponse = await externalResponse.json();
 		const { uploads = [] } = externalData;
-
 		return NextResponse.json({
 			success: true,
 			uploads: uploads,
 		});
-
 	} catch (error) {
-		console.error("Error in upload URL route:", error);
 		return NextResponse.json(
 			{
 				error: "Internal server error",

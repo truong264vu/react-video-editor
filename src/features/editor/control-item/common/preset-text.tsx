@@ -12,12 +12,10 @@ import {
 	NONE_PRESET,
 	TEXT_PRESETS,
 } from "../floating-controls/text-preset-picker";
-
 interface PresetTextProps {
 	trackItem: ITrackItem & any;
 	properties: any;
 }
-
 export const PresetText = ({ properties, trackItem }: PresetTextProps) => {
 	return (
 		<div className="flex flex-col gap-2">
@@ -25,11 +23,9 @@ export const PresetText = ({ properties, trackItem }: PresetTextProps) => {
 		</div>
 	);
 };
-
 const SelectPreset = ({ trackItem }: { trackItem: ITrackItem & IText }) => {
 	const { setFloatingControl } = useLayoutStore();
 	const isLargeScreen = useIsLargeScreen();
-
 	return (
 		<div className="flex gap-2 py-0 flex-col lg:flex-row">
 			<div className="flex flex-1 items-center text-sm text-muted-foreground">
@@ -58,7 +54,6 @@ const SelectPreset = ({ trackItem }: { trackItem: ITrackItem & IText }) => {
 							>
 								<CircleOff />
 							</div>
-
 							{TEXT_PRESETS.map((preset, index) => (
 								<div
 									key={index}

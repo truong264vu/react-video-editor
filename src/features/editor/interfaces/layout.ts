@@ -1,5 +1,4 @@
 import { ITrackItem } from "@designcombo/types";
-
 export type IMenuItem =
 	| "uploads"
 	| "templates"
@@ -20,7 +19,7 @@ export interface ILayoutState {
 	activeToolboxItem: string | null;
 	floatingControl: any; // "font-family-picker" | "text-preset-picker"| "animation-picker"
 	drawerOpen: boolean;
-	controItemDrawerOpen: boolean;
+	controlItemDrawerOpen: boolean;
 	typeControlItem: string;
 	labelControlItem: string;
 	setCropTarget: (cropTarget: ITrackItem | null) => void;
@@ -32,7 +31,7 @@ export interface ILayoutState {
 	setFloatingControl: (floatingControl: any) => void;
 	setTrackItem: (trackItem: ITrackItem | null) => void;
 	setDrawerOpen: (drawerOpen: boolean) => void;
-	setControItemDrawerOpen: (controItemDrawerOpen: boolean) => void;
+	setControlItemDrawerOpen: (controlItemDrawerOpen: boolean) => void;
 	setTypeControlItem: (typeControlItem: string) => void;
 	setLabelControlItem: (labelControlItem: string) => void;
 }

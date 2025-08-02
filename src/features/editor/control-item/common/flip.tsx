@@ -4,7 +4,6 @@ import { dispatch } from "@designcombo/events";
 import { EDIT_OBJECT } from "@designcombo/state";
 import { IImage, ITrackItem, IVideo } from "@designcombo/types";
 import { useState } from "react";
-
 export default function Flip({
 	trackItem,
 }: {
@@ -14,7 +13,6 @@ export default function Flip({
 		flipX: trackItem.details.flipX,
 		flipY: trackItem.details.flipY,
 	});
-
 	const handleFlip = (value: string) => {
 		if (value === "x") {
 			dispatch(EDIT_OBJECT, {

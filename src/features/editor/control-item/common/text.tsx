@@ -21,7 +21,6 @@ import Draggable from "react-draggable";
 import useLayoutStore from "../../store/use-layout-store";
 import { useIsLargeScreen } from "@/hooks/use-media-query";
 import { onChangeFontFamily } from "../floating-controls/font-family-picker";
-
 interface TextControlsProps {
 	trackItem: ITrackItem & any;
 	properties: any;
@@ -35,7 +34,6 @@ interface TextControlsProps {
 	onChangeTextDecoration: (v: string) => void;
 	handleChangeOpacity: (v: number) => void;
 }
-
 export const TextControls = ({
 	trackItem,
 	properties,
@@ -56,7 +54,6 @@ export const TextControls = ({
 				handleChangeFont={onChangeFontFamily}
 				fontFamilyDisplay={properties.fontFamilyDisplay}
 			/>
-
 			<FontStyle
 				selectedFont={selectedFont}
 				handleChangeFontStyle={handleChangeFontStyle}
@@ -76,7 +73,6 @@ export const TextControls = ({
 				onChange={onChangeTextDecoration}
 			/>
 			<FontCase id={trackItem.id} />
-
 			<Opacity
 				onChange={(v: number) => handleChangeOpacity(v)}
 				value={properties.opacity ?? 100}
@@ -84,7 +80,6 @@ export const TextControls = ({
 		</div>
 	);
 };
-
 const FontBackground = ({
 	value,
 	handleColorChange,
@@ -95,21 +90,18 @@ const FontBackground = ({
 	const [localValue, setLocalValue] = useState<string>(value);
 	const [open, setOpen] = useState(false);
 	const isLargeScreen = useIsLargeScreen();
-	const { setControItemDrawerOpen, setTypeControlItem, setLabelControlItem } =
+	const { setControlItemDrawerOpen, setTypeControlItem, setLabelControlItem } =
 		useLayoutStore();
-
 	useEffect(() => {
 		setLocalValue(value);
 	}, [value]);
-
 	const handleColorClick = () => {
 		if (!isLargeScreen) {
-			setControItemDrawerOpen(true);
+			setControlItemDrawerOpen(true);
 			setTypeControlItem("backgroundColor");
 			setLabelControlItem("Background Color");
 		}
 	};
-
 	return (
 		<div className="flex gap-2">
 			<div className="flex flex-1 items-center text-sm text-muted-foreground">
@@ -124,7 +116,6 @@ const FontBackground = ({
 									style={{ background: localValue || "#ffffff" }}
 									className="absolute left-0.5 top-0.5 h-7 w-7 flex-none cursor-pointer rounded-md border border-border"
 								/>
-
 								<Input
 									className="pointer-events-none h-8 pl-10"
 									value={localValue}
@@ -132,7 +123,6 @@ const FontBackground = ({
 								/>
 							</div>
 						</PopoverTrigger>
-
 						<PopoverContent
 							side="bottom"
 							align="end"
@@ -170,7 +160,6 @@ const FontBackground = ({
 							style={{ background: localValue || "#ffffff" }}
 							className="absolute left-0.5 top-0.5 h-7 w-7 flex-none rounded-md border border-border"
 						/>
-
 						<Input
 							className="pointer-events-none h-8 pl-10"
 							value={localValue}
@@ -192,21 +181,18 @@ const FontColor = ({
 	const [localValue, setLocalValue] = useState<string>(value);
 	const [open, setOpen] = useState(false);
 	const isLargeScreen = useIsLargeScreen();
-	const { setControItemDrawerOpen, setTypeControlItem, setLabelControlItem } =
+	const { setControlItemDrawerOpen, setTypeControlItem, setLabelControlItem } =
 		useLayoutStore();
-
 	useEffect(() => {
 		setLocalValue(value);
 	}, [value]);
-
 	const handleColorClick = () => {
 		if (!isLargeScreen) {
-			setControItemDrawerOpen(true);
+			setControlItemDrawerOpen(true);
 			setTypeControlItem("color");
 			setLabelControlItem("Color");
 		}
 	};
-
 	return (
 		<div className="flex gap-2">
 			<div className="flex flex-1 items-center text-sm text-muted-foreground">
@@ -221,7 +207,6 @@ const FontColor = ({
 									style={{ background: localValue || "#ffffff" }}
 									className="absolute left-0.5 top-0.5 h-7 w-7 flex-none cursor-pointer rounded-md border border-border"
 								/>
-
 								<Input
 									className="pointer-events-none h-8 pl-10"
 									value={localValue}
@@ -266,7 +251,6 @@ const FontColor = ({
 							style={{ background: localValue || "#ffffff" }}
 							className="absolute left-0.5 top-0.5 h-7 w-7 flex-none rounded-md border border-border"
 						/>
-
 						<Input
 							className="pointer-events-none h-8 pl-10"
 							value={localValue}
@@ -278,7 +262,6 @@ const FontColor = ({
 		</div>
 	);
 };
-
 const FontSize = ({
 	value,
 	onChange,
@@ -287,17 +270,14 @@ const FontSize = ({
 	onChange: (v: number) => void;
 }) => {
 	const [localValue, setLocalValue] = useState<string | number>(value);
-
 	useEffect(() => {
 		setLocalValue(value);
 	}, [value]);
-
 	const handleBlur = () => {
 		if (localValue !== "") {
 			onChange(Number(localValue)); // Propagate as a number
 		}
 	};
-
 	const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
 		if (e.key === "Enter") {
 			if (localValue !== "") {
@@ -305,7 +285,6 @@ const FontSize = ({
 			}
 		}
 	};
-
 	return (
 		<div className="flex gap-2">
 			<div className="flex flex-1 items-center text-sm text-muted-foreground">
@@ -317,7 +296,6 @@ const FontSize = ({
 					value={localValue}
 					onChange={(e) => {
 						const newValue = e.target.value;
-
 						// Allow empty string or validate as a number
 						if (
 							newValue === "" ||
@@ -333,7 +311,6 @@ const FontSize = ({
 		</div>
 	);
 };
-
 const FontFamily = ({
 	handleChangeFont,
 	fontFamilyDisplay,
@@ -352,7 +329,6 @@ const FontFamily = ({
 		);
 		setFonts(filteredFonts);
 	}, [value]);
-
 	return (
 		<div className="flex gap-2">
 			<div className="flex flex-1 items-center text-sm text-muted-foreground">
@@ -385,7 +361,6 @@ const FontFamily = ({
 								<ChevronDown className="text-muted-foreground" size={14} />
 							</Button>
 						</PopoverTrigger>
-
 						<PopoverContent className="z-[300] w-full p-0 -ml-4">
 							<div className="relative flex items-center rounded-md border focus-within:ring-1 focus-within:ring-ring pl-2">
 								<Search className="h-5 w-5 text-muted-foreground" />
@@ -454,7 +429,6 @@ const FontStyle = ({
 							<ChevronDown className="text-muted-foreground" size={14} />
 						</Button>
 					</PopoverTrigger>
-
 					<PopoverContent className="z-[300] w-28 p-0">
 						{selectedFont.styles.map((style, index) => {
 							const fontFamilyEnd = style.postScriptName.lastIndexOf("-");
@@ -477,7 +451,6 @@ const FontStyle = ({
 		</div>
 	);
 };
-
 const TextDecoration = ({
 	value,
 	onChange,
@@ -486,7 +459,6 @@ const TextDecoration = ({
 	onChange: (v: string) => void;
 }) => {
 	const [localValue, setLocalValue] = useState<string>(value);
-
 	useEffect(() => {
 		setLocalValue(value);
 	}, [value]);
@@ -539,13 +511,11 @@ const TextDecoration = ({
 		</div>
 	);
 };
-
 const fontAlignmentOptions = [
 	{ value: "left", label: "Left" },
 	{ value: "center", label: "Center" },
 	{ value: "right", label: "Right" },
 ];
-
 const Alignment = ({
 	value,
 	onChange,
@@ -554,11 +524,9 @@ const Alignment = ({
 	onChange: (v: string) => void;
 }) => {
 	const [localValue, setLocalValue] = useState<string>(value);
-
 	useEffect(() => {
 		setLocalValue(value);
 	}, [value]);
-
 	return (
 		<div className="flex gap-2">
 			<div className="flex flex-1 items-center text-sm text-muted-foreground">
@@ -578,7 +546,6 @@ const Alignment = ({
 								<ChevronDown className="text-muted-foreground" size={14} />
 							</Button>
 						</PopoverTrigger>
-
 						<PopoverContent className="z-[300] w-32 p-0 py-1">
 							{fontAlignmentOptions.map((option, index) => {
 								return (
@@ -601,13 +568,11 @@ const Alignment = ({
 		</div>
 	);
 };
-
 const fontCaseOptions = [
 	{ value: "none", label: "As typed" },
 	{ value: "uppercase", label: "Uppercase" },
 	{ value: "lowercase", label: "Lowercase" },
 ];
-
 const FontCase = ({ id }: { id: string }) => {
 	const [value, setValue] = useState("none");
 	const onChangeFontCase = (value: string) => {
@@ -641,7 +606,6 @@ const FontCase = ({ id }: { id: string }) => {
 								<ChevronDown className="text-muted-foreground" size={14} />
 							</Button>
 						</PopoverTrigger>
-
 						<PopoverContent className="z-[300] w-32 p-0 py-1">
 							{fontCaseOptions.map((option, index) => {
 								return (
