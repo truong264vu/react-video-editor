@@ -104,6 +104,7 @@ const TextLayer: React.FC<{
 			setData(content);
 		}
 	}, [content, id]);
+	
 	// Function to move caret to the end
 	const moveCaretToEnd = () => {
 		if (divRef.current) {
@@ -152,8 +153,8 @@ const TextLayer: React.FC<{
 		}
 	};
 	return (
-		<>
-			{/* Fallback textarea for better editing experience */}
+		<div style={{ position: "relative", width: "100%", height: "100%" }}>
+			{/* Textarea for editing - only when editable */}
 			{editable && (
 				<textarea
 					ref={textareaRef}
@@ -163,22 +164,12 @@ const TextLayer: React.FC<{
 						console.log('Textarea onChange:', { id, newValue });
 						setData(newValue);
 						onChange?.(id, newValue);
-						
-						// Also update the div content immediately
-						if (divRef.current) {
-							divRef.current.innerText = newValue;
-						}
 					}}
 					onBlur={(e) => {
 						const newValue = e.target.value;
 						console.log('Textarea onBlur:', { id, newValue });
 						setData(newValue);
 						onBlur?.(id, newValue);
-						
-						// Also update the div content immediately
-						if (divRef.current) {
-							divRef.current.innerText = newValue;
-						}
 					}}
 					onFocus={() => {
 						console.log('Textarea focused:', id);
@@ -204,7 +195,6 @@ const TextLayer: React.FC<{
 						overflow: "hidden",
 						wordWrap: "break-word",
 						whiteSpace: "pre-wrap",
-						// Ensure textarea is always visible and interactive
 						pointerEvents: "auto",
 						userSelect: "text",
 						cursor: "text",
@@ -213,69 +203,22 @@ const TextLayer: React.FC<{
 				/>
 			)}
 			
-			{/* Original div for display */}
+			{/* Display div - always render for background */}
 			<div
 				data-text-id={id}
 				ref={divRef}
-				contentEditable={editable}
 				onClick={handleClick}
-				onInput={(ev) => {
-					// Get plain text content
-					const plainText = (ev.target as any).innerText || (ev.target as any).textContent || "";
-					console.log('MotionText onInput:', { id, plainText });
-					setData(plainText); // Update local state immediately
-					onChange?.(id, plainText);
-				}}
-				onBlur={(ev) => {
-					// Get plain text content
-					const plainText = (ev.target as any).innerText || (ev.target as any).textContent || "";
-					console.log('MotionText onBlur:', { id, plainText });
-					setData(plainText); // Update local state immediately
-					onBlur?.(id, plainText);
-				}}
-				onFocus={() => {
-					// Ensure element is properly focused
-					if (editable && divRef.current) {
-						console.log('Text element focused:', id);
-						// Force contentEditable to be true
-						divRef.current.contentEditable = 'true';
-						// Force pointer events
-						divRef.current.style.pointerEvents = 'auto';
-						// Force user-select
-						divRef.current.style.userSelect = 'text';
-						// Force cursor
-						divRef.current.style.cursor = 'text';
-					}
-				}}
-				onKeyDown={(e) => {
-					// Ensure editing works on keydown
-					if (editable && divRef.current) {
-						console.log('Key pressed on editable text:', e.key);
-						// Force contentEditable to be true
-						divRef.current.contentEditable = 'true';
-						// Allow default behavior
-						return;
-					}
-				}}
 				style={{
 					height: "100%",
 					boxShadow: "none",
 					outline: "none",
 					...style,
-					pointerEvents: editable ? "auto" : "none",
+					pointerEvents: editable ? "none" : "auto",
 					whiteSpace: "normal",
 					width: "100%",
 					cursor: editable ? "text" : "default",
 					userSelect: editable ? "text" : "none",
-					// Force these styles when editable
-					...(editable && {
-						position: "relative",
-						zIndex: 1000,
-						backgroundColor: "transparent",
-						border: "none",
-						resize: "none",
-						overflow: "visible",
-					}),
+					opacity: editable ? 0 : 1,
 				}}
 				suppressContentEditableWarning
 				className="designcombo_textLayer"
@@ -283,7 +226,7 @@ const TextLayer: React.FC<{
 				{/* Always show the current text content with fallback */}
 				{data || content || "Text content"}
 			</div>
-		</>
+		</div>
 	);
 };
 

@@ -9,11 +9,7 @@ import { cn } from "@/lib/utils";
 import { dispatch } from "@designcombo/events";
 import { HISTORY_UNDO, HISTORY_REDO } from "@designcombo/state";
 
-interface SceneHorizontalListProps {
-	stateManager: StateManager;
-}
-
-const SceneHorizontalList: React.FC<SceneHorizontalListProps> = ({ stateManager }) => {
+const SceneHorizontalList: React.FC = () => {
 	const {
 		sceneStates,
 		currentSceneId,
@@ -164,7 +160,6 @@ const SceneHorizontalList: React.FC<SceneHorizontalListProps> = ({ stateManager 
 					<Scene
 						key={currentSceneId}
 						sceneId={currentSceneId}
-						stateManager={currentSceneState?.stateManager || stateManager}
 						isActive={true}
 						disableInteractions={false}
 					/>
@@ -221,7 +216,6 @@ const SceneHorizontalList: React.FC<SceneHorizontalListProps> = ({ stateManager 
 												<Scene
 													key={`thumbnail-${sceneId}`}
 													sceneId={sceneId}
-													stateManager={sceneState?.stateManager || stateManager}
 													isActive={false}
 													disableInteractions={true}
 												/>

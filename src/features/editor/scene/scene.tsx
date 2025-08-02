@@ -14,14 +14,13 @@ import { SceneProvider, useSceneContext } from "../contexts/scene-context";
 const SceneInner = forwardRef<
 	SceneRef,
 	{
-		stateManager: StateManager;
 		isActive?: boolean;
 		disableInteractions?: boolean;
 	}
->(({ stateManager, isActive = true, disableInteractions = false }, ref) => {
+>(({ isActive = true, disableInteractions = false }, ref) => {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const { sceneId } = useSceneContext();
-	const { size, trackItemIds, currentSceneId, sceneStates } = useStore();
+	const { size, trackItemIds, currentSceneId, sceneStates, stateManager } = useStore();
 	
 	// Get scene-specific data based on context sceneId
 	const targetSceneState = sceneStates[sceneId];
@@ -33,8 +32,7 @@ const SceneInner = forwardRef<
 		size,
 	);
 
-	// Lắng nghe state changes từ StateManager (only for active scene)
-	useStateManagerEvents(stateManager);
+	// StateManager events are now handled at editor level
 
 	// Clear DOM elements when scene changes (only for active scene)
 	useEffect(() => {
@@ -116,7 +114,6 @@ const SceneInner = forwardRef<
 					{!disableInteractions && (
 						<SceneInteractions
 							key={`${sceneId}-${sceneTrackItemIds.length}`} // Force re-render when scene or content changes
-							stateManager={stateManager}
 							containerRef={containerRef as React.RefObject<HTMLDivElement>}
 							zoom={zoom}
 							size={size}
@@ -134,17 +131,15 @@ SceneInner.displayName = "SceneInner";
 const Scene = forwardRef<
 	SceneRef,
 	{
-		stateManager: StateManager;
 		sceneId?: string;
 		isActive?: boolean;
 		disableInteractions?: boolean;
 	}
->(({ stateManager, sceneId, isActive = true, disableInteractions = false }, ref) => {
+>(({ sceneId, isActive = true, disableInteractions = false }, ref) => {
 	return (
 		<SceneProvider sceneId={sceneId || "scene-1"}>
 			<SceneInner
 				ref={ref}
-				stateManager={stateManager}
 				isActive={isActive}
 				disableInteractions={disableInteractions}
 			/>

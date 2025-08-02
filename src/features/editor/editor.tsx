@@ -31,13 +31,10 @@ import ControlItemHorizontal from "./control-item-horizontal";
 
 import useUpdateAnsestors from "./hooks/use-update-ansestors";
 import { useSceneUndoRedo } from "./hooks/use-scene-undo-redo";
+import { SceneTextTest } from "./components/scene-text-test";
+import { useStateManagerEvents } from "./hooks/use-state-manager-events";
 
-const stateManager = new StateManager({
-	size: {
-		width: 1080,
-		height: 1920,
-	},
-});
+// Using unified StateManager from store
 
 const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 	const [projectName, setProjectName] = useState<string>("Untitled video");
@@ -54,7 +51,8 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 		saveCurrentSceneState,
 		addScene: addSceneToStore,
 		removeScene: removeSceneFromStore,
-		getCurrentSceneState
+		getCurrentSceneState,
+		stateManager
 	} = useStore();
 	
 	const sceneRef = useRef<SceneRef>(null);
@@ -72,37 +70,12 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 	
 	// Get current scene data from timeline store
 	const currentSceneState = getCurrentSceneState();
-	const currentStateManager = currentSceneState?.stateManager || stateManager;
 	
 	// Get scene IDs for navigation
 	const sceneIds = Object.keys(sceneStates);
 	const timelineSceneIndex = sceneIds.indexOf(currentSceneId);
 
-	// Ensure StateManager is properly initialized for current scene
-	useEffect(() => {
-		if (currentSceneState && !currentSceneState.stateManager) {
-			console.log('Initializing StateManager for scene:', currentSceneId);
-			// Update scene state with StateManager if missing
-			const updatedSceneStates = {
-				...sceneStates,
-				[currentSceneId]: {
-					...currentSceneState,
-					stateManager: new StateManager({
-						size: {
-							width: 1080,
-							height: 1920,
-						},
-					})
-				}
-			};
-			
-			// Update store with new scene states
-			useStore.setState((state) => ({
-				...state,
-				sceneStates: updatedSceneStates
-			}));
-		}
-	}, [currentSceneId, currentSceneState, sceneStates]);
+	// No longer need to initialize StateManager per scene - using unified StateManager
 
 	useEffect(() => {
 		if (tempId) {
@@ -172,7 +145,7 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 	// Load current scene state when switching scenes
 	const prevSceneIdRef = useRef(currentSceneId);
 	useEffect(() => {
-		if (currentSceneId !== prevSceneIdRef.current && currentSceneState && currentStateManager) {
+		if (currentSceneId !== prevSceneIdRef.current && currentSceneState) {
 			const { setState } = useStore.getState();
 			setState({
 				trackItemsMap: currentSceneState.trackItemsMap,
@@ -180,7 +153,7 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 			});
 			prevSceneIdRef.current = currentSceneId;
 		}
-	}, [currentSceneId, currentSceneState, currentStateManager]);
+	}, [currentSceneId, currentSceneState]);
 	
 	// Auto-save is now handled in store's setState method
 	
@@ -234,13 +207,16 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 
 	// Add scene undo/redo hook
 	useSceneUndoRedo();
+	
+	// Initialize StateManager events for unified StateManager
+	useStateManagerEvents(stateManager);
 
 	return (
 		<div className="flex h-screen w-screen flex-col">
 			<Navbar
 				projectName={projectName}
 				user={null}
-				stateManager={currentStateManager || stateManager}
+				stateManager={stateManager}
 				setProjectName={setProjectName}
 				currentSceneIndex={timelineSceneIndex}
 				totalScenes={sceneIds.length}
@@ -268,9 +244,7 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 							>
 								<CropModal />
 								{currentSceneState && (
-									<SceneHorizontalList
-										stateManager={currentStateManager || stateManager}
-									/>
+									<SceneHorizontalList />
 								)}
 							</div>
 						</div>
@@ -279,6 +253,11 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 				{!isLargeScreen && !trackItem && loaded && <MenuListHorizontal />}
 				{!isLargeScreen && trackItem && <ControlItemHorizontal />}
 				<ControlItem />
+				
+				{/* Scene Text Test - For Testing */}
+				{isLargeScreen && currentSceneId && (
+					<SceneTextTest sceneId={currentSceneId} />
+				)}
 			</div>
 		</div>
 	);

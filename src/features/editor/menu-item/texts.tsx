@@ -3,6 +3,7 @@ import { ADD_TEXT } from "@designcombo/state";
 import { dispatch } from "@designcombo/events";
 import Draggable from "@/components/shared/draggable";
 import { TEXT_ADD_PAYLOAD } from "../constants/payload";
+import useStore from "../store/use-store";
 import { cn } from "@/lib/utils";
 import { nanoid } from "nanoid";
 import { useState, useEffect } from "react";
@@ -97,11 +98,18 @@ export const Texts = () => {
 		return () => document.removeEventListener('keydown', handleKeyDown);
 	}, [showAIGenerator, prompt]);
 
+	const { currentSceneId, saveCurrentSceneState } = useStore();
+
 	const handleAddText = () => {
 		dispatch(ADD_TEXT, {
 			payload: { ...TEXT_ADD_PAYLOAD, id: nanoid() },
 			options: {},
 		});
+		
+		// Save current scene state after adding text
+		setTimeout(() => {
+			saveCurrentSceneState();
+		}, 100);
 	};
 
 	const handleAddAIText = (selectedText: string) => {
@@ -113,6 +121,12 @@ export const Texts = () => {
 			},
 			options: {},
 		});
+		
+		// Save current scene state after adding AI text
+		setTimeout(() => {
+			saveCurrentSceneState();
+		}, 100);
+		
 		// Don't close the AI generator, let user generate more
 	};
 

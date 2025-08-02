@@ -20,7 +20,6 @@ import { HISTORY_UNDO, HISTORY_REDO } from "@designcombo/state";
 interface ISceneState {
 	trackItemsMap: Record<string, ITrackItem>;
 	activeIds: string[];
-	stateManager: StateManager;
 }
 
 interface ITimelineStore {
@@ -56,6 +55,9 @@ interface ITimelineStore {
 	};
 	viewTimeline: boolean;
 	setViewTimeline: (viewTimeline: boolean) => void;
+	
+	// 1 StateManager chính cho tất cả scenes
+	stateManager: StateManager;
 	
 	// NEW: Scene isolation
 	currentSceneId: string;
@@ -191,52 +193,52 @@ const useStore = create<ITimelineStore>((set, get) => ({
 		set({ playerRef }),
 	setSceneMoveableRef: (ref) => set({ sceneMoveableRef: ref }),
 	
+	// 1 StateManager chính cho tất cả scenes
+	stateManager: new StateManager({
+		size: {
+			width: 1080,
+			height: 1920,
+		},
+	}),
+	
 	// Initialize with first scene
 	currentSceneId: "scene-1",
 	sceneStates: {
 		"scene-1": {
 			trackItemsMap: {},
 			activeIds: [],
-			stateManager: new StateManager({
-				size: {
-					width: 1080,
-					height: 1920,
-				},
-			})
 		}
 	},
 	
 	// NEW: Scene actions
 	switchScene: (sceneId: string) => {
-		const { sceneStates } = get();
+		const { sceneStates, stateManager } = get();
 		const newSceneState = sceneStates[sceneId];
 		
 		if (newSceneState) {
 			console.log('Switching to scene:', sceneId);
 			console.log('Scene state:', newSceneState);
 			
+			// Load scene data vào StateManager chính
+			stateManager.updateState({
+				trackItemsMap: newSceneState.trackItemsMap,
+				activeIds: newSceneState.activeIds,
+			});
+			
 			set({
 				currentSceneId: sceneId,
 				trackItemsMap: newSceneState.trackItemsMap,
 				activeIds: newSceneState.activeIds
 			});
-			
-			// Force a small delay to ensure state is properly updated
-			setTimeout(() => {
-				// Trigger a re-render by updating a non-critical state
-				set((state) => ({
-					...state,
-					// This will trigger a re-render without affecting functionality
-					_lastUpdate: Date.now()
-				}));
-			}, 50);
 		} else {
 			console.warn(`Scene ${sceneId} not found in sceneStates`);
 		}
 	},
 	
 	saveCurrentSceneState: () => {
-		const { currentSceneId, trackItemsMap, activeIds } = get();
+		const { currentSceneId, trackItemsMap, activeIds, stateManager } = get();
+		
+		// Save current scene state
 		set((state) => ({
 			sceneStates: {
 				...state.sceneStates,
@@ -247,11 +249,17 @@ const useStore = create<ITimelineStore>((set, get) => ({
 				}
 			}
 		}));
+		
+		// Sync với StateManager chính
+		stateManager.updateState({
+			trackItemsMap,
+			activeIds,
+		});
 	},
 	
 	addScene: () => {
 		console.log('addScene called');
-		const { sceneStates, currentSceneId, trackItemsMap, activeIds } = get();
+		const { sceneStates, currentSceneId, trackItemsMap, activeIds, stateManager } = get();
 		
 		console.log('Current sceneStates:', sceneStates);
 		console.log('Current sceneId:', currentSceneId);
@@ -288,16 +296,10 @@ const useStore = create<ITimelineStore>((set, get) => ({
 				}
 			};
 			
-			// Create new scene with proper StateManager
+			// Create new scene
 			const newSceneState: ISceneState = {
 				trackItemsMap: {},
 				activeIds: [],
-				stateManager: new StateManager({
-					size: {
-						width: 1080,
-						height: 1920,
-					},
-				})
 			};
 			
 			// Add new scene to states
@@ -325,12 +327,18 @@ const useStore = create<ITimelineStore>((set, get) => ({
 				return updatedState;
 			});
 			
+			// Clear StateManager cho scene mới
+			stateManager.updateState({
+				trackItemsMap: {},
+				activeIds: [],
+			});
+			
 			console.log('addScene completed');
 		}
 	},
 	
 	removeScene: (sceneId: string) => {
-		const { sceneStates, currentSceneId, trackItemsMap, activeIds } = get();
+		const { sceneStates, currentSceneId, trackItemsMap, activeIds, stateManager } = get();
 		const sceneIds = Object.keys(sceneStates);
 		
 		if (sceneIds.length > 1) {
@@ -357,6 +365,12 @@ const useStore = create<ITimelineStore>((set, get) => ({
 				: currentSceneId;
 			
 			const newCurrentSceneState = newSceneStates[newCurrentSceneId];
+			
+			// Load scene data vào StateManager chính
+			stateManager.updateState({
+				trackItemsMap: newCurrentSceneState.trackItemsMap,
+				activeIds: newCurrentSceneState.activeIds,
+			});
 			
 			set({
 				sceneStates: newSceneStates,
