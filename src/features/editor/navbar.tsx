@@ -15,6 +15,7 @@ import {
 	ShareIcon,
 } from "lucide-react";
 import { Label } from "@/components/ui/label";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 import type StateManager from "@designcombo/state";
 import { generateId } from "@designcombo/timeline";
@@ -91,7 +92,7 @@ export default function Navbar({
 			<DownloadProgressModal />
 
 			<div className="flex items-center gap-2">
-				<div className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-md text-zinc-200">
+				<div className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-md text-foreground">
 					<LogoIcons.scenify />
 				</div>
 
@@ -123,7 +124,7 @@ export default function Navbar({
 							value={title}
 							onChange={handleTitleChange}
 							width={200}
-							inputClassName="border-none outline-none px-1 bg-background text-sm font-medium text-zinc-200"
+							inputClassName="border-none outline-none px-1 bg-background text-sm font-medium text-foreground"
 						/>
 					</div>
 				)}
@@ -137,6 +138,7 @@ export default function Navbar({
 
 			<div className="flex h-11 items-center justify-end gap-2">
 				<div className=" pointer-events-auto flex h-10 items-center gap-2 rounded-md px-2.5">
+					<ThemeToggle />
 					<Link href="https://discord.gg/Jmxsd5f2jp" target="_blank">
 						<Button className="h-7 rounded-lg" variant={"outline"}>
 							<LogoIcons.discord className="w-6 h-6" />
@@ -203,7 +205,7 @@ const DownloadPopover = ({ stateManager }: { stateManager: StateManager }) => {
 					</PopoverTrigger>
 					<PopoverContent className="bg-background z-[251] w-[--radix-popover-trigger-width] px-2 py-2">
 						<div
-							className="flex h-7 items-center rounded-sm px-3 text-sm hover:cursor-pointer hover:bg-zinc-800"
+							className="flex h-7 items-center rounded-sm px-3 text-sm hover:cursor-pointer hover:bg-accent"
 							onClick={() => {
 								actions.setExportType("mp4");
 								setIsExportTypeOpen(false);
@@ -212,7 +214,7 @@ const DownloadPopover = ({ stateManager }: { stateManager: StateManager }) => {
 							MP4
 						</div>
 						<div
-							className="flex h-7 items-center rounded-sm px-3 text-sm hover:cursor-pointer hover:bg-zinc-800"
+							className="flex h-7 items-center rounded-sm px-3 text-sm hover:cursor-pointer hover:bg-accent"
 							onClick={() => {
 								actions.setExportType("json");
 								setIsExportTypeOpen(false);
@@ -324,7 +326,7 @@ const ResizeOption = ({
 	return (
 		<div
 			onClick={() => handleResize(value)}
-			className="flex cursor-pointer items-center rounded-md p-2 hover:bg-zinc-50/10"
+			className="flex cursor-pointer items-center rounded-md p-2 hover:bg-accent"
 		>
 			<div className="w-8 text-muted-foreground">
 				<Icon size={20} />

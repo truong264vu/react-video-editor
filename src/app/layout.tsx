@@ -8,6 +8,7 @@ import {
 import { QueryProvider } from "@/components/query-provider";
 import { Analytics } from "@vercel/analytics/react";
 import { Outfit } from "next/font/google";
+import { ThemeProvider } from "@/components/theme-provider";
 
 import "./globals.css";
 
@@ -45,14 +46,21 @@ export default async function RootLayout({
 	return (
 		<html lang="en" suppressHydrationWarning>
 			<body
-				className={`${geistMono.variable} ${geist.variable} ${outfit.variable} antialiased dark font-sans bg-muted`}
+				className={`${geistMono.variable} ${geist.variable} ${outfit.variable} antialiased font-sans bg-muted`}
 			>
-				<QueryProvider>
-					{children}
-					<StoreInitializer />
-					<BackgroundUploadRunner />
-					<Toaster />
-				</QueryProvider>
+				<ThemeProvider
+					attribute="class"
+					defaultTheme="light"
+					enableSystem={true}
+					disableTransitionOnChange={false}
+				>
+					<QueryProvider>
+						{children}
+						<StoreInitializer />
+						<BackgroundUploadRunner />
+						<Toaster />
+					</QueryProvider>
+				</ThemeProvider>
 				<Analytics />
 			</body>
 		</html>
