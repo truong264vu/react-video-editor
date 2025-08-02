@@ -185,8 +185,10 @@ export function SceneInteractions({
 			// Calculate required size based on text content
 			const text = textElement.textContent || '';
 			const computedStyle = getComputedStyle(textElement);
-			// Get current container width to use as fixed width
+			
+			// Get current container width (keep it fixed)
 			const currentWidth = container.clientWidth || Number.parseFloat(getComputedStyle(container).width);
+			
 			// Create temporary element to measure text dimensions
 			const tempDiv = document.createElement('div');
 			tempDiv.style.position = 'absolute';
@@ -204,11 +206,21 @@ export function SceneInteractions({
 			document.body.appendChild(tempDiv);
 			const rect = tempDiv.getBoundingClientRect();
 			document.body.removeChild(tempDiv);
-			// Keep original width, only update height based on text content
-			const originalWidth = container.style.width || getComputedStyle(container).width;
-			const newHeight = Math.max(rect.height, 40);
-			// Only update height, keep width unchanged
+			
+			// Only update height, keep width unchanged (CapCut style)
+			const minHeight = 40; // Minimum height
+			const newHeight = Math.max(rect.height, minHeight);
+			
+			// Update only height
 			container.style.height = `${newHeight}px`;
+			
+			console.log('[Auto-resize] Text container height updated:', { 
+				targetId, 
+				textLength: text.length,
+				currentWidth, // Keep width unchanged
+				newHeight 
+			});
+			
 			// Update moveable to reflect new size
 			setTimeout(() => {
 				moveableRef.current?.moveable.updateRect();
