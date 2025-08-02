@@ -9,15 +9,13 @@ export default function Text({
 	item: IText;
 	options: SequenceItemOptions;
 }) {
-	const { handleTextChange, onTextBlur, fps, editableTextId } = options;
+	const { handleTextChange, onTextBlur, fps } = options;
 	const { id, details, animations } = item as IText;
-	const isEditable = editableTextId === id;
 	const children = (
 		<MotionText
 			key={id}
 			id={id}
 			content={details.text}
-			editable={isEditable}
 			onChange={handleTextChange}
 			onBlur={onTextBlur}
 			style={calculateTextStyles(details)}

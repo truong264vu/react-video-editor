@@ -1,50 +1,91 @@
-import { useCallback } from "react";
-import { dispatch } from "@designcombo/events";
-import { ADD_TEXT } from "@designcombo/state";
-import { nanoid } from "nanoid";
+import { useCallback, useEffect, useState } from "react";
 import useStore from "../store/use-store";
-import { TEXT_ADD_PAYLOAD } from "../constants/payload";
-export const useSceneText = (sceneId: string) => {
-  const { saveCurrentSceneState } = useStore();
-  // Add text to current scene
-  const addTextToScene = useCallback((text: string, options?: {
-    fontSize?: number;
-    color?: string;
-    position?: 'center' | 'top' | 'bottom';
-  }) => {
-    try {
-      const { fontSize = 60, color = "#ffffff", position = 'center' } = options || {};
-      // Calculate position based on option
-      let top = 800; // Default center
-      if (position === 'top') top = 100;
-      if (position === 'bottom') top = 1600;
-      const textItem = {
-        ...TEXT_ADD_PAYLOAD,
-        id: nanoid(),
-        details: {
-          ...TEXT_ADD_PAYLOAD.details,
-          text,
-          fontSize,
-          color,
-          top,
-          left: 100, // Simple left position
-        },
-      };
-      // Dispatch ADD_TEXT event
-      dispatch(ADD_TEXT, {
-        payload: textItem,
-        options: {},
-      });
-      // Save scene state after adding text
-      setTimeout(() => {
-        saveCurrentSceneState();
-      }, 100);
-      return textItem.id;
-    } catch (error) {
-      throw error;
-    }
-  }, [sceneId, saveCurrentSceneState]);
-  return {
-    addTextToScene,
-  };
+import { dispatch } from "@designcombo/events";
+import { EDIT_OBJECT } from "@designcombo/state";
+
+export const useSceneText = () => {
+	const { currentSceneId, sceneStates, updateSceneState } = useStore();
+	const [editableTextId, setEditableTextId] = useState<string | null>(null);
+
+	// Get current scene's text items
+	const getCurrentSceneTextItems = useCallback(() => {
+		const currentScene = sceneStates[currentSceneId];
+		if (!currentScene?.trackItemsMap) return [];
+
+		return Object.keys(currentScene.trackItemsMap)
+			.filter(id => currentScene.trackItemsMap[id]?.type === 'text')
+			.map(id => ({
+				id,
+				text: currentScene.trackItemsMap[id]?.details?.text || '',
+				details: currentScene.trackItemsMap[id]?.details
+			}));
+	}, [currentSceneId, sceneStates]);
+
+	// Enter edit mode for a text item
+	const enterEditMode = useCallback((textId: string) => {
+		console.log('[useSceneText] Entering edit mode:', { textId, currentSceneId });
+		setEditableTextId(textId);
+	}, [currentSceneId]);
+
+	// Exit edit mode
+	const exitEditMode = useCallback(() => {
+		console.log('[useSceneText] Exiting edit mode:', { editableTextId });
+		setEditableTextId(null);
+	}, [editableTextId]);
+
+	// Update text content with debouncing
+	const updateTextContent = useCallback((textId: string, newText: string) => {
+		console.log('[useSceneText] Updating text content:', { textId, newText, currentSceneId });
+		
+		// Update in scene state
+		const currentScene = sceneStates[currentSceneId];
+		if (currentScene?.trackItemsMap?.[textId]) {
+			const updatedTrackItemsMap = {
+				...currentScene.trackItemsMap,
+				[textId]: {
+					...currentScene.trackItemsMap[textId],
+					details: {
+						...currentScene.trackItemsMap[textId].details,
+						text: newText
+					}
+				}
+			};
+
+			// Debounce the StateManager dispatch to avoid too many updates during typing
+			clearTimeout((updateTextContent as any).timeoutId);
+			(updateTextContent as any).timeoutId = setTimeout(() => {
+				// Also dispatch to StateManager for consistency
+				dispatch(EDIT_OBJECT, {
+					payload: {
+						[textId]: {
+							details: {
+								text: newText,
+							},
+						},
+					},
+				});
+			}, 100); // 100ms debounce
+
+			updateSceneState({
+				trackItemsMap: updatedTrackItemsMap
+			});
+		}
+	}, [currentSceneId, sceneStates, updateSceneState]);
+
+	// Clear edit mode when switching scenes
+	useEffect(() => {
+		if (editableTextId) {
+			console.log('[useSceneText] Clearing edit mode due to scene switch');
+			setEditableTextId(null);
+		}
+	}, [currentSceneId]);
+
+	return {
+		editableTextId,
+		enterEditMode,
+		exitEditMode,
+		updateTextContent,
+		getCurrentSceneTextItems,
+		isEditing: (textId: string) => editableTextId === textId
+	};
 }; 

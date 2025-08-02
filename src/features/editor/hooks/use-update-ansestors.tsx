@@ -1,15 +1,7 @@
-import { useEffect, useState } from "react";
-import { dispatch } from "@designcombo/events";
-import { ENTER_EDIT_MODE } from "@designcombo/state";
-import useStore from "../store/use-store";
+import { useEffect } from "react";
 import { PlayerRef } from "@remotion/player";
-// Helper function to get type from className
-const getTypeFromClassName = (className: string): string => {
-	if (className.includes('designcombo-scene-item-type-text')) return 'text';
-	if (className.includes('designcombo-scene-item-type-image')) return 'image';
-	if (className.includes('designcombo-scene-item-type-audio')) return 'audio';
-	return 'unknown';
-};
+import useStore from "../store/use-store";
+
 export default function useUpdateAnsestors({
 	playing,
 	playerRef,
@@ -18,17 +10,17 @@ export default function useUpdateAnsestors({
 	playerRef: React.RefObject<PlayerRef> | null;
 }) {
 	const { activeIds, trackItemsMap, currentSceneId, sceneStates } = useStore();
-	const [isInEditMode, setIsInEditMode] = useState(false);
-	const [lastEditTarget, setLastEditTarget] = useState<string | null>(null);
 	// Get scene-specific active IDs
 	const targetSceneState = sceneStates[currentSceneId];
 	const sceneActiveIds = targetSceneState?.activeIds || activeIds;
 	const sceneTrackItemsMap = targetSceneState?.trackItemsMap || trackItemsMap;
+
 	useEffect(() => {
 		if (!playing) {
 			updateAnsestorsPointerEvents();
 		}
 	}, [playing, trackItemsMap, sceneActiveIds]);
+
 	useEffect(() => {
 		if (playerRef?.current) {
 			playerRef.current.addEventListener(
@@ -45,57 +37,7 @@ export default function useUpdateAnsestors({
 			}
 		};
 	}, [playerRef]);
-	useEffect(() => {
-		// Only clear edit mode if we're not currently editing and selection changes
-		if (sceneActiveIds.length !== 1 && !isInEditMode) {
-			dispatch(ENTER_EDIT_MODE, {
-				payload: {
-					id: null,
-				},
-			});
-			return;
-		}
-		// Use event delegation with improved timing
-		const handleDoubleClick = (e: MouseEvent) => {
-			const target = e.target as HTMLElement;
-			// Wait a bit for elements to be fully rendered
-			setTimeout(() => {
-				const sceneItem = target.closest('.designcombo-scene-item');
-				if (sceneItem && sceneActiveIds.length === 1 && sceneItem.id === sceneActiveIds[0]) {
-					const type = getTypeFromClassName(sceneItem.className);
-					if (type === "text") {
-						// Prevent duplicate dispatches
-						if (lastEditTarget === sceneActiveIds[0]) {
-							return;
-						}
-						setIsInEditMode(true);
-						setLastEditTarget(sceneActiveIds[0]);
-						dispatch(ENTER_EDIT_MODE, {
-							payload: {
-								id: sceneActiveIds[0],
-							},
-						});
-						e.stopPropagation();
-					}
-				}
-			}, 100); // Increased delay to ensure elements are ready
-		};
-		// Add event listener to document for event delegation
-		document.addEventListener("dblclick", handleDoubleClick);
-		// Listen for blur events to exit edit mode
-		const handleBlur = (e: FocusEvent) => {
-			const target = e.target as HTMLElement;
-			if (target.classList.contains('designcombo_textLayer') && isInEditMode) {
-				setIsInEditMode(false);
-				setLastEditTarget(null); // Reset last edit target when exiting edit mode
-			}
-		};
-		document.addEventListener("blur", handleBlur, true);
-		return () => {
-			document.removeEventListener("dblclick", handleDoubleClick);
-			document.removeEventListener("blur", handleBlur, true);
-		};
-	}, [sceneActiveIds, isInEditMode, currentSceneId]); // Added currentSceneId dependency
+
 	const updateAnsestorsPointerEvents = () => {
 		const elements = document.querySelectorAll(
 			'[data-track-item="transition-element"]',
@@ -108,8 +50,6 @@ export default function useUpdateAnsestors({
 				if (parentElement) {
 					currentElement = parentElement;
 					parentElement.style.pointerEvents = "none";
-					// if (parentElement.parentElement?.className !== "__remotion-player") {
-					// }
 				}
 			}
 		}

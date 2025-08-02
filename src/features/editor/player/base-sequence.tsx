@@ -4,7 +4,6 @@ import { calculateContainerStyles } from "./styles";
 export interface SequenceItemOptions {
 	handleTextChange?: (id: string, text: string) => void;
 	fps: number;
-	editableTextId?: string | null;
 	currentTime?: number;
 	zIndex?: number;
 	onTextBlur?: (id: string, text: string) => void;

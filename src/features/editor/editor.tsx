@@ -124,12 +124,21 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 	// Load current scene state when switching scenes
 	const prevSceneIdRef = useRef(currentSceneId);
 	useEffect(() => {
-		if (currentSceneId !== prevSceneIdRef.current && currentSceneState) {
-			const { setState } = useStore.getState();
-			setState({
-				trackItemsMap: currentSceneState.trackItemsMap,
-				activeIds: currentSceneState.activeIds,
+		if (currentSceneId !== prevSceneIdRef.current) {
+			console.log('🔄 Scene change detected in Editor:', {
+				fromScene: prevSceneIdRef.current,
+				toScene: currentSceneId,
+				hasCurrentSceneState: !!currentSceneState
 			});
+			
+			// Không cần save/load ở đây vì đã được xử lý trong switchScene
+			// Chỉ cần đảm bảo currentSceneState được load đúng
+			if (currentSceneState) {
+				console.log('📂 Loading new scene state:', {
+					trackItemsCount: Object.keys(currentSceneState.trackItemsMap).length,
+					activeIds: currentSceneState.activeIds
+				});
+			}
 			prevSceneIdRef.current = currentSceneId;
 		}
 	}, [currentSceneId, currentSceneState]);
