@@ -241,8 +241,11 @@ export function SceneInteractions({
 	useEffect(() => {
 		setSceneMoveableRef(moveableRef as React.RefObject<Moveable>);
 	}, [moveableRef]);
+
+
 	return (
 		<>
+
 			<Moveable
 				ref={moveableRef}
 				rotationPosition={"bottom"}
@@ -401,33 +404,55 @@ export function SceneInteractions({
 				}) => {
 					const targetId = getIdFromClassName(target.className) as string;
 					const isTextElement = target.className.includes('designcombo-scene-item-type-text');
+					
+					// Determine mode based on direction:
+					// - [1, 1] = corner handle (scale mode)
+					// - [0, 1] = right handle (resize mode)
+					// - [1, 0] = bottom handle (resize mode)
+					const isScaleMode = direction[0] === 1 && direction[1] === 1;
+					
 					if (isTextElement) {
-						// For text elements, find the text div by data-text-id
+						// For text elements
 						const textDiv = target.querySelector(`[data-text-id="${targetId}"]`) as HTMLDivElement;
 						if (textDiv) {
-							// Store current text content before resize
 							const currentText = textDiv.innerText || textDiv.textContent || "";
-							if (direction[1] === 1) {
-								// Scale font when resizing from bottom
+							
+							if (isScaleMode) {
+								// SCALE MODE: Scale font size proportionally
 								const currentHeight = target.clientHeight;
 								const scaleY = nextHeight / currentHeight;
+								const currentFontSize = Number.parseFloat(getComputedStyle(textDiv).fontSize);
+								const newFontSize = currentFontSize * scaleY;
+								
 								// Update container dimensions
 								target.style.width = `${nextWidth}px`;
 								target.style.height = `${nextHeight}px`;
 								// Scale font size
-								const currentFontSize = Number.parseFloat(getComputedStyle(textDiv).fontSize);
-								const newFontSize = currentFontSize * scaleY;
 								textDiv.style.fontSize = `${newFontSize}px`;
 								textDiv.style.width = '100%';
 								textDiv.style.height = '100%';
+								
+								console.log('[Resize] Scale mode:', { 
+									targetId, 
+									oldFontSize: currentFontSize, 
+									newFontSize, 
+									scaleY 
+								});
 							} else {
-								// Just resize container, don't scale font
+								// RESIZE MODE: Just resize container, text wraps naturally
 								target.style.width = `${nextWidth}px`;
 								target.style.height = `${nextHeight}px`;
 								textDiv.style.width = '100%';
 								textDiv.style.height = '100%';
+								
+								console.log('[Resize] Resize mode:', { 
+									targetId, 
+									newWidth: nextWidth, 
+									newHeight: nextHeight 
+								});
 							}
-							// Restore text content after resize
+							
+							// Restore text content
 							setTimeout(() => {
 								if (textDiv.innerText !== currentText) {
 									textDiv.innerText = currentText;
@@ -435,48 +460,60 @@ export function SceneInteractions({
 							}, 0);
 						}
 					} else {
-						// For non-text elements, use original logic
-						if (direction[1] === 1) {
+						// For non-text elements (images, etc.)
+						if (isScaleMode) {
+							// SCALE MODE: Scale proportionally
 							const currentWidth = target.clientWidth;
 							const currentHeight = target.clientHeight;
 							const scaleY = nextHeight / currentHeight;
 							const scale = scaleY;
+							
 							// Update target dimensions
 							target.style.width = `${currentWidth * scale}px`;
 							target.style.height = `${currentHeight * scale}px`;
-							// Safely access nested elements
-							const animationDiv = target.firstElementChild
-								?.firstElementChild as HTMLDivElement | null;
+							
+							// Update nested elements
+							const animationDiv = target.firstElementChild?.firstElementChild as HTMLDivElement | null;
 							if (animationDiv) {
 								animationDiv.style.width = `${currentWidth * scale}px`;
 								animationDiv.style.height = `${currentHeight * scale}px`;
-								const textDiv =
-									animationDiv.firstElementChild as HTMLDivElement | null;
+								const textDiv = animationDiv.firstElementChild as HTMLDivElement | null;
 								if (textDiv) {
-									const fontSize = Number.parseFloat(
-										getComputedStyle(textDiv).fontSize,
-									);
+									const fontSize = Number.parseFloat(getComputedStyle(textDiv).fontSize);
 									textDiv.style.fontSize = `${fontSize * scale}px`;
 									textDiv.style.width = `${currentWidth * scale}px`;
 									textDiv.style.height = `${currentHeight * scale}px`;
 								}
 							}
+							
+							console.log('[Resize] Scale mode (non-text):', { 
+								targetId, 
+								scale, 
+								newWidth: currentWidth * scale, 
+								newHeight: currentHeight * scale 
+							});
 						} else {
+							// RESIZE MODE: Just resize container
 							target.style.width = `${nextWidth}px`;
 							target.style.height = `${nextHeight}px`;
-							// Safely access nested elements
-							const animationDiv = target.firstElementChild
-								?.firstElementChild as HTMLDivElement | null;
+							
+							// Update nested elements
+							const animationDiv = target.firstElementChild?.firstElementChild as HTMLDivElement | null;
 							if (animationDiv) {
 								animationDiv.style.width = `${nextWidth}px`;
 								animationDiv.style.height = `${nextHeight}px`;
-								const textDiv =
-									animationDiv.firstElementChild as HTMLDivElement | null;
+								const textDiv = animationDiv.firstElementChild as HTMLDivElement | null;
 								if (textDiv) {
 									textDiv.style.width = `${nextWidth}px`;
 									textDiv.style.height = `${nextHeight}px`;
 								}
 							}
+							
+							console.log('[Resize] Resize mode (non-text):', { 
+								targetId, 
+								newWidth: nextWidth, 
+								newHeight: nextHeight 
+							});
 						}
 					}
 				}}
