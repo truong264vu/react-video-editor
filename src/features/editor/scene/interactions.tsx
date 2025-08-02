@@ -201,6 +201,82 @@ export function SceneInteractions({
 		moveableRef.current?.moveable.updateRect();
 	}, [trackItemsMap]);
 
+	// Auto-resize text containers when content changes
+	useEffect(() => {
+		const updateTextContainerSize = (textElement: HTMLElement) => {
+			const targetId = textElement.getAttribute('data-text-id');
+			if (!targetId) return;
+
+			// Find the container
+			const container = textElement.closest('.designcombo-scene-item') as HTMLElement;
+			if (!container) return;
+
+			// Calculate required size based on text content
+			const text = textElement.textContent || '';
+			const computedStyle = getComputedStyle(textElement);
+			
+			// Get current container width to use as fixed width
+			const currentWidth = container.clientWidth || Number.parseFloat(getComputedStyle(container).width);
+			
+			// Create temporary element to measure text dimensions
+			const tempDiv = document.createElement('div');
+			tempDiv.style.position = 'absolute';
+			tempDiv.style.visibility = 'hidden';
+			tempDiv.style.whiteSpace = 'pre-wrap';
+			tempDiv.style.wordWrap = 'break-word';
+			tempDiv.style.fontFamily = computedStyle.fontFamily;
+			tempDiv.style.fontSize = computedStyle.fontSize;
+			tempDiv.style.fontWeight = computedStyle.fontWeight;
+			tempDiv.style.lineHeight = computedStyle.lineHeight;
+			tempDiv.style.letterSpacing = computedStyle.letterSpacing;
+			tempDiv.style.width = `${currentWidth}px`; // Use fixed width
+			tempDiv.style.height = 'auto';
+			tempDiv.textContent = text;
+			
+			document.body.appendChild(tempDiv);
+			const rect = tempDiv.getBoundingClientRect();
+			document.body.removeChild(tempDiv);
+
+			// Keep original width, only update height based on text content
+			const originalWidth = container.style.width || getComputedStyle(container).width;
+			const newHeight = Math.max(rect.height, 40);
+			
+			// Only update height, keep width unchanged
+			container.style.height = `${newHeight}px`;
+
+			// Update moveable to reflect new size
+			setTimeout(() => {
+				moveableRef.current?.moveable.updateRect();
+			}, 10);
+		};
+
+		// Observe text content changes
+		const observer = new MutationObserver((mutations) => {
+			for (const mutation of mutations) {
+				if (mutation.type === 'characterData' || mutation.type === 'childList') {
+					const textElement = mutation.target.parentElement?.closest('[data-text-id]') as HTMLElement;
+					if (textElement) {
+						updateTextContainerSize(textElement);
+					}
+				}
+			}
+		});
+
+		// Observe all text elements
+		const textElements = document.querySelectorAll('[data-text-id]');
+		for (const element of textElements) {
+			observer.observe(element, {
+				characterData: true,
+				childList: true,
+				subtree: true
+			});
+		}
+
+		return () => {
+			observer.disconnect();
+		};
+	}, []);
+
 	useEffect(() => {
 		setSceneMoveableRef(moveableRef as React.RefObject<Moveable>);
 	}, [moveableRef]);
