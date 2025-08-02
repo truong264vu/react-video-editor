@@ -38,20 +38,18 @@ const updateAllElements = (element: HTMLElement, newWidth: number, newHeight: nu
 };
 
 interface SceneInteractionsProps {
-	stateManager: StateManager;
 	containerRef: React.RefObject<HTMLDivElement>;
 	zoom: number;
 	size: { width: number; height: number };
 }
 export function SceneInteractions({
-	stateManager,
 	containerRef,
 	zoom,
 }: SceneInteractionsProps) {
 	const [targets, setTargets] = useState<HTMLDivElement[]>([]);
 	const [selection, setSelection] = useState<Selection>();
 	const { sceneId } = useSceneContext();
-	const { activeIds, setState, trackItemsMap, playerRef, setSceneMoveableRef, currentSceneId, sceneStates } =
+	const { activeIds, setState, trackItemsMap, playerRef, setSceneMoveableRef, currentSceneId, sceneStates, stateManager } =
 		useStore();
 	
 	// Get scene-specific state based on context sceneId
@@ -62,13 +60,12 @@ export function SceneInteractions({
 	const [selectionInfo, setSelectionInfo] =
 		useState<SelectionInfo>(emptySelection);
 
-	// Ensure StateManager is properly connected for this scene
+	// Using unified StateManager - no need to connect per scene
 	useEffect(() => {
-		if (stateManager && targetSceneState) {
-			console.log('Connecting StateManager for scene:', sceneId);
-			// StateManager is already properly initialized
+		if (targetSceneState && sceneId === currentSceneId) {
+			console.log('Scene interactions ready for scene:', sceneId);
 		}
-	}, [stateManager, sceneId, targetSceneState]);
+	}, [sceneId, targetSceneState, currentSceneId]);
 
 	useEffect(() => {
 		const updateTargets = (time?: number) => {
@@ -190,7 +187,7 @@ export function SceneInteractions({
 
 	useEffect(() => {
 		const activeSelectionSubscription = stateManager.subscribeToActiveIds(
-			(newState) => {
+			(newState: any) => {
 				setState(newState);
 			},
 		);
@@ -198,7 +195,7 @@ export function SceneInteractions({
 		return () => {
 			activeSelectionSubscription.unsubscribe();
 		};
-	}, []);
+	}, [stateManager]);
 
 	useEffect(() => {
 		moveableRef.current?.moveable.updateRect();

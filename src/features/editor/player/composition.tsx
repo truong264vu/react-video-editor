@@ -38,14 +38,16 @@ const Composition = () => {
 		: trackItemsMap;
 	const frame = useCurrentFrame();
 
-	// Debug logging for editableTextId
+	// Debug logging for editableTextId - only for current scene
 	useEffect(() => {
-		console.log('Composition editableTextId changed:', {
-			editableTextId,
-			sceneId,
-			sceneTrackItemIds
-		});
-	}, [editableTextId, sceneId, sceneTrackItemIds]);
+		if (sceneId === currentSceneId) {
+			console.log('Composition editableTextId changed:', {
+				editableTextId,
+				sceneId,
+				sceneTrackItemIds
+			});
+		}
+	}, [editableTextId, sceneId, sceneTrackItemIds, currentSceneId]);
 
 	// const groupedItems = groupTrackItems({ // XÓA
 	// 	trackItemIds,
@@ -232,6 +234,11 @@ const Composition = () => {
 			subscription.unsubscribe();
 		};
 	}, [editableTextId, sceneTrackItemIds]); // Added sceneTrackItemIds dependency
+
+	// Only render content for current scene
+	if (sceneId !== currentSceneId) {
+		return null;
+	}
 
 	return (
 		<>
