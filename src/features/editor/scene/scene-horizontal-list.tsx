@@ -176,7 +176,7 @@ const SceneHorizontalList: React.FC<SceneHorizontalListProps> = ({ stateManager 
 						)}
 
 						{/* Thumbnails Container with fixed width */}
-						<div className="flex-1 overflow-hidden max-w-[800px]">
+						<div className="flex-1 overflow-hidden max-w-[calc(100vw-772px)] m-auto">
 							<div
 								ref={thumbnailContainerRef}
 								className="flex gap-2 h-full overflow-x-auto scrollbar-hide"
