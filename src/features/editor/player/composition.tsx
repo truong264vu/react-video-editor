@@ -38,6 +38,15 @@ const Composition = () => {
 		: trackItemsMap;
 	const frame = useCurrentFrame();
 
+	// Debug logging for editableTextId
+	useEffect(() => {
+		console.log('Composition editableTextId changed:', {
+			editableTextId,
+			sceneId,
+			sceneTrackItemIds
+		});
+	}, [editableTextId, sceneId, sceneTrackItemIds]);
+
 	// const groupedItems = groupTrackItems({ // XÓA
 	// 	trackItemIds,
 	// 	transitionsMap,
@@ -49,51 +58,58 @@ const Composition = () => {
 		return item.type === "image" || item.type === "text"; // Chỉ giữ image và text
 	});
 
-	const handleTextChange = (id: string, _: string) => {
+	const handleTextChange = (id: string, newText: string) => {
+		console.log('handleTextChange called:', { id, text: newText });
+		
+		// Use the newText parameter directly instead of extracting from DOM
+		const textContent = newText;
+		if (!textContent) return;
+		
+		console.log('Using new text content:', { id, textContent });
+		
 		const elRef = document.querySelector(`.id-${id}`) as HTMLDivElement;
 		// Tìm text div bằng data-text-id attribute
-		const textDiv = elRef.querySelector(`[data-text-id="${id}"]`) as HTMLDivElement;
+		const textDiv = elRef?.querySelector(`[data-text-id="${id}"]`) as HTMLDivElement;
 
 		// Check if textDiv exists and has style
 		if (!textDiv || !textDiv.style) {
 			console.warn('TextDiv not found or has no style for ID:', id);
-			return;
+			// Still update the store even if DOM element is not found
 		}
 
-		const {
-			fontFamily,
-			fontSize,
-			fontWeight,
-			letterSpacing,
-			lineHeight,
-			textShadow,
-			webkitTextStroke,
-			textTransform,
-		} = textDiv.style;
-		const { width } = elRef.style;
-		
-		// Get text content from the text div, not the container
-		const textContent = textDiv.innerText || textDiv.textContent || "";
-		if (!textContent) return;
-		
-		const newHeight = calculateTextHeight({
-			family: fontFamily,
-			fontSize,
-			fontWeight,
-			letterSpacing,
-			lineHeight,
-			text: textContent,
-			textShadow: textShadow,
-			webkitTextStroke,
-			width,
-			id: id,
-			textTransform,
-		});
-		
-		// Update container height
-		elRef.style.height = `${newHeight}px`;
+		if (textDiv) {
+			const {
+				fontFamily,
+				fontSize,
+				fontWeight,
+				letterSpacing,
+				lineHeight,
+				textShadow,
+				webkitTextStroke,
+				textTransform,
+			} = textDiv.style;
+			const { width } = elRef.style;
+			
+			const newHeight = calculateTextHeight({
+				family: fontFamily,
+				fontSize,
+				fontWeight,
+				letterSpacing,
+				lineHeight,
+				text: textContent,
+				textShadow: textShadow,
+				webkitTextStroke,
+				width,
+				id: id,
+				textTransform,
+			});
+			
+			// Update container height
+			elRef.style.height = `${newHeight}px`;
+		}
 		
 		// Update text content in store
+		console.log('Dispatching EDIT_OBJECT for text update:', { id, textContent });
 		dispatch(EDIT_OBJECT, {
 			payload: {
 				[id]: {
@@ -173,8 +189,10 @@ const Composition = () => {
 			if (obj.key === ENTER_EDIT_MODE) {
 				console.log('ENTER_EDIT_MODE received:', obj.value?.payload);
 				
+				const newEditableId = obj.value?.payload.id;
+				
 				// Clear previous edit mode
-				if (editableTextId) {
+				if (editableTextId && editableTextId !== newEditableId) {
 					// get element by  data-text-id={id}
 					const element = document.querySelector(
 						`[data-text-id="${editableTextId}"]`,
@@ -202,15 +220,18 @@ const Composition = () => {
 					}
 				}
 				
-				// Set new edit mode
-				setEditableTextId(obj.value?.payload.id);
+				// Set new edit mode immediately if different
+				if (newEditableId !== editableTextId) {
+					console.log('Setting editableTextId to:', newEditableId);
+					setEditableTextId(newEditableId);
+				}
 			}
 		});
 
 		return () => {
 			subscription.unsubscribe();
 		};
-	}, [editableTextId]);
+	}, [editableTextId, sceneTrackItemIds]); // Added sceneTrackItemIds dependency
 
 	return (
 		<>

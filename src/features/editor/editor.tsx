@@ -78,6 +78,32 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 	const sceneIds = Object.keys(sceneStates);
 	const timelineSceneIndex = sceneIds.indexOf(currentSceneId);
 
+	// Ensure StateManager is properly initialized for current scene
+	useEffect(() => {
+		if (currentSceneState && !currentSceneState.stateManager) {
+			console.log('Initializing StateManager for scene:', currentSceneId);
+			// Update scene state with StateManager if missing
+			const updatedSceneStates = {
+				...sceneStates,
+				[currentSceneId]: {
+					...currentSceneState,
+					stateManager: new StateManager({
+						size: {
+							width: 1080,
+							height: 1920,
+						},
+					})
+				}
+			};
+			
+			// Update store with new scene states
+			useStore.setState((state) => ({
+				...state,
+				sceneStates: updatedSceneStates
+			}));
+		}
+	}, [currentSceneId, currentSceneState, sceneStates]);
+
 	useEffect(() => {
 		if (tempId) {
 			const fetchVideoJson = async () => {

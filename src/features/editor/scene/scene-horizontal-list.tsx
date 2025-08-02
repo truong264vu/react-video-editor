@@ -135,7 +135,21 @@ const SceneHorizontalList: React.FC<SceneHorizontalListProps> = ({ stateManager 
 	}, [currentSceneId, totalScenes]);
 
 	const handleSceneClick = (sceneId: string) => {
-		switchScene(sceneId);
+		console.log('Scene clicked:', sceneId);
+		
+		// Add a longer delay to ensure proper state transition and element rendering
+		setTimeout(() => {
+			switchScene(sceneId);
+			
+			// Force a re-render after scene switch
+			setTimeout(() => {
+				// Trigger a small state update to force re-render
+				useStore.setState((state) => ({
+					...state,
+					_lastSceneSwitch: Date.now()
+				}));
+			}, 50);
+		}, 50);
 	};
 
 	// Get current scene state for main display

@@ -1,29 +1,38 @@
-import { PlayerRef } from "@remotion/player";
-import { RefObject, useEffect, useState } from "react";
-import useStore from "../store/use-store";
+import { useEffect, useState } from "react";
 import { dispatch } from "@designcombo/events";
 import { ENTER_EDIT_MODE } from "@designcombo/state";
-import { getTargetById, getTypeFromClassName } from "../utils/target";
+import useStore from "../store/use-store";
+import { PlayerRef } from "@remotion/player";
+
+// Helper function to get type from className
+const getTypeFromClassName = (className: string): string => {
+	if (className.includes('designcombo-scene-item-type-text')) return 'text';
+	if (className.includes('designcombo-scene-item-type-image')) return 'image';
+	if (className.includes('designcombo-scene-item-type-audio')) return 'audio';
+	return 'unknown';
+};
 
 export default function useUpdateAnsestors({
 	playing,
 	playerRef,
 }: {
 	playing: boolean;
-	playerRef: RefObject<PlayerRef> | null;
+	playerRef: React.RefObject<PlayerRef> | null;
 }) {
-	const { trackItemIds, activeIds, currentSceneId, getCurrentSceneState } = useStore();
+	const { activeIds, trackItemsMap, currentSceneId, sceneStates } = useStore();
 	const [isInEditMode, setIsInEditMode] = useState(false);
+	const [lastEditTarget, setLastEditTarget] = useState<string | null>(null);
 	
-	// Get scene-specific state
-	const currentSceneState = getCurrentSceneState();
-	const sceneActiveIds = currentSceneState?.activeIds || activeIds;
+	// Get scene-specific active IDs
+	const targetSceneState = sceneStates[currentSceneId];
+	const sceneActiveIds = targetSceneState?.activeIds || activeIds;
+	const sceneTrackItemsMap = targetSceneState?.trackItemsMap || trackItemsMap;
 
 	useEffect(() => {
 		if (!playing) {
 			updateAnsestorsPointerEvents();
 		}
-	}, [playing, trackItemIds, sceneActiveIds]);
+	}, [playing, trackItemsMap, sceneActiveIds]);
 
 	useEffect(() => {
 		if (playerRef?.current) {
@@ -44,6 +53,7 @@ export default function useUpdateAnsestors({
 
 	useEffect(() => {
 		console.log('useUpdateAnsestors - sceneActiveIds:', sceneActiveIds);
+		console.log('useUpdateAnsestors - currentSceneId:', currentSceneId);
 		
 		// Only clear edit mode if we're not currently editing and selection changes
 		if (sceneActiveIds.length !== 1 && !isInEditMode) {
@@ -56,25 +66,38 @@ export default function useUpdateAnsestors({
 			return;
 		}
 		
-		// Use event delegation instead of direct element binding
+		// Use event delegation with improved timing
 		const handleDoubleClick = (e: MouseEvent) => {
 			const target = e.target as HTMLElement;
-			const sceneItem = target.closest('.designcombo-scene-item');
 			
-			if (sceneItem && sceneItem.id === sceneActiveIds[0]) {
-				const type = getTypeFromClassName(sceneItem.className);
-				console.log('Double-click detected:', { type, elementId: sceneActiveIds[0] });
-				if (type === "text") {
-					console.log('Dispatching ENTER_EDIT_MODE for text element');
-					setIsInEditMode(true);
-					dispatch(ENTER_EDIT_MODE, {
-						payload: {
-							id: sceneActiveIds[0],
-						},
-					});
-					e.stopPropagation();
+			// Wait a bit for elements to be fully rendered
+			setTimeout(() => {
+				const sceneItem = target.closest('.designcombo-scene-item');
+				
+				if (sceneItem && sceneActiveIds.length === 1 && sceneItem.id === sceneActiveIds[0]) {
+					const type = getTypeFromClassName(sceneItem.className);
+					console.log('Double-click detected:', { type, elementId: sceneActiveIds[0], sceneId: currentSceneId });
+					
+					if (type === "text") {
+						// Prevent duplicate dispatches
+						if (lastEditTarget === sceneActiveIds[0]) {
+							console.log('Skipping duplicate edit mode dispatch for:', sceneActiveIds[0]);
+							return;
+						}
+						
+						console.log('Dispatching ENTER_EDIT_MODE for text element');
+						setIsInEditMode(true);
+						setLastEditTarget(sceneActiveIds[0]);
+						
+						dispatch(ENTER_EDIT_MODE, {
+							payload: {
+								id: sceneActiveIds[0],
+							},
+						});
+						e.stopPropagation();
+					}
 				}
-			}
+			}, 100); // Increased delay to ensure elements are ready
 		};
 		
 		// Add event listener to document for event delegation
@@ -85,6 +108,7 @@ export default function useUpdateAnsestors({
 			const target = e.target as HTMLElement;
 			if (target.classList.contains('designcombo_textLayer') && isInEditMode) {
 				setIsInEditMode(false);
+				setLastEditTarget(null); // Reset last edit target when exiting edit mode
 			}
 		};
 		
@@ -94,7 +118,7 @@ export default function useUpdateAnsestors({
 			document.removeEventListener("dblclick", handleDoubleClick);
 			document.removeEventListener("blur", handleBlur, true);
 		};
-	}, [sceneActiveIds, isInEditMode]);
+	}, [sceneActiveIds, isInEditMode, currentSceneId]); // Added currentSceneId dependency
 
 	const updateAnsestorsPointerEvents = () => {
 		const elements = document.querySelectorAll(

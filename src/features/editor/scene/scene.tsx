@@ -51,6 +51,21 @@ const SceneInner = forwardRef<
 		for (const el of selectableElements) {
 			el.remove();
 		}
+		
+		// Force a re-render of the scene to ensure proper element creation
+		const timer = setTimeout(() => {
+			// Trigger a small state update to force re-render
+			if (containerRef.current) {
+				containerRef.current.style.opacity = '0.99';
+				setTimeout(() => {
+					if (containerRef.current) {
+						containerRef.current.style.opacity = '1';
+					}
+				}, 10);
+			}
+		}, 100);
+		
+		return () => clearTimeout(timer);
 	}, [sceneId, isActive]);
 
 	// Expose the recalculateZoom function to parent
@@ -100,7 +115,7 @@ const SceneInner = forwardRef<
 					<Player />
 					{!disableInteractions && (
 						<SceneInteractions
-							key={sceneId} // Force re-render when scene changes
+							key={`${sceneId}-${sceneTrackItemIds.length}`} // Force re-render when scene or content changes
 							stateManager={stateManager}
 							containerRef={containerRef as React.RefObject<HTMLDivElement>}
 							zoom={zoom}
@@ -136,7 +151,5 @@ const Scene = forwardRef<
 		</SceneProvider>
 	);
 });
-
-Scene.displayName = "Scene";
 
 export default Scene;

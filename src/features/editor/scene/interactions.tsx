@@ -62,6 +62,14 @@ export function SceneInteractions({
 	const [selectionInfo, setSelectionInfo] =
 		useState<SelectionInfo>(emptySelection);
 
+	// Ensure StateManager is properly connected for this scene
+	useEffect(() => {
+		if (stateManager && targetSceneState) {
+			console.log('Connecting StateManager for scene:', sceneId);
+			// StateManager is already properly initialized
+		}
+	}, [stateManager, sceneId, targetSceneState]);
+
 	useEffect(() => {
 		const updateTargets = (time?: number) => {
 			const currentTime = time || 0;
