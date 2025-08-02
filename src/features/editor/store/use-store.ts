@@ -191,46 +191,47 @@ const useStore = create<ITimelineStore>((set, get) => ({
 		set({ playerRef }),
 	setSceneMoveableRef: (ref) => set({ sceneMoveableRef: ref }),
 	
-	// NEW: Scene isolation
-	currentSceneId: 'scene-1',
+	// Initialize with first scene
+	currentSceneId: "scene-1",
 	sceneStates: {
-		'scene-1': {
+		"scene-1": {
 			trackItemsMap: {},
 			activeIds: [],
-			stateManager: new StateManager({ size: { width: 1080, height: 1920 } })
+			stateManager: new StateManager({
+				size: {
+					width: 1080,
+					height: 1920,
+				},
+			})
 		}
 	},
 	
 	// NEW: Scene actions
 	switchScene: (sceneId: string) => {
-		const { sceneStates, currentSceneId, trackItemsMap, activeIds } = get();
-		if (sceneStates[sceneId]) {
+		const { sceneStates } = get();
+		const newSceneState = sceneStates[sceneId];
+		
+		if (newSceneState) {
+			console.log('Switching to scene:', sceneId);
+			console.log('Scene state:', newSceneState);
 			
-			// Save current scene state
-			set((state) => ({
-				sceneStates: {
-					...state.sceneStates,
-					[currentSceneId]: {
-						...state.sceneStates[currentSceneId],
-						trackItemsMap,
-						activeIds
-					}
-				}
-			}));
-			
-			// Clear global state first to prevent conflicts
-			set({
-				trackItemsMap: {},
-				activeIds: []
-			});
-			
-			// Load new scene state
-			const newSceneState = sceneStates[sceneId];
 			set({
 				currentSceneId: sceneId,
 				trackItemsMap: newSceneState.trackItemsMap,
 				activeIds: newSceneState.activeIds
 			});
+			
+			// Force a small delay to ensure state is properly updated
+			setTimeout(() => {
+				// Trigger a re-render by updating a non-critical state
+				set((state) => ({
+					...state,
+					// This will trigger a re-render without affecting functionality
+					_lastUpdate: Date.now()
+				}));
+			}, 50);
+		} else {
+			console.warn(`Scene ${sceneId} not found in sceneStates`);
 		}
 	},
 	
@@ -265,50 +266,67 @@ const useStore = create<ITimelineStore>((set, get) => ({
 			const match = id.match(/scene-(\d+)/);
 			if (match) {
 				const num = Number.parseInt(match[1], 10);
-				if (num > maxId) maxId = num;
+				if (num > maxId) {
+					maxId = num;
+				}
 			}
 		}
 		
 		const newSceneId = `scene-${maxId + 1}`;
 		console.log('New scene ID will be:', newSceneId);
 		
-		const newSceneState: ISceneState = {
-			trackItemsMap: {},
-			activeIds: [],
-			stateManager: new StateManager({ size: { width: 1080, height: 1920 } })
-		};
-		
-		// Update state in one operation
-		set((state) => {
-			console.log('Updating state with new scene');
-			console.log('Current state before update:', state);
-			
-			// First save current scene state
+		// Save current scene state before switching
+		const currentSceneState = sceneStates[currentSceneId];
+		if (currentSceneState) {
+			// First, save the current scene state
 			const updatedSceneStates = {
-				...state.sceneStates,
+				...sceneStates,
 				[currentSceneId]: {
-					...state.sceneStates[currentSceneId],
+					...currentSceneState,
 					trackItemsMap,
 					activeIds
-				},
-				// Then add new scene
+				}
+			};
+			
+			// Create new scene with proper StateManager
+			const newSceneState: ISceneState = {
+				trackItemsMap: {},
+				activeIds: [],
+				stateManager: new StateManager({
+					size: {
+						width: 1080,
+						height: 1920,
+					},
+				})
+			};
+			
+			// Add new scene to states
+			const newSceneStates = {
+				...updatedSceneStates,
 				[newSceneId]: newSceneState
 			};
 			
-			const updatedState = {
-				...state,
-				sceneStates: updatedSceneStates,
-				currentSceneId: newSceneId,
-				trackItemsMap: newSceneState.trackItemsMap,
-				activeIds: newSceneState.activeIds
-			};
+			console.log('Updating state with new scene');
+			console.log('Current state before update:', get());
 			
-			console.log('Final updated state:', updatedState);
-			console.log('Updated sceneStates keys:', Object.keys(updatedState.sceneStates));
-			return updatedState;
-		});
-		
-		console.log('addScene completed');
+			// Update state in one atomic operation
+			set((state) => {
+				const updatedState = {
+					...state,
+					sceneStates: newSceneStates,
+					currentSceneId: newSceneId,
+					trackItemsMap: newSceneState.trackItemsMap,
+					activeIds: newSceneState.activeIds
+				};
+				
+				console.log('Final updated state:', updatedState);
+				console.log('Updated sceneStates keys:', Object.keys(updatedState.sceneStates));
+				
+				return updatedState;
+			});
+			
+			console.log('addScene completed');
+		}
 	},
 	
 	removeScene: (sceneId: string) => {
