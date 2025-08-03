@@ -70,5 +70,14 @@
     "color": "#F7DC6F",
     "imageCount": 0,
     "createdAt": "2025-08-03T09:55:33.209Z"
+  },
+  {
+    "id": "9",
+    "name": "gym",
+    "slug": "gym",
+    "description": "",
+    "color": "#6B7280",
+    "imageCount": 0,
+    "createdAt": "2025-08-03T10:19:14.636Z"
   }
 ]
