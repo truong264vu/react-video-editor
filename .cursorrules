@@ -1,0 +1,40 @@
+# Cursor Rules for React Video Editor
+
+## Ignore Documentation Files
+- Ignore all `.md` files (markdown documentation)
+- Ignore all `README.md` files
+- Ignore all `SETUP.md` files
+- Ignore all `AI_SETUP.md` files
+- Ignore all `CLOUDFLARE_R2_SETUP.md` files
+- Ignore all `ENV_SETUP.md` files
+
+## Focus on Code Files
+- Focus on TypeScript/JavaScript files
+- Focus on React components
+- Focus on API routes
+- Focus on configuration files (package.json, tsconfig.json, etc.)
+- Focus on styling files (CSS, Tailwind)
+
+## Project Structure
+- Main app: `src/app/`
+- Components: `src/components/`
+- API routes: `src/app/api/`
+- Utilities: `src/lib/`
+- Hooks: `src/hooks/`
+- Features: `src/features/`
+
+## Key Features
+- Video editor with Remotion
+- Pinterest image crawling
+- Cloudflare R2 storage
+- Admin interface
+- Category management
+- Image gallery
+
+## Development Guidelines
+- Use TypeScript for type safety
+- Follow React best practices
+- Use Tailwind CSS for styling
+- Implement proper error handling
+- Use proper state management (Zustand)
+- Follow Next.js 13+ app router patterns 

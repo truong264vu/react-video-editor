@@ -1,32 +1,30 @@
 "use client";
 
 import { useState } from "react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Upload, Image, FolderOpen, Settings } from "lucide-react";
-import { ImageUpload } from "@/components/admin/image-upload";
-import { ImageGallery } from "@/components/admin/image-gallery";
+import { FolderOpen } from "lucide-react";
 import { CategoryManager } from "@/components/admin/category-manager";
 
 export default function AdminPage() {
-  const [activeTab, setActiveTab] = useState("upload");
-
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
       {/* Header */}
-      <div className="bg-white border-b">
+      <div className="bg-white/80 backdrop-blur-sm border-b border-slate-200/50 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
+          <div className="flex justify-between items-center py-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
-              <p className="text-gray-600">Quản lý ảnh Pinterest cho TikTok slides</p>
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                Pinterest Image Manager
+              </h1>
+              <p className="text-slate-600 text-sm mt-1">
+                Manage Pinterest images by categories
+              </p>
             </div>
-            <div className="flex items-center space-x-4">
-              <Button variant="outline" size="sm">
-                <Settings className="w-4 h-4 mr-2" />
-                Settings
-              </Button>
+            <div className="flex items-center space-x-3">
+              <div className="hidden sm:flex items-center space-x-2 text-sm text-slate-500">
+                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                <span>System Online</span>
+              </div>
             </div>
           </div>
         </div>
@@ -34,84 +32,20 @@ export default function AdminPage() {
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="upload" className="flex items-center space-x-2">
-              <Upload className="w-4 h-4" />
-              <span>Upload</span>
-            </TabsTrigger>
-            <TabsTrigger value="gallery" className="flex items-center space-x-2">
-              <Image className="w-4 h-4" />
-              <span>Gallery</span>
-            </TabsTrigger>
-            <TabsTrigger value="categories" className="flex items-center space-x-2">
-              <FolderOpen className="w-4 h-4" />
-              <span>Categories</span>
-            </TabsTrigger>
-            <TabsTrigger value="analytics" className="flex items-center space-x-2">
-              <Settings className="w-4 h-4" />
-              <span>Analytics</span>
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="upload" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Upload Images</CardTitle>
-                <CardDescription>
-                  Upload ảnh Pinterest theo chủ đề để sử dụng trong TikTok slides
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ImageUpload />
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="gallery" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Image Gallery</CardTitle>
-                <CardDescription>
-                  Xem và quản lý tất cả ảnh đã upload
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ImageGallery />
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="categories" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Categories</CardTitle>
-                <CardDescription>
-                  Quản lý các chủ đề cho ảnh Pinterest
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <CategoryManager />
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="analytics" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Analytics</CardTitle>
-                <CardDescription>
-                  Thống kê và phân tích sử dụng ảnh
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-12">
-                  <p className="text-gray-500">Analytics dashboard coming soon...</p>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+        <Card className="bg-white/70 backdrop-blur-sm border-slate-200/50 shadow-lg">
+          <CardHeader className="pb-4">
+            <CardTitle className="flex items-center space-x-2 text-slate-800">
+              <FolderOpen className="w-5 h-5 text-green-500" />
+              <span>Categories & Images</span>
+            </CardTitle>
+            <CardDescription className="text-slate-600">
+              Click on a category to add multiple Pinterest URLs at once
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <CategoryManager />
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

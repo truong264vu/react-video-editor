@@ -1,0 +1,74 @@
+[
+  {
+    "id": "1",
+    "name": "Lifestyle",
+    "slug": "lifestyle",
+    "description": "Lifestyle and daily life images",
+    "color": "#FF6B6B",
+    "imageCount": 0,
+    "createdAt": "2025-08-03T09:55:33.209Z"
+  },
+  {
+    "id": "2",
+    "name": "Fashion",
+    "slug": "fashion",
+    "description": "Fashion and style images",
+    "color": "#4ECDC4",
+    "imageCount": 0,
+    "createdAt": "2025-08-03T09:55:33.209Z"
+  },
+  {
+    "id": "3",
+    "name": "Food",
+    "slug": "food",
+    "description": "Food and cooking images",
+    "color": "#45B7D1",
+    "imageCount": 0,
+    "createdAt": "2025-08-03T09:55:33.209Z"
+  },
+  {
+    "id": "4",
+    "name": "Travel",
+    "slug": "travel",
+    "description": "Travel and adventure images",
+    "color": "#96CEB4",
+    "imageCount": 0,
+    "createdAt": "2025-08-03T09:55:33.209Z"
+  },
+  {
+    "id": "5",
+    "name": "Beauty",
+    "slug": "beauty",
+    "description": "Beauty and makeup images",
+    "color": "#FFEAA7",
+    "imageCount": 0,
+    "createdAt": "2025-08-03T09:55:33.209Z"
+  },
+  {
+    "id": "6",
+    "name": "Fitness",
+    "slug": "fitness",
+    "description": "Fitness and workout images",
+    "color": "#DDA0DD",
+    "imageCount": 0,
+    "createdAt": "2025-08-03T09:55:33.209Z"
+  },
+  {
+    "id": "7",
+    "name": "Home",
+    "slug": "home",
+    "description": "Home decor and interior images",
+    "color": "#98D8C8",
+    "imageCount": 0,
+    "createdAt": "2025-08-03T09:55:33.209Z"
+  },
+  {
+    "id": "8",
+    "name": "Business",
+    "slug": "business",
+    "description": "Business and professional images",
+    "color": "#F7DC6F",
+    "imageCount": 0,
+    "createdAt": "2025-08-03T09:55:33.209Z"
+  }
+]

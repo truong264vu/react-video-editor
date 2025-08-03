@@ -1,60 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-
-// Mock data for categories - TODO: Replace with database
-const mockCategories = [
-  {
-    id: "1",
-    name: "Lifestyle",
-    slug: "lifestyle",
-    description: "Lifestyle and daily life images",
-    color: "#FF6B6B",
-    imageCount: 25,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "2", 
-    name: "Fashion",
-    slug: "fashion",
-    description: "Fashion and style images",
-    color: "#4ECDC4",
-    imageCount: 18,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "3",
-    name: "Food",
-    slug: "food", 
-    description: "Food and cooking images",
-    color: "#45B7D1",
-    imageCount: 32,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "4",
-    name: "Travel",
-    slug: "travel",
-    description: "Travel and adventure images", 
-    color: "#96CEB4",
-    imageCount: 15,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "5",
-    name: "Beauty",
-    slug: "beauty",
-    description: "Beauty and makeup images",
-    color: "#FFEAA7",
-    imageCount: 22,
-    createdAt: new Date().toISOString(),
-  },
-];
+import { getCategories, saveCategory, initializeDefaultCategories } from "@/lib/image-storage";
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const includeCounts = searchParams.get("includeCounts") === "true";
 
-    let categories = mockCategories;
+    // Initialize default categories if needed
+    await initializeDefaultCategories();
+
+    // Get categories from JSON storage
+    let categories = await getCategories();
 
     if (!includeCounts) {
       categories = categories.map(({ imageCount, ...category }) => ({
@@ -91,8 +47,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check if category already exists
-    const existingCategory = mockCategories.find(
+    // Initialize default categories if needed
+    await initializeDefaultCategories();
+
+    // Get existing categories to check for duplicates
+    const existingCategories = await getCategories();
+    const existingCategory = existingCategories.find(
       (cat) => cat.name.toLowerCase() === name.toLowerCase()
     );
 
@@ -105,7 +65,7 @@ export async function POST(request: NextRequest) {
 
     // Create new category
     const newCategory = {
-      id: (mockCategories.length + 1).toString(),
+      id: (existingCategories.length + 1).toString(),
       name,
       slug: name.toLowerCase().replace(/\s+/g, "-"),
       description: description || "",
@@ -114,8 +74,8 @@ export async function POST(request: NextRequest) {
       createdAt: new Date().toISOString(),
     };
 
-    // TODO: Save to database
-    mockCategories.push(newCategory);
+    // Save to JSON file
+    await saveCategory(newCategory);
 
     return NextResponse.json({
       success: true,
