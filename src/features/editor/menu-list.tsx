@@ -31,6 +31,12 @@ const MENU_ITEMS = [
 		label: "Images",
 		ariaLabel: "Add and manage images",
 	},
+	{
+		id: "ai-slides",
+		icon: Icons.sparkles,
+		label: "AI Slides",
+		ariaLabel: "Generate slides with AI",
+	},
 ] as const;
 // Memoized menu button component for better performance
 const MenuButton = memo<{

@@ -100,6 +100,7 @@ export const CACHE_KEYS = {
   UNSPLASH_SEARCH: 'unsplash:search',
   AI_GENERATED_TEXT: 'ai:text',
   AI_GENERATED_COMPLETE: 'ai:complete',
+  AI_GENERATED_SLIDES: 'ai:slides',
 } as const;
 // Helper functions for common cache operations
 export const cacheHelpers = {
@@ -130,19 +131,41 @@ export const cacheHelpers = {
     return cacheManager.get(key);
   },
   // Cache AI generated content
-  cacheAIContent: (type: 'text' | 'complete', prompt: string, data: any) => {
-    const key = cacheManager.generateKey(
-      type === 'text' ? CACHE_KEYS.AI_GENERATED_TEXT : CACHE_KEYS.AI_GENERATED_COMPLETE,
-      { prompt }
-    );
+  cacheAIContent: (type: 'text' | 'complete' | 'slides', prompt: string, data: any) => {
+    let cacheKey: string;
+    switch (type) {
+      case 'text':
+        cacheKey = CACHE_KEYS.AI_GENERATED_TEXT;
+        break;
+      case 'complete':
+        cacheKey = CACHE_KEYS.AI_GENERATED_COMPLETE;
+        break;
+      case 'slides':
+        cacheKey = CACHE_KEYS.AI_GENERATED_SLIDES;
+        break;
+      default:
+        cacheKey = CACHE_KEYS.AI_GENERATED_TEXT;
+    }
+    const key = cacheManager.generateKey(cacheKey, { prompt });
     cacheManager.set(key, data, 30 * 60 * 1000); // 30 minutes for AI content
   },
   // Get cached AI content
-  getCachedAIContent: (type: 'text' | 'complete', prompt: string) => {
-    const key = cacheManager.generateKey(
-      type === 'text' ? CACHE_KEYS.AI_GENERATED_TEXT : CACHE_KEYS.AI_GENERATED_COMPLETE,
-      { prompt }
-    );
+  getCachedAIContent: (type: 'text' | 'complete' | 'slides', prompt: string) => {
+    let cacheKey: string;
+    switch (type) {
+      case 'text':
+        cacheKey = CACHE_KEYS.AI_GENERATED_TEXT;
+        break;
+      case 'complete':
+        cacheKey = CACHE_KEYS.AI_GENERATED_COMPLETE;
+        break;
+      case 'slides':
+        cacheKey = CACHE_KEYS.AI_GENERATED_SLIDES;
+        break;
+      default:
+        cacheKey = CACHE_KEYS.AI_GENERATED_TEXT;
+    }
+    const key = cacheManager.generateKey(cacheKey, { prompt });
     return cacheManager.get(key);
   },
 }; 

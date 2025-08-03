@@ -1,6 +1,6 @@
 import { create } from "zustand";
 interface LayoutState {
-	activeMenuItem: "uploads" | "texts" | "images" | "voiceOver" | "elements";
+	activeMenuItem: "uploads" | "texts" | "images" | "voiceOver" | "elements" | "ai-slides";
 	showMenuItem: boolean;
 	showControlItem: boolean;
 	showToolboxItem: boolean;
@@ -12,7 +12,7 @@ interface LayoutState {
 	floatingControl: string;
 	labelControlItem: string;
 	typeControlItem: string;
-	setActiveMenuItem: (menuItem: "uploads" | "texts" | "images" | "voiceOver" | "elements") => void;
+	setActiveMenuItem: (menuItem: "uploads" | "texts" | "images" | "voiceOver" | "elements" | "ai-slides") => void;
 	setShowMenuItem: (show: boolean) => void;
 	setShowControlItem: (show: boolean) => void;
 	setShowToolboxItem: (show: boolean) => void;

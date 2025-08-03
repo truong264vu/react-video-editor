@@ -5,6 +5,7 @@ import { Images } from "./images";
 import { VoiceOver } from "./voice-over";
 import { useIsLargeScreen } from "@/hooks/use-media-query";
 import { Uploads } from "./uploads";
+import { AISlideGenerator } from "../ai-slide-generator/ai-slide-generator";
 
 const ActiveMenuItem = () => {
 	const { activeMenuItem } = useLayoutStore();
@@ -19,6 +20,8 @@ const ActiveMenuItem = () => {
 			return <Elements />;
 		case "uploads":
 			return <Uploads />;
+		case "ai-slides":
+			return <AISlideGenerator />;
 		default:
 			return <Uploads />;
 	}
@@ -26,7 +29,7 @@ const ActiveMenuItem = () => {
 export const MenuItem = () => {
 	const isLargeScreen = useIsLargeScreen();
 	return (
-		<div className={`${isLargeScreen ? "w-[300px]" : "w-full"} flex-1 flex`}>
+		<div className={`${isLargeScreen ? "w-[350px]" : "w-full"} flex-1 flex`}>
 			<ActiveMenuItem />
 		</div>
 	);
