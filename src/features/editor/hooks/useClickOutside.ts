@@ -1,4 +1,5 @@
 import { RefObject, useEffect } from "react";
+
 const useClickOutside = <T extends HTMLElement = HTMLElement>(
 	ref: RefObject<T>,
 	callback: () => void,
@@ -17,4 +18,5 @@ const useClickOutside = <T extends HTMLElement = HTMLElement>(
 		};
 	}, [ref, callback]);
 };
+
 export default useClickOutside;

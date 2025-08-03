@@ -71,17 +71,9 @@ const TextLayer: React.FC<{
 						left: 0,
 						width: "100%",
 						height: "100%",
-						background: "transparent",
 						border: "none",
 						outline: "none",
 						resize: "none",
-						fontFamily: style.fontFamily || "inherit",
-						fontSize: style.fontSize || "inherit",
-						fontWeight: style.fontWeight || "inherit",
-						color: style.color || "inherit",
-						textAlign: style.textAlign || "inherit",
-						lineHeight: style.lineHeight || "inherit",
-						letterSpacing: style.letterSpacing || "inherit",
 						zIndex: 1001,
 						overflow: "hidden",
 						wordWrap: "break-word",
@@ -89,6 +81,12 @@ const TextLayer: React.FC<{
 						pointerEvents: "auto",
 						userSelect: "text",
 						cursor: "text",
+						// Inherit all preset styles from the style prop
+						...style,
+						// Override some properties that might conflict with textarea
+						background: style.backgroundColor || "transparent",
+						// Ensure text color is visible
+						color: style.color || "#000000",
 					}}
 					className="designcombo_textarea"
 					data-text-id={id}
