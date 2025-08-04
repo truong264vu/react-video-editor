@@ -76,6 +76,13 @@ const SceneInner = forwardRef<
 				pointerEvents: isActive ? "auto" : "none",
 			}}
 			ref={containerRef}
+			onClick={(e) => {
+				// Prevent click propagation when scene is not active
+				// This allows parent click handler to work
+				if (!isActive) {
+					e.stopPropagation();
+				}
+			}}
 		>
 			{sceneTrackItemIds.length === 0 && <SceneEmpty />}
 			<div

@@ -71,18 +71,17 @@ const Composition = () => {
 		// Update text content
 		updateTextContent(id, newText);
 	};
-	// Only render content for current scene
-	if (sceneId !== currentSceneId) {
-		return null;
-	}
+	// Render content for all scenes, but only allow interactions for active scene
+	// This ensures all scenes show their content while maintaining proper interaction control
 	return (
 		<>
 			{groupedItems.map((item, index) => {
 				if (item) {
 					return SequenceItem[item.type](item, {
 						fps,
-						handleTextChange,
-						onTextBlur,
+						// Only allow text changes for active scene
+						handleTextChange: sceneId === currentSceneId ? handleTextChange : () => {},
+						onTextBlur: sceneId === currentSceneId ? onTextBlur : () => {},
 						frame,
 						size,
 						isTransition: false,
