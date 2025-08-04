@@ -333,7 +333,7 @@ export function AISlideGenerator() {
         <div className="space-y-4">
           {/* Category Selection */}
           <div className="space-y-2">
-            <div className="text-sm font-medium text-gray-700">Category</div>
+            <div className="text-sm font-medium text-gray-800">Category</div>
             <Button
               variant="outline"
               className="w-full justify-between"
@@ -348,7 +348,7 @@ export function AISlideGenerator() {
                   <span>{state.selectedCategory.name}</span>
                 </div>
               ) : (
-                <span className="text-gray-500">Select a category</span>
+                <span className="text-gray-600">Select a category</span>
               )}
               <ChevronDown className="h-4 w-4" />
             </Button>
@@ -395,7 +395,7 @@ export function AISlideGenerator() {
             )}
 
             {/* Info */}
-            <div className="text-xs text-gray-500 text-center space-y-1">
+            <div className="text-xs text-gray-600 text-center space-y-1">
               <div>
                 📸 Images from {state.selectedCategory?.name || 'selected category'} • 
                 🎬 {state.numberOfSlides} scenes

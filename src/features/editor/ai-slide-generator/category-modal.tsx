@@ -111,7 +111,7 @@ export function CategoryModal({ selectedCategory, onCategorySelect, isOpen, onCl
           </DialogHeader>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="h-48 bg-gray-100 animate-pulse rounded-lg" />
+              <div key={i} className="h-48 bg-gray-200 animate-pulse rounded-lg" />
             ))}
           </div>
         </DialogContent>
@@ -160,7 +160,7 @@ export function CategoryModal({ selectedCategory, onCategorySelect, isOpen, onCl
                     {images.map((image, index) => (
                       <div
                         key={index}
-                        className="aspect-square rounded-md overflow-hidden bg-gray-100"
+                        className="aspect-square rounded-md overflow-hidden bg-gray-200"
                       >
                         <img
                           src={image}
@@ -174,7 +174,7 @@ export function CategoryModal({ selectedCategory, onCategorySelect, isOpen, onCl
 
                   {/* Category Info */}
                   <div className="space-y-1">
-                    <p className="text-xs text-gray-600 line-clamp-2">
+                    <p className="text-xs text-gray-700 line-clamp-2">
                       {category.description}
                     </p>
                     <div className="flex items-center justify-between">

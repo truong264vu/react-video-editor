@@ -45,7 +45,7 @@ export function PromptInput({
       {/* Prompt Input */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label htmlFor="prompt" className="text-sm font-medium text-gray-700">
+          <Label htmlFor="prompt" className="text-sm font-medium text-gray-800">
             What would you like to create?
           </Label>
           <Button
@@ -94,7 +94,7 @@ export function PromptInput({
 
       {/* Number of Slides */}
       <div className="space-y-2">
-        <Label className="text-sm font-medium text-gray-700">
+        <Label className="text-sm font-medium text-gray-800">
           Number of Slides: {numberOfSlides}
         </Label>
         <Slider
@@ -105,7 +105,7 @@ export function PromptInput({
           step={1}
           className="w-full"
         />
-        <div className="flex justify-between text-xs text-gray-500">
+        <div className="flex justify-between text-xs text-gray-600">
           <span>3</span>
           <span>5</span>
           <span>7</span>
