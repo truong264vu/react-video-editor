@@ -79,5 +79,14 @@
     "color": "#6B7280",
     "imageCount": 0,
     "createdAt": "2025-08-03T10:19:14.636Z"
+  },
+  {
+    "id": "10",
+    "name": "demo",
+    "slug": "demo",
+    "description": "",
+    "color": "#6B7280",
+    "imageCount": 0,
+    "createdAt": "2025-08-05T09:43:23.317Z"
   }
 ]

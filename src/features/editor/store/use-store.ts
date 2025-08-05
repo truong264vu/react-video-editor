@@ -16,6 +16,7 @@ import StateManager from "@designcombo/state";
 import { generateId } from "@designcombo/timeline";
 import { dispatch, filter, subject } from "@designcombo/events";
 import { HISTORY_UNDO, HISTORY_REDO } from "@designcombo/state";
+import { TEXT_ADD_PAYLOAD } from "../constants/payload";
 interface ISceneState {
 	trackItemsMap: Record<string, ITrackItem>;
 	activeIds: string[];

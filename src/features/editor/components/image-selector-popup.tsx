@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Search, Upload, Sparkles } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, proxyImageUrl } from "@/lib/utils";
 
 interface ImageSelectorPopupProps {
   isOpen: boolean;
@@ -31,7 +31,6 @@ interface ImageItem {
 }
 
 export function ImageSelectorPopup({ isOpen, onClose, onImageSelect }: ImageSelectorPopupProps) {
-	const [selectedImages, setSelectedImages] = useState<string[]>([]);
 	const [searchQuery, setSearchQuery] = useState("");
 	const [activeTab, setActiveTab] = useState("gallery");
 	const [systemImages, setSystemImages] = useState<ImageItem[]>([]);
@@ -69,19 +68,9 @@ export function ImageSelectorPopup({ isOpen, onClose, onImageSelect }: ImageSele
 	}, [isOpen]);
 
   const handleImageClick = (imageUrl: string) => {
-    if (selectedImages.includes(imageUrl)) {
-      setSelectedImages(selectedImages.filter(url => url !== imageUrl));
-    } else {
-      setSelectedImages([...selectedImages, imageUrl]);
-    }
-  };
-
-  const handleDone = () => {
-    if (selectedImages.length > 0) {
-      onImageSelect(selectedImages[0]); // Use first selected image
-    }
+    // Add image immediately to scene (like old logic)
+    onImageSelect(imageUrl);
     onClose();
-    setSelectedImages([]);
   };
 
   	// Get available categories from system images
@@ -166,16 +155,11 @@ export function ImageSelectorPopup({ isOpen, onClose, onImageSelect }: ImageSele
                       {filteredImages.map((image) => (
                         <div
                           key={image.id}
-                          className={cn(
-                            "relative aspect-[9/16] cursor-pointer rounded-lg overflow-hidden group hover:ring-2 hover:ring-primary/50",
-                            selectedImages.includes(image.url) 
-                              ? "ring-2 ring-primary" 
-                              : "ring-1 ring-border"
-                          )}
+                          className="relative aspect-[9/16] cursor-pointer rounded-lg overflow-hidden group hover:ring-2 hover:ring-primary/50 ring-1 ring-border"
                           onClick={() => handleImageClick(image.url)}
                         >
                           <img
-                            src={image.url}
+                            src={proxyImageUrl(image.url)}
                             alt={image.title || "User image"}
                             className="object-cover w-full h-full"
                             loading="lazy"
@@ -186,13 +170,7 @@ export function ImageSelectorPopup({ isOpen, onClose, onImageSelect }: ImageSele
                               <p className="text-xs text-gray-300 truncate">{image.category}</p>
                             </div>
                           </div>
-                          {selectedImages.includes(image.url) && (
-                            <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
-                              <div className="bg-primary text-primary-foreground w-8 h-8 rounded-full flex items-center justify-center">
-                                {selectedImages.indexOf(image.url) + 1}
-                              </div>
-                            </div>
-                          )}
+                                                  {/* Removed selection indicator - now adds immediately */}
                         </div>
                       ))}
                     </div>
@@ -220,7 +198,7 @@ export function ImageSelectorPopup({ isOpen, onClose, onImageSelect }: ImageSele
                   >
                                          {categories.map((category) => (
                        <option key={category} value={category}>
-                         {category === "all" ? "All categories" : category.charAt(0).toUpperCase() + category.slice(1)}
+                         {category === "all" ? "All categories" : category}
                        </option>
                      ))}
                   </select>
@@ -231,16 +209,11 @@ export function ImageSelectorPopup({ isOpen, onClose, onImageSelect }: ImageSele
                     {filteredImages.map((image) => (
                       <div
                         key={image.id}
-                        className={cn(
-                          "relative aspect-[9/16] cursor-pointer rounded-lg overflow-hidden group hover:ring-2 hover:ring-primary/50",
-                          selectedImages.includes(image.url) 
-                            ? "ring-2 ring-primary" 
-                            : "ring-1 ring-border"
-                        )}
+                        className="relative aspect-[9/16] cursor-pointer rounded-lg overflow-hidden group hover:ring-2 hover:ring-primary/50 ring-1 ring-border"
                         onClick={() => handleImageClick(image.url)}
                       >
                         <img
-                          src={image.url}
+                          src={proxyImageUrl(image.url)}
                           alt={image.title || "Gallery image"}
                           className="object-cover w-full h-full"
                           loading="lazy"
@@ -251,13 +224,7 @@ export function ImageSelectorPopup({ isOpen, onClose, onImageSelect }: ImageSele
                             <p className="text-xs text-gray-300 truncate">{image.category}</p>
                           </div>
                         </div>
-                        {selectedImages.includes(image.url) && (
-                          <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
-                            <div className="bg-primary text-primary-foreground w-8 h-8 rounded-full flex items-center justify-center">
-                              {selectedImages.indexOf(image.url) + 1}
-                            </div>
-                          </div>
-                        )}
+                        {/* Removed selection indicator - now adds immediately */}
                       </div>
                     ))}
                   </div>
@@ -274,21 +241,10 @@ export function ImageSelectorPopup({ isOpen, onClose, onImageSelect }: ImageSele
             </TabsContent>
           </Tabs>
 
-          <div className="flex justify-between items-center mt-6">
-            <p className="text-sm text-muted-foreground">
-              {selectedImages.length} image{selectedImages.length !== 1 ? 's' : ''} selected
-            </p>
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={onClose}>
-                Cancel
-              </Button>
-              <Button 
-                onClick={handleDone}
-                disabled={selectedImages.length === 0}
-              >
-                Done
-              </Button>
-            </div>
+          <div className="flex justify-end items-center mt-6">
+            <Button variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
           </div>
         </div>
       </DialogContent>

@@ -4,10 +4,14 @@ import { SceneRef } from "./scene.types";
 import StateManager from "@designcombo/state";
 import useStore from "../store/use-store";
 import { Button } from "@/components/ui/button";
-import { Plus, ChevronLeft, ChevronRight, Trash2, Download, Video } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Plus, ChevronLeft, ChevronRight, Trash2, Download, Video, Type, Image } from "lucide-react";
+import { cn, proxyImageUrl } from "@/lib/utils";
 import { dispatch } from "@designcombo/events";
-import { HISTORY_UNDO, HISTORY_REDO } from "@designcombo/state";
+import { HISTORY_UNDO, HISTORY_REDO, ADD_TEXT, ADD_ITEMS } from "@designcombo/state";
+import { TEXT_ADD_PAYLOAD } from "../constants/payload";
+import { nanoid } from "nanoid";
+import { generateId } from "@designcombo/timeline";
+import { ImageSelectorPopup } from "../components/image-selector-popup";
 const SceneHorizontalList: React.FC = () => {
 	const {
 		sceneStates,
@@ -16,6 +20,7 @@ const SceneHorizontalList: React.FC = () => {
 		addScene,
 		removeScene,
 		getCurrentSceneState,
+		saveCurrentSceneState,
 		size
 	} = useStore();
 	// Get scene IDs from sceneStates
@@ -26,6 +31,8 @@ const SceneHorizontalList: React.FC = () => {
 	const totalScenes = sceneIds.length;
 	const containerRef = useRef<HTMLDivElement>(null);
 	const [containerWidth, setContainerWidth] = useState(0);
+	const [imagePopupOpen, setImagePopupOpen] = useState(false);
+	const [targetSceneId, setTargetSceneId] = useState<string | null>(null);
 
 	// Calculate container width for responsive height
 	React.useEffect(() => {
@@ -86,6 +93,73 @@ const SceneHorizontalList: React.FC = () => {
 		} catch (error) {
 		}
 	};
+
+	const handleAddText = (sceneId: string) => {
+		// Switch to the target scene first
+		switchScene(sceneId);
+		
+		// Wait for scene switch to complete, then add text
+		setTimeout(() => {
+			console.log('🎯 Adding text to scene:', sceneId);
+			
+			// Add text to the scene (same logic as sidebar)
+			dispatch(ADD_TEXT, {
+				payload: { ...TEXT_ADD_PAYLOAD, id: nanoid() },
+				options: {},
+			});
+			
+			// Save current scene state after adding text
+			setTimeout(() => {
+				saveCurrentSceneState();
+			}, 100);
+		}, 200);
+	};
+
+	const handleAddImage = (sceneId: string) => {
+		// Switch to the target scene first
+		switchScene(sceneId);
+		
+		// Open image selector popup
+		setTargetSceneId(sceneId);
+		setImagePopupOpen(true);
+	};
+
+	const handleImageSelect = (imageUrl: string) => {
+		if (!targetSceneId) return;
+		
+		// Switch to the target scene first
+		switchScene(targetSceneId);
+		
+		// Wait for scene switch to complete, then add image
+		setTimeout(() => {
+			console.log('🎯 Adding image to scene:', targetSceneId);
+			
+			// Add image to the scene (same logic as sidebar)
+			const id = generateId();
+			dispatch(ADD_ITEMS, {
+				payload: {
+					trackItems: [
+						{
+							id,
+							type: "image",
+							display: {
+								from: 0,
+								to: 5000,
+							},
+							details: {
+								src: proxyImageUrl(imageUrl),
+							},
+							metadata: {},
+						},
+					],
+				},
+			});
+			
+			// Close popup
+			setImagePopupOpen(false);
+			setTargetSceneId(null);
+		}, 200);
+	};
 	// Auto-scroll to active scene when it changes
 	React.useEffect(() => {
 		if (!containerRef.current || totalScenes <= 1) return;
@@ -126,14 +200,9 @@ const SceneHorizontalList: React.FC = () => {
 		};
 	}, [currentSceneId, switchScene]);
 
-	// Debug info
-	console.log('SceneHorizontalList render:', { 
-		sceneIds, 
-		totalScenes, 
-		currentSceneId, 
-		containerWidth,
-		size 
-	});
+	// Debug info - removed to prevent infinite re-renders
+
+	// Removed auto-add text functionality
 
 	return (
 		<div className="flex flex-col h-full bg-transparent">
@@ -168,6 +237,27 @@ const SceneHorizontalList: React.FC = () => {
 											disableInteractions={!isActive}
 										/>
 									</div>
+								</div>
+								{/* Scene Controls - Text and Image buttons */}
+								<div className="flex items-center justify-center gap-2 mt-2">
+									<Button
+										size="sm"
+										variant="outline"
+										className="h-8 px-3 text-xs"
+										onClick={() => handleAddText(sceneId)}
+									>
+										<Type className="h-3 w-3 mr-1" />
+										Text
+									</Button>
+									<Button
+										size="sm"
+										variant="outline"
+										className="h-8 px-3 text-xs"
+										onClick={() => handleAddImage(sceneId)}
+									>
+										<Image className="h-3 w-3 mr-1" />
+										Image
+									</Button>
 								</div>
 							</div>
 						);
@@ -294,6 +384,16 @@ const SceneHorizontalList: React.FC = () => {
 					<Video className="h-4 w-4" />
 				</Button>
 			</div>
+			
+			{/* Image Selector Popup */}
+			<ImageSelectorPopup
+				isOpen={imagePopupOpen}
+				onClose={() => {
+					setImagePopupOpen(false);
+					setTargetSceneId(null);
+				}}
+				onImageSelect={handleImageSelect}
+			/>
 		</div>
 	);
 };

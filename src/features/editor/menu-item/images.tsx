@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Search, Loader2 } from "lucide-react";
 // Removed Pexels import
 import { ImageLoading } from "@/components/ui/image-loading";
+import { proxyImageUrl } from "@/lib/utils";
 export const Images = () => {
 	const isDraggingOverTimeline = false;
 	const [searchQuery, setSearchQuery] = useState("");
@@ -152,14 +153,15 @@ const ImageItem = ({
 	image: Partial<IImage>;
 	shouldDisplayPreview: boolean;
 }) => {
+	const imageUrl = (image as any).url || image.details?.src;
 	const style = React.useMemo(
 		() => ({
-			backgroundImage: `url(${image.url})`,
+			backgroundImage: `url(${proxyImageUrl(imageUrl)})`,
 			backgroundSize: "cover",
 			width: "80px",
 			height: "80px",
 		}),
-		[image.url],
+		[imageUrl],
 	);
 	return (
 		<Draggable
@@ -172,7 +174,7 @@ const ImageItem = ({
 					handleAddImage({
 						id: generateId(),
 						details: {
-							src: (image as any).url || image.details?.src,
+							src: proxyImageUrl((image as any).url || image.details?.src),
 						},
 					} as IImage)
 				}
@@ -180,7 +182,7 @@ const ImageItem = ({
 			>
 				<img
 					draggable={false}
-					src={(image as any).url || image.preview}
+					src={proxyImageUrl((image as any).url || image.preview)}
 					className="h-full w-full rounded-md object-cover"
 					alt="Visual content"
 				/>

@@ -199,12 +199,7 @@ const Editor = ({ tempId, id }: { tempId?: string; id?: string }) => {
 				totalScenes={sceneIds.length}
 			/>
 			<div className="flex flex-1">
-				{isLargeScreen && (
-					<div className="bg-muted  flex flex-none border-r border-border/80 h-[calc(100vh-44px)]">
-						<MenuList />
-						<MenuItem />
-					</div>
-				)}
+				{/* Removed sidebar - moved controls to individual scenes */}
 				{/* Main content area with horizontal scene list */}
 				<div className="flex flex-1">
 					<div className="flex-1 relative">
