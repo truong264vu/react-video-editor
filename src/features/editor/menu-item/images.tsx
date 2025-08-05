@@ -9,28 +9,33 @@ import { ADD_ITEMS } from "@designcombo/state";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, Loader2 } from "lucide-react";
-import { usePexelsImages } from "@/hooks/use-pexels-images";
+// Removed Pexels import
 import { ImageLoading } from "@/components/ui/image-loading";
 export const Images = () => {
-	// const isDraggingOverTimeline = useIsDraggingOverTimeline(); // XÓA
-	const isDraggingOverTimeline = false; // Đơn giản hóa
+	const isDraggingOverTimeline = false;
 	const [searchQuery, setSearchQuery] = useState("");
-	const {
-		images: pexelsImages,
-		loading: pexelsLoading,
-		error: pexelsError,
-		currentPage,
-		hasNextPage,
-		searchImages,
-		loadCuratedImages,
-		searchImagesAppend,
-		loadCuratedImagesAppend,
-		clearImages,
-	} = usePexelsImages();
-	// Load curated images on component mount
+	const [images, setImages] = useState<any[]>([]);
+	const [loading, setLoading] = useState(false);
+	const [error, setError] = useState<string | null>(null);
+
+	// Load system images from JSON
 	useEffect(() => {
-		loadCuratedImages();
-	}, [loadCuratedImages]);
+		const loadImages = async () => {
+			setLoading(true);
+			try {
+				const response = await fetch('/api/images');
+				const data = await response.json();
+				setImages(data);
+			} catch (err) {
+				setError('Failed to load images');
+				console.error('Failed to load images:', err);
+			} finally {
+				setLoading(false);
+			}
+		};
+
+		loadImages();
+	}, []);
 	const handleAddImage = (payload: Partial<IImage>) => {
 		const id = generateId();
 		dispatch(ADD_ITEMS, {
@@ -52,15 +57,9 @@ export const Images = () => {
 			},
 		});
 	};
-	const handleSearch = async () => {
-		if (!searchQuery.trim()) {
-			await loadCuratedImages();
-			return;
-		}
-		try {
-			await searchImages(searchQuery);
-		} finally {
-		}
+	const handleSearch = () => {
+		// Filter images based on search query
+		// This is now handled by the filtered images logic below
 	};
 	const handleKeyPress = (e: React.KeyboardEvent) => {
 		if (e.key === "Enter") {
@@ -68,21 +67,18 @@ export const Images = () => {
 		}
 	};
 	const handleLoadMore = () => {
-		if (hasNextPage) {
-			if (searchQuery.trim()) {
-				searchImagesAppend(searchQuery, currentPage + 1);
-			} else {
-				loadCuratedImagesAppend(currentPage + 1);
-			}
-		}
+		// No pagination needed for local images
 	};
 	const handleClearSearch = () => {
 		setSearchQuery("");
-		clearImages();
-		loadCuratedImages();
 	};
-	// Use Pexels images if available, otherwise fall back to static images
-	const displayImages = pexelsImages;
+
+	// Filter images based on search query
+	const filteredImages = images.filter(image =>
+		image.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+		image.category?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+		image.fileName?.toLowerCase().includes(searchQuery.toLowerCase())
+	);
 	return (
 		<div className="flex flex-1 flex-col">
 			<div className="text-text-primary flex h-12 flex-none items-center px-4 text-sm font-medium">
@@ -91,7 +87,7 @@ export const Images = () => {
 			<div className="flex items-center gap-2 px-4 pb-4">
 				<div className="relative flex-1">
 					<Input
-						placeholder="Search Pexels images..."
+						placeholder="Search images..."
 						value={searchQuery}
 						onChange={(e) => setSearchQuery(e.target.value)}
 						onKeyPress={handleKeyPress}
@@ -102,9 +98,9 @@ export const Images = () => {
 						variant="ghost"
 						className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2 p-0"
 						onClick={handleSearch}
-						disabled={pexelsLoading}
+						disabled={loading}
 					>
-						{pexelsLoading ? (
+						{loading ? (
 							<Loader2 className="h-3 w-3 animate-spin" />
 						) : (
 							<Search className="h-3 w-3" />
@@ -116,22 +112,22 @@ export const Images = () => {
 						size="sm"
 						variant="outline"
 						onClick={handleClearSearch}
-						disabled={pexelsLoading}
+						disabled={loading}
 					>
 						Clear
 					</Button>
 				)}
 			</div>
-			{pexelsError && (
+			{error && (
 				<div className="px-4 pb-2">
 					<div className="text-sm text-red-500 bg-red-50 dark:bg-red-950/20 p-2 rounded">
-						{pexelsError}
+						{error}
 					</div>
 				</div>
 			)}
 			<ScrollArea className="flex-1 lg:max-h-[calc(100%-125px)] max-h-[500px]">
 				<div className="masonry-sm px-4">
-					{displayImages.map((image, index) => {
+					{filteredImages.map((image: any, index: number) => {
 						return (
 							<ImageItem
 								key={image.id || index}
@@ -142,27 +138,7 @@ export const Images = () => {
 						);
 					})}
 				</div>
-				{pexelsLoading && <ImageLoading message="Searching for images..." />}
-				{/* Pagination */}
-				{hasNextPage && (
-					<div className="flex items-center justify-center p-4">
-						<Button
-							size="sm"
-							variant="outline"
-							onClick={handleLoadMore}
-							disabled={pexelsLoading}
-						>
-							{pexelsLoading ? (
-								<>
-									<Loader2 className="h-4 w-4 mr-2 animate-spin" />
-									Loading...
-								</>
-							) : (
-								"Load More"
-							)}
-						</Button>
-					</div>
-				)}
+				{loading && <ImageLoading message="Loading images..." />}
 			</ScrollArea>
 		</div>
 	);
@@ -178,12 +154,12 @@ const ImageItem = ({
 }) => {
 	const style = React.useMemo(
 		() => ({
-			backgroundImage: `url(${image.preview})`,
+			backgroundImage: `url(${image.url})`,
 			backgroundSize: "cover",
 			width: "80px",
 			height: "80px",
 		}),
-		[image.preview],
+		[image.url],
 	);
 	return (
 		<Draggable
@@ -196,7 +172,7 @@ const ImageItem = ({
 					handleAddImage({
 						id: generateId(),
 						details: {
-							src: image.details?.src,
+							src: (image as any).url || image.details?.src,
 						},
 					} as IImage)
 				}
@@ -204,7 +180,7 @@ const ImageItem = ({
 			>
 				<img
 					draggable={false}
-					src={image.preview}
+					src={(image as any).url || image.preview}
 					className="h-full w-full rounded-md object-cover"
 					alt="Visual content"
 				/>

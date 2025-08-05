@@ -39,8 +39,30 @@ Check out the deployed version here: [React Video Editor Live Demo](https://basi
 Create a `.env` file in the project root and add the following:
 
 ```env
-PEXELS_API_KEY=""
+# Removed Pexels API key - using local images only
+R2_ACCESS_KEY_ID=""
+R2_SECRET_ACCESS_KEY=""
+R2_BUCKET=""
+R2_ENDPOINT=""
+R2_PUBLIC_URL="https://your-bucket.your-subdomain.r2.cloudflarestorage.com"
 ```
+
+## 🖼️ Image Storage Setup
+
+### Cloudflare R2 Configuration
+
+1. **Create R2 Bucket:**
+   - Go to Cloudflare Dashboard > R2 Object Storage
+   - Create new bucket
+   - Enable public access in bucket settings
+
+2. **Get Credentials:**
+   - Create API token with R2 permissions
+   - Copy Access Key ID and Secret Access Key
+
+3. **Set Public URL:**
+   - Use bucket's public URL: `https://your-bucket.your-subdomain.r2.cloudflarestorage.com`
+   - Or set up custom domain for better URLs
 
 Clone locally:
 

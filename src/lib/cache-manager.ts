@@ -95,8 +95,7 @@ if (typeof window !== 'undefined') {
 }
 // Cache keys for different types of data
 export const CACHE_KEYS = {
-  PEXELS_CURATED: 'pexels:curated',
-  PEXELS_SEARCH: 'pexels:search',
+  	// Removed Pexels cache keys
   UNSPLASH_SEARCH: 'unsplash:search',
   AI_GENERATED_TEXT: 'ai:text',
   AI_GENERATED_COMPLETE: 'ai:complete',
@@ -104,22 +103,7 @@ export const CACHE_KEYS = {
 } as const;
 // Helper functions for common cache operations
 export const cacheHelpers = {
-  // Cache Pexels data
-  cachePexelsData: (type: 'curated' | 'search', params: any, data: any) => {
-    const key = cacheManager.generateKey(
-      type === 'curated' ? CACHE_KEYS.PEXELS_CURATED : CACHE_KEYS.PEXELS_SEARCH,
-      params
-    );
-    cacheManager.set(key, data, 10 * 60 * 1000); // 10 minutes
-  },
-  // Get cached Pexels data
-  getCachedPexelsData: (type: 'curated' | 'search', params: any) => {
-    const key = cacheManager.generateKey(
-      type === 'curated' ? CACHE_KEYS.PEXELS_CURATED : CACHE_KEYS.PEXELS_SEARCH,
-      params
-    );
-    return cacheManager.get(key);
-  },
+  // Removed Pexels cache functions
   // Cache Unsplash data
   cacheUnsplashData: (params: any, data: any) => {
     const key = cacheManager.generateKey(CACHE_KEYS.UNSPLASH_SEARCH, params);

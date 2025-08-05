@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { uploadToR2, getR2PresignedUrl } from "@/lib/r2";
 import { saveImage, getImages, deleteImage as deleteImageFromStorage } from "@/lib/image-storage";
 import { nanoid } from "nanoid";
 import axios from "axios";
-import { r2Client } from "@/lib/r2";
-import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 
 export async function POST(request: NextRequest) {
   try {
@@ -60,23 +57,16 @@ export async function POST(request: NextRequest) {
     const fileName = `${nanoid()}.${fileExtension}`;
     const key = `pinterest-images/${category}/${fileName}`;
 
-    // Upload to R2
-    await uploadToR2({
-      key,
-      body: Buffer.from(response.data),
-      contentType,
-    });
+    // Tạm thời disable upload, chỉ lưu metadata
+    // TODO: Implement upload khi cần
 
-    // Get presigned URL for preview
-    const presignedUrl = await getR2PresignedUrl(key);
-
-    // Create image data
+    // Create image data với URL giả
     const imageData = {
       id: nanoid(),
       fileName: fileName,
       originalUrl: imageUrl,
       key,
-      url: presignedUrl,
+      url: imageUrl, // Sử dụng original URL tạm thời
       category,
       title: title || `Image from ${new URL(imageUrl).hostname}`,
       description: description || "",
@@ -165,22 +155,8 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Image not found" }, { status: 404 });
     }
 
-    // Delete from R2
-    try {
-      const bucket = process.env.R2_BUCKET;
-      if (!bucket) {
-        throw new Error("R2_BUCKET environment variable is not set");
-      }
-      
-      const deleteCommand = new DeleteObjectCommand({
-        Bucket: bucket,
-        Key: image.key,
-      });
-      await r2Client.send(deleteCommand);
-    } catch (r2Error) {
-      console.error("R2 delete error:", r2Error);
-      // Continue with local deletion even if R2 fails
-    }
+    // Tạm thời disable R2 delete
+    // TODO: Implement R2 delete khi cần
 
     // Delete from local storage
     await deleteImageFromStorage(imageId);
