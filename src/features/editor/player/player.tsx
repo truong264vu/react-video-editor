@@ -15,9 +15,9 @@ const Player = () => {
 			durationInFrames={Math.round((duration / 1000) * fps) || 1}
 			compositionWidth={size.width}
 			compositionHeight={size.height}
-			className={`h-full w-full bg-[${background.value}]`}
+			className="h-full w-full bg-transparent"
 			fps={30}
-			overflowVisible
+			overflowVisible={false}
 			acknowledgeRemotionLicense
 		/>
 	);

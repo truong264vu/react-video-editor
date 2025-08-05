@@ -126,14 +126,20 @@ const SceneHorizontalList: React.FC = () => {
 		};
 	}, [currentSceneId, switchScene]);
 
-	// Removed thumbnail scroll functions - no longer needed
-	// Removed handleSceneClick - no longer needed with multiple main scenes
-	// Removed currentSceneState - no longer needed
+	// Debug info
+	console.log('SceneHorizontalList render:', { 
+		sceneIds, 
+		totalScenes, 
+		currentSceneId, 
+		containerWidth,
+		size 
+	});
+
 	return (
-		<div className="flex flex-col h-full">
+		<div className="flex flex-col h-full bg-transparent">
 			{/* Multiple Main Scenes Display - Horizontal Layout */}
-			<div className="flex-1 relative overflow-x-auto scrollbar-hide" ref={containerRef}>
-				<div className="flex gap-4 px-4 py-4" style={{ width: `${sceneIds.length * 100}%` }}>
+			<div className="flex-1 relative overflow-x-auto scrollbar-hide bg-transparent" ref={containerRef}>
+				<div className="flex gap-4 px-4 py-4 bg-transparent" style={{ minWidth: `${sceneIds.length * 300}px` }}>
 					{sceneIds.map((sceneId: string, index: number) => {
 						const isActive = sceneId === currentSceneId;
 						return (
@@ -144,16 +150,8 @@ const SceneHorizontalList: React.FC = () => {
 									isActive ? "cursor-default" : "cursor-pointer hover:scale-105"
 								)}
 								style={{ 
-									width: `${100 / sceneIds.length}%`,
-									minWidth: '300px',
-									maxWidth: '400px',
-									// Tính toán height dựa trên aspect ratio của scene và container width
-									height: containerWidth > 0 
-										? `${Math.min(
-											(size.height / size.width) * Math.min(400, containerWidth / sceneIds.length),
-											600
-										)}px`
-										: '400px',
+									width: '300px',
+									height: '533px', // 300 * 16/9 = 533.33
 								}}
 								onClick={() => {
 									if (!isActive) {
@@ -161,20 +159,15 @@ const SceneHorizontalList: React.FC = () => {
 									}
 								}}
 							>
-								<div className="relative w-full h-full">
-									{/* Scene Border Indicator */}
-									{isActive && (
-										<div className="absolute inset-0 border-2 border-primary rounded-lg pointer-events-none z-10" />
-									)}
-									{/* Clickable indicator for inactive scenes */}
-									{!isActive && (
-										<div className="absolute inset-0 border-2 border-border/30 rounded-lg pointer-events-none z-10 hover:border-primary/50 transition-colors" />
-									)}
-									<Scene
-										sceneId={sceneId}
-										isActive={isActive}
-										disableInteractions={!isActive}
-									/>
+								<div className="relative w-full h-full flex items-center justify-center bg-transparent">
+									{/* Clean Scene Container - No borders, just content */}
+									<div className="relative w-full h-full flex items-center justify-center bg-transparent">
+										<Scene
+											sceneId={sceneId}
+											isActive={isActive}
+											disableInteractions={!isActive}
+										/>
+									</div>
 								</div>
 							</div>
 						);

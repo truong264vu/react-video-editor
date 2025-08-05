@@ -63,25 +63,13 @@ const SceneInner = forwardRef<
 	}));
 	return (
 		<div
-			style={{
-				width: "100%",
-				height: "100%",
-				position: "relative",
-				overflow: "hidden",
-				background: "transparent",
-				display: "flex",
-				justifyContent: "center",
-				alignItems: "center",
-				// Allow clicks for scene switching, but disable interactions for non-active scenes
-				pointerEvents: "auto",
-			}}
+			className="flex items-center justify-center w-full h-full"
+			style={{ background: "transparent" }}
 			ref={containerRef}
 			onClick={(e) => {
-				// If scene is not active, trigger scene switch
 				if (!isActive) {
 					e.preventDefault();
 					e.stopPropagation();
-					// Dispatch custom event to parent to switch scene
 					const event = new CustomEvent('sceneSwitch', {
 						detail: { sceneId },
 						bubbles: true
@@ -90,39 +78,61 @@ const SceneInner = forwardRef<
 				}
 			}}
 		>
-			{sceneTrackItemIds.length === 0 && <SceneEmpty />}
+			{/* Outer 9:16 border wrapper, fit container */}
 			<div
+				className="border border-white/30 rounded-xl bg-transparent flex items-center justify-center overflow-hidden"
 				style={{
-					width: size.width,
-					height: size.height,
-					background: "transparent", // Transparent background so images show through
-					transform: `scale(${zoom})`,
-					position: "absolute",
+					width: "100%",
+					height: "100%",
+					background: "transparent",
 				}}
-				className="player-container bg-sidebar"
 			>
+				{/* Content container with proper scaling */}
 				<div
 					style={{
-						position: "absolute",
-						zIndex: -1, // Lower z-index so images can be visible
-						pointerEvents: "none",
 						width: size.width,
 						height: size.height,
+						position: "absolute",
+						top: "50%",
+						left: "50%",
+						transform: `translate(-50%, -50%) scale(${Math.min(300 / size.width, 533 / size.height)})`,
+						transformOrigin: "center center",
 						background: "transparent",
-						// boxShadow: "0 0 0 5000px #111", // Temporarily removed to test
+						overflow: "hidden",
 					}}
-				/>
-				<Board size={size}>
-					<Player />
-					{!disableInteractions && (
-						<SceneInteractions
-							key={`${sceneId}-${sceneTrackItemIds.length}`} // Force re-render when scene or content changes
-							containerRef={containerRef as React.RefObject<HTMLDivElement>}
-							zoom={zoom}
-							size={size}
-						/>
-					)}
-				</Board>
+					className="player-container scene-container"
+				>
+					{/* Only show SceneEmpty for active scene */}
+					{isActive && sceneTrackItemIds.length === 0 && <SceneEmpty />}
+					<div
+						style={{
+							width: size.width,
+							height: size.height,
+							background: "transparent",
+							position: "relative",
+						}}
+						className="player-container scene-container"
+					>
+						{/* Only show Board for active scene to avoid positioning issues */}
+						{isActive ? (
+							<Board size={size}>
+								<Player />
+								{!disableInteractions && (
+									<SceneInteractions
+										key={`${sceneId}-${sceneTrackItemIds.length}`}
+										containerRef={containerRef as React.RefObject<HTMLDivElement>}
+										zoom={zoom}
+										size={size}
+									/>
+								)}
+							</Board>
+						) : (
+							<div style={{ width: size.width, height: size.height, position: "relative" }}>
+								<Player />
+							</div>
+						)}
+					</div>
+				</div>
 			</div>
 		</div>
 	);

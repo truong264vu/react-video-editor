@@ -224,6 +224,14 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	background: transparent !important;
+}
+
+/* Clean scene container - no backgrounds, no borders */
+.scene-container {
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
 }
 
 .selecto-selection {
