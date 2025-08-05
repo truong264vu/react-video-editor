@@ -22,7 +22,12 @@ export default function Image({
 		<div style={{
 			...calculateMediaStyles(details, crop),
 			pointerEvents: "auto" // Override pointerEvents to allow clicks
-		}}>
+		}}
+		onClick={(e) => {
+			// Allow click to bubble up for scene switching
+			// Don't stop propagation here
+		}}
+		>
 			{/* image layer */}
 			<Img 
 				data-id={item.id} 

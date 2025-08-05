@@ -90,6 +90,28 @@ const SceneHorizontalList: React.FC = () => {
 		}, 100);
 	}, [currentSceneId, totalScenes, currentIndex, sceneIds.length]);
 
+	// Listen for scene switch events from child scenes
+	React.useEffect(() => {
+		const handleSceneSwitch = (event: CustomEvent) => {
+			const { sceneId } = event.detail;
+			if (sceneId && sceneId !== currentSceneId) {
+				switchScene(sceneId);
+			}
+		};
+
+		// Add event listener to container
+		const container = containerRef.current;
+		if (container) {
+			container.addEventListener('sceneSwitch', handleSceneSwitch as EventListener);
+		}
+
+		return () => {
+			if (container) {
+				container.removeEventListener('sceneSwitch', handleSceneSwitch as EventListener);
+			}
+		};
+	}, [currentSceneId, switchScene]);
+
 	// Removed thumbnail scroll functions - no longer needed
 	// Removed handleSceneClick - no longer needed with multiple main scenes
 	// Removed currentSceneState - no longer needed

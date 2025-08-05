@@ -73,14 +73,21 @@ const SceneInner = forwardRef<
 				display: "flex",
 				justifyContent: "center",
 				alignItems: "center",
-				pointerEvents: isActive ? "auto" : "none",
+				// Allow clicks for scene switching, but disable interactions for non-active scenes
+				pointerEvents: "auto",
 			}}
 			ref={containerRef}
 			onClick={(e) => {
-				// Prevent click propagation when scene is not active
-				// This allows parent click handler to work
+				// If scene is not active, trigger scene switch
 				if (!isActive) {
+					e.preventDefault();
 					e.stopPropagation();
+					// Dispatch custom event to parent to switch scene
+					const event = new CustomEvent('sceneSwitch', {
+						detail: { sceneId },
+						bubbles: true
+					});
+					containerRef.current?.dispatchEvent(event);
 				}
 			}}
 		>

@@ -52,8 +52,15 @@ const TextLayer: React.FC<{
 
 	const handleDisplayClick = (e: React.MouseEvent<HTMLDivElement>) => {
 		console.log('[MotionText] Display click - entering edit mode:', { id });
-		e.stopPropagation();
-		setIsEditing(true);
+		
+		// Check if onChange function exists (scene is active)
+		if (onChange) {
+			e.stopPropagation();
+			setIsEditing(true);
+		} else {
+			// Scene is not active, allow click to bubble up for scene switching
+			// Don't stop propagation
+		}
 	};
 
 	return (

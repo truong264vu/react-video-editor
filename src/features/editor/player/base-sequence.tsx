@@ -55,6 +55,10 @@ export const BaseSequence = ({
 					pointerEvents: "auto", // Allow clicks on all elements
 					zIndex: zIndex, // Override z-index
 				})}
+				onClick={(e) => {
+					// Allow click to bubble up for scene switching
+					// Don't stop propagation here
+				}}
 			>
 				{children}
 			</AbsoluteFill>
