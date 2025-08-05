@@ -10,6 +10,9 @@ const TextLayer: React.FC<{
 }> = ({ id, content, style = {}, onChange, onBlur }) => {
 	const [localText, setLocalText] = useState(content);
 	const [isEditing, setIsEditing] = useState(false);
+	// Removed isSelected state since we don't need visual feedback
+	const [clickCount, setClickCount] = useState(0);
+	const [lastClickTime, setLastClickTime] = useState(0);
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 	const displayRef = useRef<HTMLDivElement>(null);
 
@@ -19,6 +22,8 @@ const TextLayer: React.FC<{
 			setLocalText(content);
 		}
 	}, [content, isEditing]);
+
+	// Removed auto-deselect logic since we don't use selected state anymore
 
 	// Handle entering edit mode
 	useEffect(() => {
@@ -50,13 +55,46 @@ const TextLayer: React.FC<{
 		setIsEditing(false);
 	};
 
+	const handleTextareaKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+		if (e.key === 'Escape') {
+			console.log('[MotionText] Escape pressed - canceling edit:', { id });
+			setLocalText(content); // Revert to original content
+			setIsEditing(false);
+			e.preventDefault();
+		} else if (e.key === 'Enter' && !e.shiftKey) {
+			console.log('[MotionText] Enter pressed - finishing edit:', { id });
+			const newValue = e.currentTarget.value;
+			setLocalText(newValue);
+			onBlur?.(id, newValue);
+			setIsEditing(false);
+			e.preventDefault();
+		}
+	};
+
 	const handleDisplayClick = (e: React.MouseEvent<HTMLDivElement>) => {
-		console.log('[MotionText] Display click - entering edit mode:', { id });
+		console.log('[MotionText] Display click:', { id, clickCount });
+		
+		const currentTime = Date.now();
+		const timeDiff = currentTime - lastClickTime;
 		
 		// Check if onChange function exists (scene is active)
 		if (onChange) {
 			e.stopPropagation();
-			setIsEditing(true);
+			
+			// Reset click count if too much time has passed (300ms)
+			if (timeDiff > 300) {
+				setClickCount(1);
+			} else {
+				setClickCount(prev => prev + 1);
+			}
+			
+			setLastClickTime(currentTime);
+			
+			// Direct to edit mode on double click (no selected state)
+			if (clickCount >= 1) {
+				setIsEditing(true);
+				setClickCount(0);
+			}
 		} else {
 			// Scene is not active, allow click to bubble up for scene switching
 			// Don't stop propagation
@@ -72,6 +110,7 @@ const TextLayer: React.FC<{
 					defaultValue={localText}
 					onChange={handleTextareaChange}
 					onBlur={handleTextareaBlur}
+					onKeyDown={handleTextareaKeyDown}
 					style={{
 						position: "absolute",
 						top: 0,
@@ -97,6 +136,7 @@ const TextLayer: React.FC<{
 					}}
 					className="designcombo_textarea"
 					data-text-id={id}
+					placeholder="Type your text here..."
 				/>
 			)}
 
@@ -113,11 +153,12 @@ const TextLayer: React.FC<{
 					pointerEvents: isEditing ? "none" : "auto",
 					whiteSpace: "normal",
 					width: "100%",
-					cursor: "text",
+					cursor: onChange ? "text" : "pointer", // Show text cursor only if editable
 					userSelect: "text",
 					opacity: isEditing ? 0 : 1,
 				}}
 				className="designcombo_textLayer"
+				title={onChange ? "Double-click to edit" : ""}
 			>
 				{localText || content || "Text content"}
 			</div>
