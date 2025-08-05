@@ -25,6 +25,20 @@ const SceneHorizontalList: React.FC = () => {
 	const currentIndex = sceneIds.indexOf(currentSceneId);
 	const totalScenes = sceneIds.length;
 	const containerRef = useRef<HTMLDivElement>(null);
+	const [containerWidth, setContainerWidth] = useState(0);
+
+	// Calculate container width for responsive height
+	React.useEffect(() => {
+		const updateContainerWidth = () => {
+			if (containerRef.current) {
+				setContainerWidth(containerRef.current.clientWidth);
+			}
+		};
+
+		updateContainerWidth();
+		window.addEventListener('resize', updateContainerWidth);
+		return () => window.removeEventListener('resize', updateContainerWidth);
+	}, []);
 
 	const handleAddScene = () => {
 		try {
@@ -79,7 +93,7 @@ const SceneHorizontalList: React.FC = () => {
 		setTimeout(() => {
 			if (containerRef.current) {
 				const containerWidth = containerRef.current.clientWidth;
-				const sceneWidth = Math.min(400, containerWidth / sceneIds.length); // Use smaller scene width
+				const sceneWidth = Math.min(400, containerWidth / sceneIds.length);
 				const scrollPosition = currentIndex * sceneWidth - (containerWidth - sceneWidth) / 2;
 				
 				containerRef.current.scrollTo({
@@ -88,7 +102,7 @@ const SceneHorizontalList: React.FC = () => {
 				});
 			}
 		}, 100);
-	}, [currentSceneId, totalScenes, currentIndex, sceneIds.length]);
+	}, [currentSceneId, totalScenes, currentIndex, sceneIds.length, size.width, size.height]);
 
 	// Listen for scene switch events from child scenes
 	React.useEffect(() => {
@@ -119,20 +133,27 @@ const SceneHorizontalList: React.FC = () => {
 		<div className="flex flex-col h-full">
 			{/* Multiple Main Scenes Display - Horizontal Layout */}
 			<div className="flex-1 relative overflow-x-auto scrollbar-hide" ref={containerRef}>
-				<div className="flex h-full gap-4 px-4" style={{ width: `${sceneIds.length * 100}%` }}>
+				<div className="flex gap-4 px-4 py-4" style={{ width: `${sceneIds.length * 100}%` }}>
 					{sceneIds.map((sceneId: string, index: number) => {
 						const isActive = sceneId === currentSceneId;
 						return (
 							<div
 								key={sceneId}
 								className={cn(
-									"flex-shrink-0 h-full flex items-center justify-center transition-all duration-200",
+									"flex-shrink-0 transition-all duration-200",
 									isActive ? "cursor-default" : "cursor-pointer hover:scale-105"
 								)}
 								style={{ 
 									width: `${100 / sceneIds.length}%`,
-									minWidth: '300px', // Kích thước nhỏ hơn, vừa đủ nhìn
-									maxWidth: '400px'  // Giới hạn kích thước tối đa nhỏ hơn
+									minWidth: '300px',
+									maxWidth: '400px',
+									// Tính toán height dựa trên aspect ratio của scene và container width
+									height: containerWidth > 0 
+										? `${Math.min(
+											(size.height / size.width) * Math.min(400, containerWidth / sceneIds.length),
+											600
+										)}px`
+										: '400px',
 								}}
 								onClick={() => {
 									if (!isActive) {
@@ -140,7 +161,7 @@ const SceneHorizontalList: React.FC = () => {
 									}
 								}}
 							>
-								<div className="relative w-full h-full max-w-full max-h-full flex items-center justify-center">
+								<div className="relative w-full h-full">
 									{/* Scene Border Indicator */}
 									{isActive && (
 										<div className="absolute inset-0 border-2 border-primary rounded-lg pointer-events-none z-10" />

@@ -67,7 +67,6 @@ const SceneInner = forwardRef<
 				width: "100%",
 				height: "100%",
 				position: "relative",
-				flex: 1,
 				overflow: "hidden",
 				background: "transparent",
 				display: "flex",
