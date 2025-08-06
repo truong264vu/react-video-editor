@@ -469,38 +469,73 @@ const useStore = create<ITimelineStore>((set, get) => ({
 	removeScene: (sceneId: string) => {
 		const { sceneStates, currentSceneId, trackItemsMap, activeIds, stateManager } = get();
 		const sceneIds = Object.keys(sceneStates);
-		if (sceneIds.length > 1) {
-			// Save current scene state before removing
-			set((state) => ({
-				sceneStates: {
-					...state.sceneStates,
-					[currentSceneId]: {
-						...state.sceneStates[currentSceneId],
-						trackItemsMap,
-						activeIds
-					}
-				}
-			}));
-			const newSceneStates = { ...sceneStates };
-			delete newSceneStates[sceneId];
-			// Switch to first available scene if current scene is removed
-			const remainingScenes = Object.keys(newSceneStates);
-			const newCurrentSceneId = currentSceneId === sceneId 
-				? remainingScenes[0] 
-				: currentSceneId;
-			const newCurrentSceneState = newSceneStates[newCurrentSceneId];
-			// Load scene data vào StateManager chính
-			stateManager.updateState({
-				trackItemsMap: newCurrentSceneState.trackItemsMap,
-				activeIds: newCurrentSceneState.activeIds,
-			});
-			set({
-				sceneStates: newSceneStates,
-				currentSceneId: newCurrentSceneId,
-				trackItemsMap: newCurrentSceneState.trackItemsMap,
-				activeIds: newCurrentSceneState.activeIds
-			});
+		
+		console.log('🗑️ Removing scene:', sceneId, 'Current scene:', currentSceneId);
+		
+		if (sceneIds.length <= 1) {
+			console.warn('⚠️ Cannot remove the last scene');
+			return;
 		}
+		
+		// 1. Save current scene state before removing
+		console.log('💾 Saving current scene state before removal');
+		set((state) => ({
+			sceneStates: {
+				...state.sceneStates,
+				[currentSceneId]: {
+					...state.sceneStates[currentSceneId],
+					trackItemsMap,
+					activeIds
+				}
+			}
+		}));
+		
+		// 2. Create new scene states without the removed scene
+		const newSceneStates = { ...sceneStates };
+		delete newSceneStates[sceneId];
+		
+		// 3. Determine which scene to switch to
+		const remainingScenes = Object.keys(newSceneStates);
+		let newCurrentSceneId: string;
+		
+		if (currentSceneId === sceneId) {
+			// If we're removing the current scene, switch to the first remaining scene
+			newCurrentSceneId = remainingScenes[0];
+			console.log('🔄 Switching to first remaining scene:', newCurrentSceneId);
+		} else {
+			// If we're removing a different scene, stay on current scene
+			newCurrentSceneId = currentSceneId;
+			console.log('📍 Staying on current scene:', newCurrentSceneId);
+		}
+		
+		// 4. Get the state of the scene we're switching to
+		const newCurrentSceneState = newSceneStates[newCurrentSceneId];
+		
+		// 5. Set scene switch flag to prevent conflicts
+		set({ _isSceneSwitch: true });
+		
+		// 6. Update StateManager with the new scene's data
+		console.log('🔄 Loading scene data into StateManager:', newCurrentSceneId);
+		stateManager.updateState({
+			trackItemsMap: newCurrentSceneState.trackItemsMap,
+			activeIds: newCurrentSceneState.activeIds,
+		});
+		
+		// 7. Update store state
+		set({
+			sceneStates: newSceneStates,
+			currentSceneId: newCurrentSceneId,
+			trackItemsMap: newCurrentSceneState.trackItemsMap,
+			activeIds: newCurrentSceneState.activeIds
+		});
+		
+		// 8. Clear scene switch flag after a delay
+		setTimeout(() => {
+			console.log('✅ Scene removal completed, enabling StateManager events for:', newCurrentSceneId);
+			set({ _isSceneSwitch: false });
+		}, 100);
+		
+		console.log('✅ Scene removed successfully:', sceneId, 'New current scene:', newCurrentSceneId);
 	},
 	getCurrentSceneState: () => {
 		const { currentSceneId, sceneStates } = get();

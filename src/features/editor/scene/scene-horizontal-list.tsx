@@ -72,27 +72,17 @@ const SceneHorizontalList: React.FC = () => {
 	};
 	const handleRemoveScene = (sceneId: string) => {
 		try {
-			// Save current state for undo
-			const currentState = {
-				sceneStates: useStore.getState().sceneStates,
-				currentSceneId: useStore.getState().currentSceneId,
-				trackItemsMap: useStore.getState().trackItemsMap,
-				activeIds: useStore.getState().activeIds
-			};
-			// Remove scene
+			console.log('🗑️ handleRemoveScene called for scene:', sceneId);
+			
+			// Save current scene state before removing
+			saveCurrentSceneState();
+			
+			// Remove the scene
 			removeScene(sceneId);
-			// Get new state after removing
-			const newState = useStore.getState();
-			// Dispatch undo action to save the operation
-			dispatch(HISTORY_UNDO, {
-				payload: {
-					type: 'REMOVE_SCENE',
-					sceneId: sceneId,
-					previousState: currentState,
-					newState: newState
-				}
-			});
+			
+			console.log('✅ Scene removed successfully:', sceneId);
 		} catch (error) {
+			console.error('❌ Error removing scene:', error);
 		}
 	};
 
@@ -260,12 +250,12 @@ const SceneHorizontalList: React.FC = () => {
 										/>
 									</div>
 								</div>
-								{/* Scene Controls - Text, Image, and Export buttons */}
-								<div className="flex items-center justify-center gap-2 mt-2">
+								{/* Scene Controls - Text, Image, Export, and Delete buttons */}
+								<div className="grid grid-cols-2 gap-1 mt-2 w-full">
 									<Button
 										size="sm"
 										variant="outline"
-										className="h-8 px-3 text-xs"
+										className="h-7 px-2 text-xs"
 										onClick={() => handleAddText(sceneId)}
 									>
 										<Type className="h-3 w-3 mr-1" />
@@ -274,7 +264,7 @@ const SceneHorizontalList: React.FC = () => {
 									<Button
 										size="sm"
 										variant="outline"
-										className="h-8 px-3 text-xs"
+										className="h-7 px-2 text-xs"
 										onClick={() => handleAddImage(sceneId)}
 									>
 										<Image className="h-3 w-3 mr-1" />
@@ -283,13 +273,31 @@ const SceneHorizontalList: React.FC = () => {
 									<Button
 										size="sm"
 										variant="outline"
-										className="h-8 px-3 text-xs"
+										className="h-7 px-2 text-xs"
 										onClick={() => handleExportFrame(sceneId)}
 										disabled={isDomToImageExporting}
 									>
 										<Camera className="h-3 w-3 mr-1" />
-										{isDomToImageExporting ? 'Exporting...' : 'Export'}
+										{isDomToImageExporting ? '...' : 'Export'}
 									</Button>
+									{/* Delete Scene Button */}
+									{totalScenes > 1 ? (
+										<Button
+											size="sm"
+											variant="outline"
+											className="h-7 px-2 text-xs text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 hover:border-red-300"
+											onClick={(e) => {
+												e.stopPropagation();
+												handleRemoveScene(sceneId);
+											}}
+											title="Delete Scene"
+										>
+											<Trash2 className="h-3 w-3 mr-1" />
+											Delete
+										</Button>
+									) : (
+										<div className="h-7" /> // Empty space to maintain grid
+									)}
 								</div>
 							</div>
 						);
