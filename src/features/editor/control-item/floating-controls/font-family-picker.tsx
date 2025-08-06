@@ -6,33 +6,47 @@ import Draggable from "react-draggable";
 import useLayoutStore from "../../store/use-layout-store";
 import useClickOutside from "../../hooks/useClickOutside";
 import { ICompactFont, IFont } from "../../interfaces/editor";
-import { loadFonts } from "../../utils/fonts";
+import { loadFontWithFallback } from "../../utils/fonts";
 import { dispatch } from "@designcombo/events";
 import { EDIT_OBJECT } from "@designcombo/state";
 import { ITrackItem } from "@designcombo/types";
+
 export const onChangeFontFamily = async (
 	font: ICompactFont,
 	trackItem: ITrackItem,
 ) => {
-	const fontName = font.default.postScriptName;
+	// Use family name for CSS font-family, postScriptName for loading
+	const fontFamily = font.family; // Use family name for CSS
+	const fontName = font.default.postScriptName; // Use postScriptName for loading
 	const fontUrl = font.default.url;
-	await loadFonts([
-		{
-			name: fontName,
-			url: fontUrl,
-		},
-	]);
+	
+	console.log('🎨 Font change:', { 
+		fontFamily, 
+		fontName, 
+		fontUrl, 
+		trackItemId: trackItem?.id 
+	});
+	
+	// Load font with fallback
+	await loadFontWithFallback({
+		name: fontName,
+		url: fontUrl,
+		family: fontFamily
+	});
+	
 	dispatch(EDIT_OBJECT, {
 		payload: {
 			[trackItem?.id as string]: {
 				details: {
-					fontFamily: fontName,
+					fontFamily: fontFamily, // Use family name for CSS
 					fontUrl: fontUrl,
+					fontPostScriptName: fontName, // Store postScriptName for reference
 				},
 			},
 		},
 	});
 };
+
 export default function FontFamilyPicker() {
 	const { compactFonts } = useDataState();
 	const [search, setSearch] = useState("");
