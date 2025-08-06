@@ -4,7 +4,7 @@ import { SceneRef } from "./scene.types";
 import StateManager from "@designcombo/state";
 import useStore from "../store/use-store";
 import { Button } from "@/components/ui/button";
-import { Plus, ChevronLeft, ChevronRight, Trash2, Download, Video, Type, Image } from "lucide-react";
+import { Plus, ChevronLeft, ChevronRight, Trash2, Download, Video, Type, Image, Camera } from "lucide-react";
 import { cn, proxyImageUrl } from "@/lib/utils";
 import { dispatch } from "@designcombo/events";
 import { HISTORY_UNDO, HISTORY_REDO, ADD_TEXT, ADD_ITEMS } from "@designcombo/state";
@@ -12,6 +12,7 @@ import { TEXT_ADD_PAYLOAD } from "../constants/payload";
 import { nanoid } from "nanoid";
 import { generateId } from "@designcombo/timeline";
 import { ImageSelectorPopup } from "../components/image-selector-popup";
+import { useDomToImageExport } from "@/hooks/use-html2canvas-export";
 const SceneHorizontalList: React.FC = () => {
 	const {
 		sceneStates,
@@ -33,6 +34,7 @@ const SceneHorizontalList: React.FC = () => {
 	const [containerWidth, setContainerWidth] = useState(0);
 	const [imagePopupOpen, setImagePopupOpen] = useState(false);
 	const [targetSceneId, setTargetSceneId] = useState<string | null>(null);
+	const { downloadFrame: downloadDomToImageFrame, isExporting: isDomToImageExporting } = useDomToImageExport();
 
 	// Calculate container width for responsive height
 	React.useEffect(() => {
@@ -124,6 +126,23 @@ const SceneHorizontalList: React.FC = () => {
 		setImagePopupOpen(true);
 	};
 
+	const handleExportFrame = async (sceneId: string) => {
+		// Switch to the target scene first
+		switchScene(sceneId);
+		
+		// Wait for scene switch to complete, then export
+		setTimeout(async () => {
+			console.log('📸 Exporting frame from scene:', sceneId);
+			
+			await downloadDomToImageFrame({
+				format: 'png',
+				quality: 0.9,
+				scale: 2,
+				filename: `scene-${sceneId}-frame`
+			});
+		}, 200);
+	};
+
 	const handleImageSelect = (imageUrl: string) => {
 		if (!targetSceneId) return;
 		
@@ -160,6 +179,9 @@ const SceneHorizontalList: React.FC = () => {
 			setTargetSceneId(null);
 		}, 200);
 	};
+
+
+
 	// Auto-scroll to active scene when it changes
 	React.useEffect(() => {
 		if (!containerRef.current || totalScenes <= 1) return;
@@ -238,7 +260,7 @@ const SceneHorizontalList: React.FC = () => {
 										/>
 									</div>
 								</div>
-								{/* Scene Controls - Text and Image buttons */}
+								{/* Scene Controls - Text, Image, and Export buttons */}
 								<div className="flex items-center justify-center gap-2 mt-2">
 									<Button
 										size="sm"
@@ -257,6 +279,16 @@ const SceneHorizontalList: React.FC = () => {
 									>
 										<Image className="h-3 w-3 mr-1" />
 										Image
+									</Button>
+									<Button
+										size="sm"
+										variant="outline"
+										className="h-8 px-3 text-xs"
+										onClick={() => handleExportFrame(sceneId)}
+										disabled={isDomToImageExporting}
+									>
+										<Camera className="h-3 w-3 mr-1" />
+										{isDomToImageExporting ? 'Exporting...' : 'Export'}
 									</Button>
 								</div>
 							</div>
@@ -366,15 +398,7 @@ const SceneHorizontalList: React.FC = () => {
 					</Button>
 				</>
 				<div className="w-px h-4 bg-border mx-2" />
-				{/* Export Buttons */}
-				<Button
-					size="sm"
-					variant="ghost"
-					className="h-8 w-8 p-0"
-					title="Export Images"
-				>
-					<Download className="h-4 w-4" />
-				</Button>
+				{/* Export Video Button */}
 				<Button
 					size="sm"
 					variant="ghost"
@@ -394,6 +418,8 @@ const SceneHorizontalList: React.FC = () => {
 				}}
 				onImageSelect={handleImageSelect}
 			/>
+
+
 		</div>
 	);
 };

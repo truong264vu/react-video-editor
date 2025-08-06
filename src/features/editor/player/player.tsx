@@ -9,17 +9,19 @@ const Player = () => {
 		setPlayerRef(playerRef as React.RefObject<PlayerRef>);
 	}, []);
 	return (
-		<RemotionPlayer
-			ref={playerRef}
-			component={Composition}
-			durationInFrames={Math.round((duration / 1000) * fps) || 1}
-			compositionWidth={size.width}
-			compositionHeight={size.height}
-			className="h-full w-full bg-transparent"
-			fps={30}
-			overflowVisible={false}
-			acknowledgeRemotionLicense
-		/>
+		<div id="motion-frame-capture" className="motion-element">
+			<RemotionPlayer
+				ref={playerRef}
+				component={Composition}
+				durationInFrames={Math.round((duration / 1000) * fps) || 1}
+				compositionWidth={size.width}
+				compositionHeight={size.height}
+				className="h-full w-full bg-transparent"
+				fps={30}
+				overflowVisible={false}
+				acknowledgeRemotionLicense
+			/>
+		</div>
 	);
 };
 export default Player;
